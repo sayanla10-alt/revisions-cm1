@@ -1872,8 +1872,18 @@ document.addEventListener("visibilitychange",()=>{if(!SV.pub)return;if(document.
 setInterval(()=>{if(SV.pub&&document.visibilityState==="visible"&&Date.now()-(SV.lastAct||0)<6*60000)svEv({e:"hb"})},150000);
 ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{SV.lastAct=Date.now()},{passive:true,capture:true}));
 /* ---- côté parent : réception ---- */
+/* abonnement ntfy robuste : flux en direct (SSE) si possible, sinon interrogation régulière
+   (certains réseaux, pare-feux ou antivirus bloquent les flux en direct) */
+function nSub(url,every){const o={onmessage:null,onopen:null,onerror:null,readyState:0,mode:"",_c:false};let es=null,t=0,got=false;
+ let since=(url.match(/since=([^&]+)/)||[])[1]||"all";const base=url.replace(/\/sse\?.*$/,"");const seen=new Set();
+ const opened=()=>{if(o.readyState!==1){o.readyState=1;try{o.onopen&&o.onopen()}catch(e){}}};
+ const emit=d=>{got=true;opened();if(d.id){if(seen.has(d.id))return;seen.add(d.id);since=d.id}if(d.event&&d.event!=="message")return;try{o.onmessage&&o.onmessage({data:JSON.stringify(d)})}catch(e){}};
+ const poll=async()=>{if(o._c)return;try{const r=await fetch(base+"/json?poll=1&since="+encodeURIComponent(since),{cache:"no-store"});if(r.ok){got=true;opened();const tx=await r.text();for(const l of tx.split("\n")){if(l.trim()){try{emit(JSON.parse(l))}catch(e){}}}}else{try{o.onerror&&o.onerror()}catch(e){}}}catch(e){try{o.onerror&&o.onerror()}catch(x){}}if(!o._c)t=setTimeout(poll,every||5000)};
+ const toPoll=()=>{if(o._c||o.mode==="poll")return;o.mode="poll";try{es&&es.close()}catch(e){}es=null;poll()};
+ try{es=new EventSource(url);o.mode="sse";es.addEventListener("open",e=>{if(e&&e.data){got=true;opened()}});es.onmessage=m=>{try{emit(JSON.parse(m.data))}catch(e){}};es.onerror=()=>{if(got&&o.mode==="sse"){try{o.onerror&&o.onerror()}catch(e){}}};t=setTimeout(()=>{if(!got)toPoll()},7000)}catch(e){toPoll()}
+ o.close=()=>{o._c=true;o.readyState=2;clearTimeout(t);try{es&&es.close()}catch(e){}};return o}
 async function svOpenView(pair){SV.view=pair;svLS(SVK.view,pair);SV.feed=[];SV.seen=new Set();try{SV.vkey=await svKey(pair)}catch(e){toast("Lien de suivi invalide.");return}
- try{if(SV.es)SV.es.close()}catch(e){}const es=new EventSource("https://ntfy.sh/"+pair.split(".")[0]+"/sse?since=12h");SV.es=es;SV.conn="…";
+ try{if(SV.es)SV.es.close()}catch(e){}const es=nSub("https://ntfy.sh/"+pair.split(".")[0]+"/sse?since=12h",8000);SV.es=es;SV.conn="…";
  es.onopen=()=>{SV.conn="ok";if(VIEW.v==="suivi")svPaint()};es.onerror=()=>{SV.conn="ko";if(VIEW.v==="suivi")svPaint()};
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;(p.ev||[]).forEach(e=>SV.feed.push(e));SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>400)SV.feed=SV.feed.slice(-400);if(VIEW.v==="suivi")svPaint()}catch(e){}}}
 function hm(t){const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())}
@@ -1902,12 +1912,12 @@ async function svCodeKey(code){const base=await crypto.subtle.importKey("raw",ne
 async function svShowCode(){if(!SV.pub)svStartPub(svNew());const c=String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,"0");const exp=Date.now()+10*60000;SV.code={c,exp,st:"…"};render();
  try{const body=await svEnc({pair:SV.pub,nm:ST.name||"",exp},await svCodeKey(c));await fetch("https://ntfy.sh/rcm1-appairage-"+c,{method:"POST",body,mode:"no-cors"});SV.code.st="ok"}catch(e){SV.code.st="ko"}if(VIEW.v==="parent")render()}
 function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.length!==4){toast("Entre les 4 chiffres du code.");return}toast("Recherche du code…");
- let done=false;const es=new EventSource("https://ntfy.sh/rcm1-appairage-"+code+"/sse?since=10m");const fin=msg=>{if(done)return;done=true;try{es.close()}catch(e){}if(msg)toast(msg)};
+ let done=false;const es=nSub("https://ntfy.sh/rcm1-appairage-"+code+"/sse?since=10m",4000);const fin=msg=>{if(done)return;done=true;try{es.close()}catch(e){}if(msg)toast(msg)};
  const to=setTimeout(()=>fin("Code introuvable ou expiré. Affiche un nouveau code sur l'appareil de l'élève."),9000);
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=55;
+const APPV=56;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;
  return'<div class="card stack" style="margin-top:16px"><h3><b>Suivi en direct</b></h3><p class="svrole">Cet appareil : <b>'+(pub?"appareil de l'élève":view?"appareil du parent":"pas encore relié")+'</b>'+(pub?" (il envoie l'activité et l'écran de l'application)":view?" (il reçoit seulement, il n'envoie jamais rien)":"")+'</p>'+
@@ -1955,7 +1965,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
  for(const k in SC.rx)if(Date.now()-SC.rx[k].t>30000)delete SC.rx[k]}
 /* ===== côté élève ===== */
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
- const es=new EventSource("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s");SC.ces=es;
+ const es=nSub("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s",5000);SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
   if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
@@ -2031,7 +2041,7 @@ async function pjAttempt(tag){let pp;try{await pjLoad();pp=await pjParent()}catc
 
 /* ===== côté parent ===== */
 function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.close()}catch(e){}let key=null;
- const es=new EventSource("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s");SC.les=es;
+ const es=nSub("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s",4000);SC.les=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(pair);const o=await svDec(d.message,key);if(!o)return;
   if(o.k==="answer"&&o.id===SC.id&&SC.pc&&SC.pc.signalingState==="have-local-offer"){SC.dg.answer=1;SC.dg.rem=scCand(o.sdp&&o.sdp.sdp||"");await SC.pc.setRemoteDescription(o.sdp);scPaint()}
   else if(o.k==="hi"&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
@@ -2060,7 +2070,7 @@ async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(documen
   else if(s==="disconnected")setTimeout(()=>{if(SC.pc===pc&&pc.connectionState==="disconnected")scLost("")},4000)};
  try{const of=await pc.createOffer();await pc.setLocalDescription(of);await scWaitIce(pc);if(SC.pc!==pc)return;
   scRelease(mic);SC.dg.loc=scCand(pc.localDescription.sdp);await scPost(SC.pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now(),lan:!!SC.lan});SC.dg.offer=1;scPaint()}catch(e){if(SC.pc===pc){SC.dg.offer=-1;SC.dg.err=String(e&&e.message||e);scLost("")}return}
- setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("")},15000)}
+ setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("")},30000)}
 const SCDELAY=[2,4,8,15,30,60];
 function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(SC.retryT);
  if(SC.away){if(msg)SC.st=msg;scPaint();SC.retryT=setTimeout(scAttempt,10000);return}

@@ -286,7 +286,8 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .dtext{font:20px/1.7 Andika,sans-serif;background:light-dark(#fffdf3,#2a2f24);border:2px dashed light-dark(#e3d9b8,#566358);border-radius:14px;padding:12px 14px;margin:10px 0}
 .wdiff{line-height:2;margin:6px 0;font-size:18px}.wdiff .w{display:inline-block;padding:0 3px;border-radius:6px}.wdiff .ko{background:light-dark(#ffe3e7,#4a2229)}.wdiff .ko s{color:#c92a42}.wdiff .ko b,.wdiff .miss b{color:#11784a}.wdiff .miss{background:light-dark(#e3f7ea,#1f3a2a)}.wdiff small{color:var(--soft)}.hist .chip{margin-left:auto}
 .ptab{margin:10px auto 4px;max-width:520px;width:100%;align-self:center}.ptsvg{width:100%;height:auto;display:block;font-family:Andika,sans-serif}.ptsvg .grid{fill:none;stroke:#3b5bdb;stroke-width:2}.ptsvg .t1{fill:#1d3fa0;font-size:23px;font-weight:700}.ptsvg .t2{fill:#c92a42;font-size:23px;font-weight:700}.ptsvg .tq{fill:#c92a42;font-size:25px;font-weight:800}.ptsvg rect.pq{fill:light-dark(#fff4cc,#3a3214)}.ptsvg .lab{fill:#c92a42;font-size:15px;font-style:italic}.ptsvg .arr{fill:none;stroke:#3b5bdb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ptsvg .opc{fill:light-dark(#fff,#1f2a24);stroke:#3b5bdb;stroke-width:2}.ptsvg .opt{fill:#1d3fa0;font-size:16px;font-weight:800}.ptsvg .ops{fill:#1d3fa0;font-size:14px;font-weight:800}
-.svcode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:2px dashed #3b5bdb;border-radius:14px;background:light-dark(#f4f6ff,#1f2a3a)}.svcode b{font-size:44px;letter-spacing:6px;color:#1d3fa0}.svjoin{border-top:1px solid var(--edge);padding-top:10px}.svq{font-size:18px;margin:6px 0;padding:8px 10px;background:light-dark(#f4f6ff,#1f2a3a);border-radius:10px}.svit.ok{border-left:5px solid #2f9e44}.svit.ko{border-left:5px solid #c92a42}.svend{border-left:5px solid #6a34a8}
+.svcode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:2px dashed #3b5bdb;border-radius:14px;background:light-dark(#f4f6ff,#1f2a3a)}.svcode b{font-size:44px;letter-spacing:6px;color:#1d3fa0}.svjoin{border-top:1px solid var(--edge);padding-top:10px}.scframe{position:relative;overflow:hidden;border:3px solid #1d3fa0;border-radius:18px;margin:10px auto;max-width:440px;background:var(--bg,#fff);box-shadow:0 6px 24px rgba(0,0,0,.18)}.scin{transform-origin:0 0;pointer-events:none;padding:10px 12px}.scin .nav,.scin .toast{display:none}.sctap{position:absolute;width:28px;height:28px;border-radius:50%;background:rgba(255,200,0,.55);border:2px solid #f59f00;pointer-events:none;animation:sctap .9s ease-out forwards}@keyframes sctap{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.svq{font-size:18px;margin:6px 0;padding:8px 10px;background:light-dark(#f4f6ff,#1f2a3a);border-radius:10px}.svit.ok{border-left:5px solid #2f9e44}.svit.ko{border-left:5px solid #c92a42}.svend{border-left:5px solid #6a34a8}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1603,7 +1604,7 @@ function suiviV(){const nm=SV.nm||"l'élève";const N=svNow();const online=N&&N.
  const feed=[...SV.feed].reverse().filter(e=>e.e==="a"||e.e==="end").slice(0,80).map(e=>e.e==="end"?'<div class="card svend"><span class="small muted">'+hm(e.t)+'</span> <b>'+esc(e.ti)+"</b> terminé : "+(e.note!=null?"<b>"+String(e.note).replace(".",",")+" / 20</b> · "+esc(e.men||""):"<b>"+e.ok+" / "+e.n+"</b> · "+Math.round(e.ok/Math.max(1,e.n)*100)+" %")+(e.part?" (arrêté avant la fin)":"")+"</div>":
   '<div class="card svit '+(e.ok?"ok":"ko")+'"><div class="row" style="justify-content:space-between"><span class="small muted">'+hm(e.t)+" · "+esc(e.ti||"")+" · Q"+e.i+"</span>"+(e.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="22" height="22"')+'</div><p style="margin:4px 0">'+esc(e.q)+'</p><p style="margin:0"><b>Sa réponse :</b> '+esc(e.g)+"</p>"+(e.ok?"":'<p style="margin:2px 0 0"><b>Bonne réponse :</b> '+esc(e.at)+"</p>")+"</div>").join("");
  return'<h1 class="cur center" style="margin-bottom:2px">Suivi en direct</h1><p class="center" style="margin:0 0 12px"><span class="chip '+(online?"ok":"lo")+'">'+(online?"● En ligne":"○ Hors ligne")+'</span> <span class="small muted">'+(SV.conn==="ok"?"connecté":SV.conn==="ko"?"connexion perdue, nouvel essai…":"connexion…")+'</span></p>'+
- '<div class="card stack"><h3 style="margin:0"><b>En ce moment</b></h3>'+cur+'</div>'+
+ '<div class="card stack"><h3 style="margin:0"><b>En ce moment</b></h3>'+cur+'<button class="btn sm" data-a="ecran">Voir son écran en direct</button></div>'+
  '<div class="card" style="margin-top:12px"><b>Aujourd\'hui</b> : '+ans.length+" réponse"+(ans.length>1?"s":"")+(ans.length?" · "+okc+" justes ("+Math.round(okc/ans.length*100)+" %)":"")+" · "+ends.length+" exercice"+(ends.length>1?"s":"")+' terminé'+(ends.length>1?"s":"")+'</div>'+
  '<h3 class="step">Le fil de ses réponses</h3><div class="stack">'+(feed||'<p class="muted">Rien pour l\'instant.</p>')+'</div>'+
  '<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn gh sm" data-a="home">Ouvrir les révisions sur cet appareil</button><button class="btn gh sm" data-a="svstopview">Arrêter de suivre</button></div>'}
@@ -1631,8 +1632,9 @@ function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVUR
  (view?'<button class="btn g sm" data-a="suivi">Ouvrir le suivi en direct</button>':"")+
  '<p class="note" style="margin:0">Le code est valable 10 minutes. Les messages sont chiffrés : seul un appareil relié peut les lire. Ils transitent par le service gratuit ntfy.sh et y restent au plus 12 heures.</p></div>'}
 const SVACT={
+ ecran:()=>{go({v:"ecran"});scWatch()},scwatch:()=>scWatch(),
  svcode:()=>svShowCode(),svjcode:p=>svJoinCode(($("#svcodein")||{}).value,p),
- suivi:()=>{const p=svLS(SVK.view);if(!p){toast("Aucun suivi sur cet appareil.");return}if(!SV.es||SV.view!==p)svOpenView(p);go({v:"suivi"})},
+ suivi:()=>{scStop();const p=svLS(SVK.view);if(!p){toast("Aucun suivi sur cet appareil.");return}if(!SV.es||SV.view!==p)svOpenView(p);go({v:"suivi"})},
  svon:()=>{svStartPub(svNew());render();toast("Suivi activé. Envoie le lien sur ton téléphone.")},
  svoff:()=>{svStopPub();render();toast("Suivi désactivé sur cet appareil.")},
  svshare:async()=>{const url=SVURL+"#suivi="+SV.pub;try{if(navigator.share){await navigator.share({title:"Suivi des révisions",text:"Suivi en direct des révisions de "+(ST.name||"l'élève"),url});return}}catch(e){}SVACT.svcopy()},
@@ -1645,6 +1647,51 @@ const SVACT={
  if(m){history.replaceState(null,"",location.pathname+location.search);if(m[1]==="suivi"){svLS(SVK.auto,"1");svLS(SVK.view,m[2]);window.__svOpen=true}else{svLS(SVK.pub,m[2]);window.__svLinked=true}}
  const pub=svLS(SVK.pub);if(pub)SV.pub=pub;
  if(svLS(SVK.view)&&svLS(SVK.auto)==="1")window.__svOpen=true})();
+/* ---- Écran en direct : miroir de l'application (WebRTC pair à pair, signalisation chiffrée via ntfy) ---- */
+const SC={pc:null,dc:null,es:null,obs:null,t:0,last:"",live:false,st:"",w:0,h:0,html:"",vals:{},sy:0,tap:null};
+const SCICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+const scTopic=(pair,suf)=>pair.split(".")[0]+"-"+suf;
+async function scPost(pair,suf,obj){const k=await svKey(pair);const body=await svEnc(obj,k);await fetch("https://ntfy.sh/"+scTopic(pair,suf),{method:"POST",body,mode:"no-cors"})}
+function scWaitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,4000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
+/* côté élève : écoute des demandes et envoi de l'écran */
+function scListen(){if(!SV.pub||SC.es||document.visibilityState!=="visible")return;let key=null;const es=new EventSource("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s");SC.es=es;
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;key=key||await svKey(SV.pub);const o=await svDec(d.message,key);if(!o||o.k!=="offer"||Date.now()-o.t>90000||SC.done===o.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+ es.onerror=()=>{}}
+function scUnlisten(){try{SC.es&&SC.es.close()}catch(e){}SC.es=null}
+async function scAnswer(o){try{SC.pc&&SC.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;
+ pc.ondatachannel=ev=>{const dc=ev.channel;SC.dc=dc;dc.onopen=()=>{SC.last="";scSend(true);toastQuiet()};dc.onclose=()=>{SC.dc=null}};
+ await pc.setRemoteDescription(o.sdp);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await scWaitIce(pc);
+ await scPost(SV.pub,"ctlp",{k:"answer",id:o.id,sdp:pc.localDescription,t:Date.now()})}
+function toastQuiet(){}
+function scVals(){const v={};document.querySelectorAll("#app input,#app textarea").forEach((e,i)=>{v[e.id||("i"+i)]=e.type==="checkbox"?(e.checked?"1":""):e.value});return v}
+function scSend(force){const dc=SC.dc;if(!dc||dc.readyState!=="open")return;const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,th:document.documentElement.dataset.theme||"",vals:scVals()};if(force||html!==SC.last){msg.html=html;SC.last=html}try{dc.send(JSON.stringify(msg))}catch(e){}}
+let scTimer=0;function scQueue(){if(!SC.dc)return;clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(false),120)}
+(function scHooks(){const mo=new MutationObserver(scQueue);const go=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{subtree:true,childList:true,attributes:true,characterData:true});else setTimeout(go,300)};go();
+ document.addEventListener("input",scQueue,true);addEventListener("scroll",scQueue,{passive:true});addEventListener("resize",scQueue);
+ document.addEventListener("pointerdown",e=>{if(SC.dc&&SC.dc.readyState==="open")try{SC.dc.send(JSON.stringify({k:"tap",x:e.clientX,y:e.clientY+scrollY}))}catch(x){}},{passive:true,capture:true});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")scListen();else{scUnlisten();if(SC.dc)try{SC.dc.send(JSON.stringify({k:"bye"}))}catch(e){}}});
+ setInterval(()=>{if(SV.pub&&!SC.es&&document.visibilityState==="visible")scListen();if(!SV.pub&&SC.es)scUnlisten()},5000)})();
+/* côté parent : demande et affichage */
+async function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}scStop(true);SC.st="Connexion à l'écran…";SC.live=false;SC.html="";scPaint();
+ const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);
+ dc.onopen=()=>{SC.live=true;SC.st="";scPaint()};dc.onclose=()=>{if(SC.pc===pc){SC.live=false;SC.st="L'écran n'est plus partagé (application fermée ou mise en veille).";scPaint()}};
+ dc.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.k==="s"){if(m.html!=null)SC.html=m.html;SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.vals=m.vals||{};SC.th=m.th;scPaint()}else if(m.k==="tap")scTap(m.x,m.y);else if(m.k==="bye"){SC.live=false;SC.st="L'application est en arrière-plan sur l'appareil de l'élève.";scPaint()}}catch(e){}};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed"&&SC.pc===pc){SC.st="Connexion directe impossible sur ce réseau. Mets les deux appareils sur le même Wi-Fi et réessaie.";scPaint()}};
+ const of=await pc.createOffer();await pc.setLocalDescription(of);await scWaitIce(pc);
+ let key=await svKey(pair);const es=new EventSource("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s");SC.es=es;
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const o=await svDec(d.message,key);if(!o||o.k!=="answer"||o.id!==id)return;await pc.setRemoteDescription(o.sdp);try{es.close()}catch(e){}SC.es=null}catch(e){}};
+ await scPost(pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now()});
+ setTimeout(()=>{if(SC.pc===pc&&!SC.live&&!SC.html){SC.st="Pas de réponse : vérifie que l'application est ouverte sur l'appareil de l'élève, avec le suivi activé.";scPaint()}},20000)}
+function scStop(silent){try{SC.es&&SC.es.close()}catch(e){}SC.es=null;try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null;SC.live=false;if(!silent){SC.html="";SC.st=""}}
+function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+(SC.live?"● Écran en direct":"○ Pas connecté")+'</span><button class="btn gh sm" data-a="scwatch">Reconnecter</button></div>'+
+ (SC.st?'<p class="note" style="margin:10px 0">'+esc(SC.st)+"</p>":"")+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
+function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
+ const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=SC.live?"● Écran en direct":"○ Pas connecté"}
+ const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;const s=Math.min(1,(f.clientWidth||360)/W);
+ if(inn.dataset.h!==String(SC.html.length)+"|"+SC.html.slice(-200)){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=String(SC.html.length)+"|"+SC.html.slice(-200)}
+ Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});
+ inn.style.width=W+"px";inn.style.transform="scale("+s+") translateY("+(-SC.sy)+"px)";f.style.height=Math.round(H*s)+"px";f.dataset.s=s}
+function scTap(x,y){const f=document.getElementById("scframe");if(!f)return;const s=+f.dataset.s||1;const d=document.createElement("i");d.className="sctap";d.style.left=(x*s-14)+"px";d.style.top=((y-SC.sy)*s-14)+"px";f.appendChild(d);setTimeout(()=>d.remove(),900)}
 
 /* ============ RENDU ============ */
 function rt(s){return esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(m,a,b)=>'<span class="fr"><span>'+a+"</span><span>"+b+"</span></span>").replace(/___/g,'<span class="blank">?</span>')}
@@ -1654,10 +1701,10 @@ function go(v){stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){svOpenView(vp);VIEW={v:"suivi"}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
- const html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV();
+ const html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV();
  a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{svSnap()}catch(e){}}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}}
 
 function homeV(){const lv=level();const nm=esc(ST.name||"championne");const td=ST.day.d===today()?ST.day.stars:0;
  const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":"Prête pour réviser ? Je te pose des questions sur tes leçons !";

@@ -302,7 +302,7 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .ftitle,.shep{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:12px 0 4px;flex-wrap:wrap}.ftitle .cur{font-size:30px;text-decoration:underline}.shep{margin-top:26px;border-top:2px dashed light-dark(#d6dbec,#3a4256);padding-top:14px}.shep .cur{font-size:26px;text-decoration:underline}.fnote{color:#c92a42;font-weight:700;font-size:20px}
 .shsec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:18px}.shsec span:first-child{text-decoration:underline;text-underline-offset:4px}.shpts{flex-shrink:0;color:#c92a42;border:2px solid #c92a42;border-radius:999px;padding:1px 10px;font-size:14px;white-space:nowrap}
 .shq{margin:10px 0 14px}.shqt{font-size:18px;line-height:1.5;margin-bottom:6px}.shp{color:#8a94a8;font-size:14px;white-space:nowrap}.shq .inp{max-width:420px}.shq textarea.inp{max-width:none}.shtxt p{margin:6px 0}
-.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}.exmodal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.exmodal .card{max-width:440px;width:100%;margin:0}.exmodal .btn{width:100%}</style>
+.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}.exmodal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.exmodal .card{max-width:440px;width:100%;margin:0}.exmodal .btn{width:100%}button,.btn,.card,img,svg{-webkit-touch-callout:none}button,.btn{-webkit-user-select:none;user-select:none}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1988,7 +1988,7 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
   if(SV.pub&&SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"p"});
   /* parent : surveillance de la connexion */
   if(SC.want&&VIEW.v!=="ecran"){SC.want=false;scStop(true);return}
-  if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("Signal perdu, reconnexion…");
+  if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("");
   if(SC.want&&SC.les&&SC.les.readyState===2)scParentListen();
  },2000)})();
 /* ===== côté parent ===== */
@@ -2002,29 +2002,29 @@ function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'a
  if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
 function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null}
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
- SC.st=SC.html?"Reconnexion à l'écran…":"Connexion à l'écran…";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
- const mic=await scUnmask(SC.lan);if(!SC.want){scRelease(mic);return}
+ SC.st="";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
+ const mic=await scUnmask(SC.lan||SC.tries%2===0);if(!SC.want){scRelease(mic);return}
  const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);SC.id=id;
  dc.onopen=()=>{if(SC.pc!==pc)return;SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()};
- dc.onclose=()=>{if(SC.pc===pc)scLost("Connexion interrompue, reconnexion…")};
+ dc.onclose=()=>{if(SC.pc===pc)scLost("")};
  dc.onmessage=ev=>{if(SC.pc!==pc)return;SC.lastMsg=Date.now();scRx(ev.data,m=>{
   if(m.k==="s"){if(m.html!=null){SC.html=m.html;SC.ver=m.v}else if(m.d){if(m.d.b===SC.ver&&SC.html){SC.html=SC.html.slice(0,m.d.p)+m.d.m+SC.html.slice(SC.html.length-m.d.s);SC.ver=m.v}else{scTx(dc,{k:"full"});return}}
    SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
-  else if(m.k==="bye"){SC.away=true;scLost("L'application est en arrière-plan sur l'appareil de l'élève. L'écran revient tout seul dès qu'elle la rouvre.")}})};
+  else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})};
  pc.oniceconnectionstatechange=()=>{if(SC.pc===pc){SC.dg.ice=pc.iceConnectionState;scPaint()}};
  pc.onconnectionstatechange=()=>{if(SC.pc!==pc)return;const s=pc.connectionState;
-  if(s==="failed"){SC.icef=(SC.icef||0)+1;scLost("Connexion directe impossible, nouvel essai…")}
-  else if(s==="disconnected")setTimeout(()=>{if(SC.pc===pc&&pc.connectionState==="disconnected")scLost("Connexion instable, reconnexion…")},4000)};
+  if(s==="failed"){SC.icef=(SC.icef||0)+1;scLost("")}
+  else if(s==="disconnected")setTimeout(()=>{if(SC.pc===pc&&pc.connectionState==="disconnected")scLost("")},4000)};
  try{const of=await pc.createOffer();await pc.setLocalDescription(of);await scWaitIce(pc);if(SC.pc!==pc)return;
-  scRelease(mic);SC.dg.loc=scCand(pc.localDescription.sdp);await scPost(SC.pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now(),lan:!!SC.lan});SC.dg.offer=1;scPaint()}catch(e){if(SC.pc===pc){SC.dg.offer=-1;SC.dg.err=String(e&&e.message||e);scLost("Pas de connexion internet, nouvel essai…")}return}
- setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("Pas de réponse de l'appareil de l'élève…")},15000)}
+  scRelease(mic);SC.dg.loc=scCand(pc.localDescription.sdp);await scPost(SC.pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now(),lan:!!SC.lan});SC.dg.offer=1;scPaint()}catch(e){if(SC.pc===pc){SC.dg.offer=-1;SC.dg.err=String(e&&e.message||e);scLost("")}return}
+ setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("")},15000)}
 const SCDELAY=[2,4,8,15,30,60];
 function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(SC.retryT);
  if(SC.away){SC.st=msg;scPaint();return}
- if(SC.tries>=8&&SC.icef>=3){SC.st="Les deux appareils n'arrivent pas à se relier directement sur ces réseaux (cela arrive souvent quand l'un est en 4G). Mets-les sur le même Wi-Fi, puis touche Reconnecter.";scPaint();return}
- if(SC.tries>=8){SC.st="L'appareil de l'élève ne répond pas. L'écran reviendra tout seul dès que l'application s'ouvrira sur sa tablette (avec le suivi activé), ou touche Reconnecter.";scPaint();return}
- const d=SCDELAY[Math.min(SC.tries,SCDELAY.length-1)];SC.st=msg+" (nouvel essai dans "+d+" s)";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
+ if(SC.tries>=8&&SC.icef>=3){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();return}
+ if(SC.tries>=8){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();return}
+ const d=SCDELAY[Math.min(SC.tries,SCDELAY.length-1)];SC.st="";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
 function scStop(silent){clearTimeout(SC.retryT);SC.want=false;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
 function scCand(sdp){const c={host:0,srflx:0,relay:0,mdns:0};String(sdp||"").split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ \d+ (\w+) \d+ (\S+) \d+ typ (\w+)/i);if(m){c[m[3]]=(c[m[3]]||0)+1;if(/\.local$/.test(m[2]))c.mdns++}});return c.host+" local"+(c.mdns?" (masqué)":"")+", "+c.srflx+" public"+(c.relay?", "+c.relay+" relais":"")}
 function scDiag(){const d=SC.dg;if(!d)return"";const ice={new:"en attente",checking:"recherche d'un chemin…",connected:"établie ✓",completed:"établie ✓",disconnected:"coupée",failed:"impossible ✗",closed:"fermée"}[d.ice]||"pas commencée";
@@ -2034,10 +2034,10 @@ async function scUnmask(force){try{if(!navigator.mediaDevices||!navigator.mediaD
  if(!ok&&navigator.permissions&&navigator.permissions.query){try{ok=(await navigator.permissions.query({name:"microphone"})).state==="granted"}catch(e){}}
  if(!ok)return null;return await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return null}}
 function scRelease(st){try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}}
-function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Reconnexion…":"○ Pas connecté"}
-function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><button class="btn gh sm" data-a="scwatch">Reconnecter</button></div>'+
- '<label class="row small" style="gap:8px;margin:10px 0 0;align-items:center"><input type="checkbox" data-a="sclan"'+(SC.lan?" checked":"")+'> <span><b>Mode même Wi-Fi</b> : les deux appareils sont sur le même Wi-Fi. La liaison passe directement par le Wi-Fi de la maison (le micro est demandé une fois, il n\'enregistre rien).</span></label>'+
- '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<details class="small" style="margin:6px 0"><summary>Détails techniques</summary><p id="scdg" class="small muted" style="margin:6px 0">'+scDiag()+"</p></details>"+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
+function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Connexion…":"○ En attente"}
+function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><button class="btn gh sm" data-a="scwatch">Réessayer</button></div>'+
+ 
+ '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
 function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
  const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
  const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;const s=Math.min(1,(f.clientWidth||360)/W);
@@ -2337,6 +2337,8 @@ Object.assign(ACT,{
  exforget:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Oui, l'abandonner";return}exPauseClear();render()}});
 function exPausedCard(){const o=exPaused();if(!o||!COMPO[o.k])return"";const n=(o.ans||[]).filter(a=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!=="").length;
  return'<div class="card stack" style="margin:12px 0;border:2px solid #f59f00"><b>Composition en cours : '+esc(COMPO[o.k].n)+'</b><span class="small muted">'+n+" réponse"+(n>1?"s":"")+" sur "+o.items.length+" · il reste "+minTxt(Math.ceil(o.left/60000))+'</span><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g" data-a="exback">Reprendre</button><button class="btn gh sm" data-a="exforget">Abandonner</button></div></div>'}
+/* pas de menu contextuel (clic droit, appui long) sauf dans les zones de saisie */
+document.addEventListener("contextmenu",e=>{if(!(e.target&&e.target.closest&&e.target.closest("input,textarea,select")))e.preventDefault()},true);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});

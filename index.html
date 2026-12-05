@@ -302,7 +302,7 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .ftitle,.shep{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:12px 0 4px;flex-wrap:wrap}.ftitle .cur{font-size:30px;text-decoration:underline}.shep{margin-top:26px;border-top:2px dashed light-dark(#d6dbec,#3a4256);padding-top:14px}.shep .cur{font-size:26px;text-decoration:underline}.fnote{color:#c92a42;font-weight:700;font-size:20px}
 .shsec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:18px}.shsec span:first-child{text-decoration:underline;text-underline-offset:4px}.shpts{flex-shrink:0;color:#c92a42;border:2px solid #c92a42;border-radius:999px;padding:1px 10px;font-size:14px;white-space:nowrap}
 .shq{margin:10px 0 14px}.shqt{font-size:18px;line-height:1.5;margin-bottom:6px}.shp{color:#8a94a8;font-size:14px;white-space:nowrap}.shq .inp{max-width:420px}.shq textarea.inp{max-width:none}.shtxt p{margin:6px 0}
-.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}</style>
+.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}.exmodal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.exmodal .card{max-width:440px;width:100%;margin:0}.exmodal .btn{width:100%}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1623,7 +1623,7 @@ let CSEL={k:"fr",p:"all",op:"pose"},EX=null,EXT=null;
 const cnt=k=>COMPO[k].sec.reduce((a,s)=>a+s[2],0);
 function mention(n){return n>=16?"Très bien":n>=14?"Bien":n>=12?"Assez bien":n>=10?"Passable":"Insuffisant"}
 function compoV(){const hist=(ST.compos||[]).slice(0,8);
- return'<h1 class="cur center">Composition blanche</h1><p class="center muted" style="margin-top:0">Comme le jour de la composition : un temps limité, pas de correction avant la fin, puis ta note sur 20 et le corrigé du Professeur.</p>'+
+ return'<h1 class="cur center">Composition blanche</h1><p class="center muted" style="margin-top:0">Comme le jour de la composition : un temps limité, pas de correction avant la fin, puis ta note sur 20 et le corrigé du Professeur.</p>'+exPausedCard()+
  '<h3 class="step">Feuilles de composition, comme à l\'école</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>c.school).map(([k,c])=>modeCard("csel",c.n,c.sub+" · sur "+c.bar+" · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+(CSEL.k==="ecm"||CSEL.k==="eca"?'<h3 class="step">Les opérations de l\'exercice 1</h3><div class="seg wrap"><button data-a="cop" data-p="pose" class="'+(CSEL.op!=="res"?"on":"")+'">Opérations déjà posées, je remplis les cases</button><button data-a="cop" data-p="res" class="'+(CSEL.op==="res"?"on":"")+'">Je pose au brouillon et j\'écris le résultat</button></div>':"")+
  '<h3 class="step">Ou bien : par matière, sur mes leçons</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>!c.school).map(([k,c])=>modeCard("csel",c.n,(c.sub?c.sub+" · ":"")+cnt(k)+" questions · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
  
@@ -1672,7 +1672,7 @@ function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep
   if(it.text&&it.text.t!==txt){txt=it.text.t;h+='<div class="dtext shtxt"><b>Texte : '+esc(it.text.t)+"</b>"+it.text.b.split("\n").map(p=>"<p>"+esc(p)+"</p>").join("")+"</div>"}
   if(it.sec!==sec){sec=it.sec;n=0;const pts=EX.items.filter(x=>x.sec===sec).reduce((s,x)=>s+(x.pts||1),0);h+='<h4 class="shsec"><span>'+esc(sec.replace(/^[^·]*· /,""))+'</span><span class="shpts">'+frn(pts)+" pts</span></h4>"}
   n++;const lt=/^[a-z]\) /.test(it.q);h+='<div class="shq" id="shq'+k+'"><div class="shqt">'+(lt?"":"<b>"+n+")</b> ")+rt(shStrip(it.q))+(it.pts?' <span class="shp">('+frn(it.pts)+" pt"+(it.pts>1?"s":"")+")</span>":"")+"</div>"+(it.vis&&(EX.items[k-1]||{}).vis!==it.vis?it.vis:"")+shAns(it,k)+"</div>"});
- return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Arrêter</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
  '<div class="card feuille"><div class="fh"><span class="fname">'+esc(ST.name||"Mon nom")+'</span><span class="fdate">'+shDate()+'</span></div><div class="ftitle"><span class="cur">'+esc(C.n)+'</span><span class="fnote">… / '+C.bar+"</span></div>"+h+
  '<button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:18px">Rendre ma copie</button></div>'}
 function shFieldsHtml(it,a,r){let v=[];try{v=JSON.parse(a)||[]}catch(e){}const bad=new Set((r&&r.bad)||[]);return'<div class="fwrap">'+it.lay.replace(/<input class="fd[^"]*" data-k="(\d+)"[^>]*>/g,(m,n)=>'<span class="fd fdv '+(bad.has(+n)?"ko":"ok")+'">'+esc(v[+n]||"")+"</span>")+"</div>"}
@@ -1696,14 +1696,14 @@ function examV(){if(COMPO[EX.k].school)return sheetV();const it=EX.items[EX.i];c
  if(it.kind==="multi"||it.kind==="match")ans=ecAnsHtml(it,a);
  else if(it.kind==="qcm")ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt'+(a===i?" sel":"")+'" data-a="exopt" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>";
  else{const ta=it.kind==="open"||it.kind==="dict"||it.kind==="redac";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp'+(it.kind!=="open"?" big":"")+'" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Ta réponse…")+'">'+esc(a||"")+'</textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">')+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
- return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Arrêter</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+C.c+';flex:1 1 auto">'+(C.school?esc(it.sec)+(it.pts?" · "+frn(it.pts)+" pt"+(it.pts>1?"s":""):""):"Exercice "+it.si+" : "+esc(it.sec))+'</span>'+(canSpeak()?'<button class="ib" data-a="exsay" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+(it.text?ecTextHtml(it,!(EX.items[EX.i-1]||{}).text||(EX.items[EX.i-1]||{}).text.t!==it.text.t):"")+'<div class="qtext">'+rt(it.q)+'</div>'+(it.vis||"")+ans+'</div>'+
  '<div class="row exnav"><button class="btn gh" data-a="exprev"'+(EX.i?"":" disabled")+'>Précédent</button>'+(last?"":'<button class="btn" data-a="exnext">Suivant</button>')+'</div>'+
  '<div class="grid-q">'+EX.items.map((x,k)=>'<button class="qn'+(EX.ans[k]!=null&&String(EX.ans[k]).trim()!==""?" done":"")+(k===EX.i?" cur":"")+'" data-a="exgo" data-p="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+"</button>").join("")+'</div>'+
  '<button class="btn big g" data-a="exsubmit" id="exsub">Rendre ma copie</button>'}
 function afterExam(){if(COMPO[EX.k].school){if(!EXT)EXT=setInterval(tick,1000);const it=EX.items[0];if(EX.items.length===1&&it.kind==="dict"&&!EX.said){EX.said=1;sayItem(it);startReread(it,()=>VIEW.v)}return}const inp=$("#ain");if(inp&&inp.type!=="hidden")setTimeout(()=>inp.focus({preventScroll:true}),60);sayItem(EX.items[EX.i]);startReread(EX.items[EX.i],()=>VIEW.v+":"+(EX&&EX.i));if(!EXT)EXT=setInterval(tick,1000)}
 function exGo(k){exSave();stopMic();stopSpeak();EX.i=Math.max(0,Math.min(EX.items.length-1,k));render();window.scrollTo(0,0)}
-async function submitExam(auto){if(!EX||EX.done)return;EX.done=true;clearInterval(EXT);EXT=null;stopMic();stopSpeak();
+async function submitExam(auto){if(!EX||EX.done)return;exModalClose();exPauseClear();EX.done=true;clearInterval(EXT);EXT=null;stopMic();stopSpeak();
  VIEW={v:"grading"};render();if(auto)speak("Le temps est écoulé. Le Professeur ramasse ta copie.");
  let ok=0,got=0,tp=0;const res=[];
  for(let k=0;k<EX.items.length;k++){const it=EX.items[k],a=EX.ans[k];let r={ok:false};
@@ -2252,16 +2252,12 @@ const ACT={
  dictee:()=>{const it=[];const seen=new Set();for(let k=0;k<40&&it.length<12;k++){const c=k%3===1?GEN.dicteePhrase(2):k%3===2?GEN.texteCorriger(2):GEN.dictee(3);if(seen.has(c.q))continue;seen.add(c.q);const l=byId(c._lid);it.push(l?tagItem(c,l):c)}startQuiz(it,"Dictée",{v:"revision"});if(Q)Q.again=["dictee"]},
  cop:p=>{CSEL.op=p;render();setTimeout(()=>{const b=document.querySelector('[data-a="cstart"]');b&&b.scrollIntoView({behavior:"smooth",block:"center"})},60)},
  csel:p=>{CSEL.k=p;render();setTimeout(()=>{const b=document.querySelector('[data-a="cop"]')||document.querySelector('[data-a="cstart"]');b&&b.scrollIntoView({behavior:"smooth",block:"center"})},60)},cper:p=>{CSEL.p=p;render()},
- cstart:()=>{EX=buildExam(CSEL.k,CSEL.p);if(!EX.items.length){toast("Pas assez de leçons pour cette composition.");return}go({v:"exam"});speak("La composition commence. Tu as "+COMPO[EX.k].min+" minutes. Bon courage !")},
+ cstart:()=>{exPauseClear();EX=buildExam(CSEL.k,CSEL.p);if(!EX.items.length){toast("Pas assez de leçons pour cette composition.");return}go({v:"exam"});speak("La composition commence. Tu as "+COMPO[EX.k].min+" minutes. Bon courage !")},
  exmulti:p=>{const i=+p;let a=ecArr(EX.ans[EX.i]).filter(x=>x!=null);a=a.includes(i)?a.filter(x=>x!==i):a.concat(i);EX.ans[EX.i]=a.length?a:null;document.querySelectorAll('[data-a="exmulti"]').forEach(b=>b.classList.toggle('sel',a.includes(+b.dataset.p)));const q=document.querySelectorAll('.qn')[EX.i];q&&q.classList.toggle('done',a.length>0);tone([[520,0,.06,'sine',.06]])},
  exmatch:p=>{const[i,j]=String(p).split(':').map(Number);const it=EX.items[EX.i];const a=ecArr(EX.ans[EX.i]);while(a.length<it.l.length)a.push(null);a[i]=a[i]===j?null:j;EX.ans[EX.i]=a.some(x=>x!=null)?a:null;document.querySelectorAll('[data-a="exmatch"]').forEach(b=>{const[x,y]=b.dataset.p.split(':').map(Number);b.classList.toggle('sel',a[x]===y)});const q=document.querySelectorAll('.qn')[EX.i];q&&q.classList.toggle('done',a.some(x=>x!=null));tone([[520,0,.06,'sine',.06]])},
  exopt:p=>{EX.ans[EX.i]=+p;document.querySelectorAll(".opt").forEach((b,i)=>b.classList.toggle("sel",i===+p));const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.add("done");tone([[520,0,.06,"sine",.06]])},
  exprev:()=>exGo(EX.i-1),exnext:()=>exGo(EX.i+1),exgo:p=>exGo(+p),exsay:()=>sayItem(EX.items[EX.i]),
  exsubmit:(p,b)=>{exSave();const miss=EX.ans.filter(a=>a==null||String(a).trim()==="").length;if(miss&&b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Il reste "+miss+" question"+(miss>1?"s":"")+" sans réponse. Rendre quand même ?";return}submitExam(false)},
- exquit:(p,b)=>{exSave();const idx=EX.ans.map((a,k)=>a!=null&&String(a).trim()!==""?k:-1).filter(k=>k>=0);
-  if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent=idx.length?"Arrêter et corriger mes "+idx.length+" réponse"+(idx.length>1?"s":"")+" ?":"Arrêter sans note ?";return}
-  if(!idx.length){clearInterval(EXT);EXT=null;EX.done=true;stopSpeak();clearInterval(DREP);go({v:"compo"});return}
-  EX.total=EX.items.length;EX.items=idx.map(k=>EX.items[k]);EX.ans=idx.map(k=>EX.ans[k]);EX.partial=true;clearInterval(DREP);submitExam(false)},
  extime:()=>{const m=Math.max(0,Math.ceil((EX.end-Date.now())/60000));const t="Il te reste "+minTxt(m)+".";toast(t);speak(t,true)},hist:()=>go({v:"hist"}),...SVACT,histopen:p=>go({v:"histone",i:+p}),
  histredo:p=>{const[i,f]=String(p).split(":");const s=(ST.hist||[])[+i];if(!s)return;let its=s.items.filter(x=>(f!=="ko"||!x.ok)&&!ECNOQUIZ[x.kind]).map(x=>{const o=Object.assign({},x);delete o.given;delete o.ok;delete o.diff;delete o.msg;return o.kind==="qcm"?reshuffle(o):o});if(!its.length){toast("Cet exercice se revoit dans sa correction ci-dessous.");return}startQuiz(its,(f==="ko"?"Mes erreurs · ":"Je refais · ")+s.t,{v:"histone",i:+i});if(Q)Q.noHist=false},
  histsay:p=>{const[i,k]=String(p).split(":").map(Number);const it=((ST.hist||[])[i]||{items:[]}).items[k];if(it)kSay(corrSpeech(it,{msg:it.msg}),true)},
@@ -2289,6 +2285,34 @@ document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.clas
  if(t&&t.classList&&t.classList.contains("shin")&&EX){const k=+t.dataset.sk;EX.ans[k]=t.value.trim()===""?null:t.value;shMark(k)}});
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.classList&&t.classList.contains("shin")&&t.tagName==="INPUT"){e.preventDefault();const all=[...document.querySelectorAll(".shin")];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}});
 
+/* ---- sortir d'une composition : continuer, reprendre plus tard, rendre la copie, abandonner ---- */
+const EXK="revisions-cm1-exam";
+function exPaused(){try{const s=localStorage.getItem(EXK);return s?JSON.parse(s):null}catch(e){return null}}
+function exPauseClear(){try{localStorage.removeItem(EXK)}catch(e){}}
+function exDone(){return EX?EX.ans.filter(a=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!=="").length:0}
+function exStopAll(){clearInterval(EXT);EXT=null;stopSpeak();stopMic();clearInterval(DREP);DREP=null}
+function exModal(){const old=document.getElementById("exmodal");if(old)old.remove();const n=exDone();const C=COMPO[EX.k];
+ const m=document.createElement("div");m.id="exmodal";m.className="exmodal";
+ m.innerHTML='<div class="card stack"><h3 style="margin:0"><b>Que veux-tu faire ?</b></h3><p class="small muted" style="margin:0">'+esc(C.n)+" · "+n+" réponse"+(n>1?"s":"")+" sur "+EX.items.length+" · il reste "+minTxt(Math.max(0,Math.ceil((EX.end-Date.now())/60000)))+'.</p>'+
+ '<button class="btn" data-a="exresume">Continuer la composition</button>'+
+ '<button class="btn gh" data-a="expause">Sortir et reprendre plus tard</button>'+
+ (n?'<button class="btn g" data-a="exnow">Rendre ma copie maintenant (corriger mes '+n+" réponse"+(n>1?"s":"")+")</button>":"")+
+ '<button class="btn gh" data-a="exdrop" style="color:var(--red)">Abandonner sans note</button></div>';
+ document.body.appendChild(m)}
+function exModalClose(){const m=document.getElementById("exmodal");if(m)m.remove()}
+Object.assign(ACT,{
+ exquit:()=>{exSave();exModal()},
+ exresume:()=>exModalClose(),
+ expause:()=>{exSave();exModalClose();const left=Math.max(60000,EX.end-Date.now());const o={k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left,marks:EX.marks||{},at:Date.now()};
+  try{localStorage.setItem(EXK,JSON.stringify(o))}catch(e){toast("Impossible de garder la composition sur cet appareil.");return}
+  exStopAll();EX.done=true;EX=null;go({v:"compo"});toast("Composition mise de côté. Tu pourras la reprendre ici.")},
+ exnow:()=>{exSave();exModalClose();const idx=EX.ans.map((a,k)=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!==""?k:-1).filter(k=>k>=0);if(!idx.length)return;
+  clearInterval(DREP);EX.total=EX.items.length;EX.items=idx.map(k=>EX.items[k]);EX.ans=idx.map(k=>EX.ans[k]);EX.partial=true;exPauseClear();submitExam(false)},
+ exdrop:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Oui, abandonner : rien ne sera noté";return}exModalClose();exStopAll();EX.done=true;EX=null;exPauseClear();go({v:"compo"})},
+ exback:()=>{const o=exPaused();if(!o){render();return}exPauseClear();EX=Object.assign({},o,{end:Date.now()+o.left,done:false,warned:o.left<300000,quit:false});delete EX.left;delete EX.at;go({v:"exam"});speak("On reprend la composition. Il te reste "+minTxt(Math.ceil(o.left/60000))+".")},
+ exforget:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Oui, l'abandonner";return}exPauseClear();render()}});
+function exPausedCard(){const o=exPaused();if(!o||!COMPO[o.k])return"";const n=(o.ans||[]).filter(a=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!=="").length;
+ return'<div class="card stack" style="margin:12px 0;border:2px solid #f59f00"><b>Composition en cours : '+esc(COMPO[o.k].n)+'</b><span class="small muted">'+n+" réponse"+(n>1?"s":"")+" sur "+o.items.length+" · il reste "+minTxt(Math.ceil(o.left/60000))+'</span><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g" data-a="exback">Reprendre</button><button class="btn gh sm" data-a="exforget">Abandonner</button></div></div>'}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});

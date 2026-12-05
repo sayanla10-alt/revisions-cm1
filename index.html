@@ -1196,12 +1196,12 @@ const LEURB={ds:["Les enfants rangent ___ chambre.","Les paysans cultivent ___ c
  pr:["Le maître ___ parle de tolérance.","Je ___ donne des bonbons.","Nous ___ avons écrit une lettre.","Papa ___ raconte une histoire.","Tu ___ montres le chemin.","La directrice ___ explique la règle.","Maman ___ prépare un bon repas."]};
 Object.assign(GEN,{
  linearite:L=>{if(Math.random()<.3)return GEN.proportion(L);const a=R(2,L===1?5:9);const op=R(0,L===1?1:3);let x1=R(2,L===1?9:15),x2=R(2,L===1?9:15);if(x2===x1)x2+=3;let top,why,LS,k;
-  if(op===0){top=[x1,x2,x1+x2];LS={f:[0,1],k:2,s:"+"};why="Avec l'addition : "+x1+" + "+x2+" = "+(x1+x2)+", donc "+x1*a+" + "+x2*a+" = "+(x1+x2)*a+"."}
-  else if(op===1){const b=Math.max(x1,x2),c=Math.min(x1,x2);top=[c,b,b-c];LS={f:[1,0],k:2,s:"−"};why="Avec la soustraction : "+b+" − "+c+" = "+(b-c)+", donc "+b*a+" − "+c*a+" = "+(b-c)*a+"."}
-  else if(op===2){k=R(2,5);top=[x1,x1*k];LS={f:[0],k:1,s:"×"+k};why="Avec la multiplication : "+x1+" × "+k+" = "+x1*k+", donc "+x1*a+" × "+k+" = "+x1*k*a+"."}
-  else{k=R(2,5);top=[x1*k,x1];LS={f:[0],k:1,s:":"+k};why="Avec la division : "+x1*k+" : "+k+" = "+x1+", donc "+x1*k*a+" : "+k+" = "+x1*a+"."}
+  if(op===0){top=[x1,x2,x1+x2];LS={f:[0,1],k:2,s:"+"};why="Propriété de linéarité (l'addition) : "+x1+" + "+x2+" = "+(x1+x2)+", donc "+x1*a+" + "+x2*a+" = "+(x1+x2)*a+"."}
+  else if(op===1){const b=Math.max(x1,x2),c=Math.min(x1,x2);top=[c,b,b-c];LS={f:[1,0],k:2,s:"−"};why="Propriété de linéarité (la soustraction) : "+b+" − "+c+" = "+(b-c)+", donc "+b*a+" − "+c*a+" = "+(b-c)*a+"."}
+  else if(op===2){k=R(2,5);top=[x1,x1*k];LS={f:[0],k:1,s:"×"+k};why="Propriété de linéarité (la multiplication) : "+x1+" × "+k+" = "+x1*k+", donc "+x1*a+" × "+k+" = "+x1*k*a+"."}
+  else{k=R(2,5);top=[x1*k,x1];LS={f:[0],k:1,s:":"+k};why="Propriété de linéarité (la division) : "+x1*k+" : "+k+" = "+x1+", donc "+x1*k*a+" : "+k+" = "+x1*a+"."}
   const last=top[top.length-1],ans=last*a;const bot=top.map((x,i)=>i===top.length-1?"?":x*a);const showOp=L===1||Math.random()<.5;
-  return{kind:"num",q:"Complète ce tableau de proportionnalité. Tu peux utiliser l'opérateur, ou l'addition, la soustraction, la multiplication ou la division, comme dans ta leçon.",vis:ptab(top,bot,{op:showOp?"×"+a:null,lin:LS}),say:"Regarde bien le tableau. Complète-le avec l'opérateur, ou comme le montrent les flèches.",a:ans,at:String(ans),x:why+" Avec l'opérateur ×"+a+", on trouve aussi : "+last+" × "+a+" = "+ans+".",hint:"addition"}},
+  return{kind:"num",q:"Complète ce tableau de proportionnalité. Tu peux utiliser l'opérateur ou une propriété de linéarité (l'addition, la soustraction, la multiplication ou la division).",vis:ptab(top,bot,{op:showOp?"×"+a:null,lin:LS}),say:"Regarde bien le tableau. Complète-le avec l'opérateur ou avec une propriété de linéarité.",a:ans,at:String(ans),x:why+" Avec l'opérateur ×"+a+", on trouve aussi : "+last+" × "+a+" = "+ans+".",hint:"linéarité"}},
  demonstratif:L=>{const[n,g]=pick(DEMO);const good=DEMOD[g];
   if(Math.random()<.25){const s=pick(DEMOV)+" "+good+" "+n+".";return mkQ("Dans la phrase « "+s+" », quel est l'adjectif démonstratif ?",good,shuffle(s.replace(/\.$/,"").split(" ").filter(w=>w!==good)).slice(0,3),"« "+good+" » est l'adjectif démonstratif : il est placé devant le nom « "+n+" » et désigne ce dont on parle.")}
   return Object.assign(mkQ("Complète avec le bon adjectif démonstratif : "+pick(DEMOV)+" ___ "+n+".",good,["ce","cet","cette","ces"].filter(x=>x!==good),"« "+n+" » "+DEMOX[g]+"."),{hint:g==="mv"?"s'écrit cet":g==="p"?"pluriel":g==="f"?"féminin":"masculin"})},
@@ -1219,9 +1219,9 @@ q:[["Pour représenter une situation de proportionnalité, on utilise…",["un t
  ["Dans l'exemple (1 → 3, 2 → 6, 3 → 9, 4 → 12, 5 → 15), quel est l'opérateur ?",["×3","+2","×2"]],
  ["Dans l'exemple de la leçon, 4 donne…",["12","8","7"]]]});
 BASE.push({id:"m-prop-completer",s:"maths",dom:"Proportionnalité",d:"2026-12-01",t:"Compléter un tableau de proportionnalité avec un opérateur entier",g:"linearite",
-r:"Pour compléter un tableau de proportionnalité, on peut utiliser l'opérateur (nombre entier) ou des propriétés de linéarité (l'addition, la soustraction, la multiplication ou la division).\nExemple 1, avec l'opérateur ×3 :\n2 ; 5 ; 7 → 6 ; 15 ; 21\nExemple 2, avec l'addition :\n2 ; 28 ; 30 → 3 ; 42 ; 45\nComme 2 + 28 = 30, alors 3 + 42 = 45.",
-q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'opérateur, ou l'addition, la soustraction, la multiplication ou la division","seulement l'addition","un dictionnaire"]],
- ["Pour compléter un tableau, en plus de l'opérateur, on peut utiliser…",["l'addition, la soustraction, la multiplication ou la division","seulement la multiplication","ranger et comparer"]],
+r:"Pour compléter un tableau de proportionnalité, on peut utiliser l'opérateur (nombre entier) ou des propriétés de linéarité (l'addition, la soustraction, la multiplication ou la division).\nExemple 1, avec l'opérateur ×3 :\n2 ; 5 ; 7 → 6 ; 15 ; 21\nExemple 2, avec une propriété de linéarité (l'addition) :\n2 ; 28 ; 30 → 3 ; 42 ; 45\nComme 2 + 28 = 30, alors 3 + 42 = 45.",
+q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'opérateur ou des propriétés de linéarité","seulement l'addition","un dictionnaire"]],
+ ["Quelles sont les propriétés de linéarité ?",["l'addition, la soustraction, la multiplication ou la division","seulement la multiplication","ranger et comparer"]],
  ["Dans le tableau 2 ; 5 ; 7 → 6 ; 15 ; 21, quel est l'opérateur ?",["×3","+4","×2"]],
  ["Dans l'exemple 2 → 3 et 28 → 42, comme 2 + 28 = 30, alors 30 donne…",["45","31","60"]],
  ["Avec l'opérateur ×3, que donne 7 ?",["21","10","14"]]]});

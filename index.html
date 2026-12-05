@@ -284,6 +284,7 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .errbox{border:2px solid #f0b4bd;background:light-dark(#fff5f6,#3a2226)}.errbox .errh{display:flex;align-items:center;gap:8px;color:#c92a42;font-size:17px}.errbox ul{margin:8px 0 10px;padding-left:20px}.errbox li{margin:4px 0}.errbox a{color:inherit;font-weight:700}.corr.flash{animation:flashc 1.4s}@keyframes flashc{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #ffb400}}
 .stack table.rtab td{display:table-cell;padding:8px 6px;border-bottom:1px solid var(--edge)}.stack table.rtab td::before{content:none}.stack table.rtab tr{display:table-row;padding:0}
 .dtext{font:20px/1.7 Andika,sans-serif;background:light-dark(#fffdf3,#2a2f24);border:2px dashed light-dark(#e3d9b8,#566358);border-radius:14px;padding:12px 14px;margin:10px 0}
+.wdiff{line-height:2;margin:6px 0;font-size:18px}.wdiff .w{display:inline-block;padding:0 3px;border-radius:6px}.wdiff .ko{background:light-dark(#ffe3e7,#4a2229)}.wdiff .ko s{color:#c92a42}.wdiff .ko b,.wdiff .miss b{color:#11784a}.wdiff .miss{background:light-dark(#e3f7ea,#1f3a2a)}.wdiff small{color:var(--soft)}.hist .chip{margin-left:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1004,13 +1005,13 @@ const ACCORD=[
  ["J'aime les histoires ___ (raconter) par grand-père.","racontées","Sans auxiliaire, le participe passé s'accorde comme un adjectif avec le nom : les histoires → racontées.",2]];
 const ACCL=["avec être","avec avoir","sans auxiliaire","avec avoir, COD placé avant"];
 function accordItem(deep){const pool=ACCORD.filter(a=>deep||a[3]!==3);const[s,a,x]=pick(pool);const full=s.replace("___",a).replace(/ \([^)]*\)/,"");
- return{kind:"text",q:"Dictée : écoute et écris le participe passé bien accordé. "+s,say:"Écoute bien. "+full+" . Écris le participe passé bien accordé.",a,at:a,x,strict:true,blank:true,_lid:"f-ortho-pp"}}
+ return{kind:"text",full,q:"Dictée : écoute et écris le participe passé bien accordé. "+s,say:"Écoute bien. "+full+" . Écris le participe passé bien accordé.",a,at:a,x,strict:true,blank:true,_lid:"f-ortho-pp"}}
 function dicteeGen(key,id){return L=>{if(!key&&Math.random()<.32)return accordItem((L||2)>=3);let s,a,x,lid;const r=key?0:Math.random();
  if(key||r<.62){const k=key||pick(["mais","cetait","la","ces"]);[s,a,x]=pick(HOMO[k].it);lid=id||{mais:"f-ortho-mais",cetait:"f-ortho-cetait",la:"f-ortho-la",ces:"f-ortho-ces"}[k]}
  else if(r<.8){const h=pick(HOMN);s=h[0];a=h[1];x=h[3];lid="f-voc-homonymes"}
  else{const t=pick(TEMPS);s=t[0].replace(/ \([^)]*\)/,"");a=t[1];x=t[3];lid="f-exp-recit"}
  const st=s.startsWith("___");const good=st?cap(a):a;const full=s.replace("___",good);
- return{kind:"text",q:"Dictée : écoute et écris le mot qui manque. "+s,say:"Écoute bien. "+full+" . Écris le mot qui manque.",a:good,at:good,x,strict:true,blank:true,_lid:lid}}}
+ return{kind:"text",full,q:"Dictée : écoute et écris le mot qui manque. "+s,say:"Écoute bien. "+full+" . Écris le mot qui manque.",a:good,at:good,x,strict:true,blank:true,_lid:lid}}}
 Object.assign(GEN,{accords:L=>accordItem((L||2)>=3),dictee:dicteeGen(),dictee_mais:dicteeGen("mais","f-ortho-mais"),dictee_cetait:dicteeGen("cetait","f-ortho-cetait"),dictee_la:dicteeGen("la","f-ortho-la"),dictee_ces:dicteeGen("ces","f-ortho-ces")});
 BASE.push({id:"f-ortho-pp",s:"ortho",dom:"Orthographe",d:"2026-11-25",t:"L'accord du participe passé",g:"accords",
 r:"Avec l'auxiliaire être, le participe passé s'accorde en genre et en nombre avec le sujet : Les filles sont arrivées. Awa est tombée.\nAvec l'auxiliaire avoir, le participe passé ne s'accorde pas avec le sujet : Les enfants ont mangé.\nPour aller plus loin : avec avoir, il s'accorde avec le COD s'il est placé avant le verbe : Les mangues que j'ai achetées.\nSans auxiliaire, le participe passé s'accorde comme un adjectif avec le nom : des fenêtres cassées, une maison construite.",
@@ -1233,6 +1234,31 @@ q:[["Quand « leur » accompagne un nom, c'est…",["un déterminant (adjectif p
  ["« leur croyance » au pluriel donne…",["leurs croyances","leur croyances","leurs croyance"]],
  ["« Il lui parle de tolérance » au pluriel donne…",["Il leur parle de tolérance","Il leurs parle de tolérance","Il eux parle de tolérance"]]]});
 Object.assign(DEEP,{"m-prop-completer":"linearite","m-prop-tableau":"proportion"});
+/* ---- Sciences : le poisson, l'oiseau ---- */
+const BIRDS=[["l'aigle","carnivore","mange d'autres animaux"],["l'épervier","carnivore","mange d'autres animaux"],["le hibou","carnivore","chasse les souris et les petits animaux"],["le vautour","carnivore","mange de la viande"],["l'hirondelle","insectivore","mange des insectes"],["le pic","insectivore","mange des insectes"],["le tisserand","granivore","mange des graines"],["le moineau","granivore","mange des graines"],["le pigeon","granivore","mange des graines"],["l'oie","herbivore","mange de l'herbe et des plantes"]];
+Object.assign(GEN,{
+ oiseauRegime:L=>{const[b,r,why]=pick(BIRDS);const nm=b.charAt(0).toUpperCase()+b.slice(1);return mkQ(nm+" est un oiseau…",r,["herbivore","granivore","insectivore","carnivore"].filter(x=>x!==r),nm+" "+why+" : c'est un oiseau "+r+".",nm+" est un oiseau herbivore, granivore, insectivore ou carnivore ?")}
+});
+BASE.push({id:"sc-poisson",s:"sciences",dom:"Les animaux",d:"2026-12-01",t:"Le poisson",
+r:"Le poisson est un vertébré aquatique.\nIl se nourrit de végétaux et de petits animaux.\nIl se déplace grâce à ses nageoires.\nLa plupart des poissons pondent des œufs, mais d'autres donnent naissance à des petits.",
+q:[["Le poisson est…",["un vertébré aquatique","un invertébré","un mammifère terrestre"]],
+ ["Que veut dire « aquatique » ?",["Qui vit dans l'eau","Qui vit dans les arbres","Qui vit dans le désert"]],
+ ["De quoi se nourrit le poisson ?",["De végétaux et de petits animaux","Seulement de pain","Seulement d'herbe sèche"]],
+ ["Grâce à quoi le poisson se déplace-t-il ?",["Grâce à ses nageoires","Grâce à ses pattes","Grâce à ses ailes"]],
+ ["Comment naissent la plupart des poissons ?",["Ils sortent d'un œuf : la plupart des poissons pondent des œufs","Ils naissent tous vivants, comme les mammifères","Ils poussent comme des plantes"]],
+ ["Tous les poissons pondent-ils des œufs ?",["Non, d'autres donnent naissance à des petits","Oui, tous sans exception","Non, aucun poisson ne pond"]],
+ ["Cite les organes qui permettent au poisson de se déplacer.","Les nageoires",["nageoire"],1]]});
+BASE.push({id:"sc-oiseau",s:"sciences",dom:"Les animaux",d:"2026-12-02",t:"L'oiseau",g:"oiseauRegime",
+r:"Les oiseaux constituent une classe des vertébrés.\nIls se caractérisent par un bec au niveau de la tête, des plumes sur le corps, deux ailes et deux pattes.\nIls sont herbivores, granivores, insectivores ou carnivores.\nLa plupart des oiseaux volent pour se déplacer, mais d'autres courent ou sautent.\nLes oiseaux sont ovipares.",
+q:[["Les oiseaux constituent une classe des…",["vertébrés","invertébrés","mammifères"]],
+ ["Qu'a l'oiseau au niveau de la tête ?",["Un bec","Des nageoires","Une trompe"]],
+ ["Qu'est-ce qui recouvre le corps de l'oiseau ?",["Des plumes","Des écailles","Des poils"]],
+ ["Combien l'oiseau a-t-il d'ailes et de pattes ?",["Deux ailes et deux pattes","Quatre ailes et deux pattes","Deux ailes et quatre pattes"]],
+ ["Un oiseau qui mange des graines est…",["granivore","insectivore","carnivore"]],
+ ["Un oiseau qui mange des insectes est…",["insectivore","granivore","herbivore"]],
+ ["Comment se déplacent les oiseaux ?",["La plupart volent, d'autres courent ou sautent","Ils nagent tous","Ils rampent tous"]],
+ ["Les oiseaux sont…",["ovipares : ils pondent des œufs","vivipares","ovovivipares"]],
+ ["Cite les quatre régimes alimentaires des oiseaux.","Herbivores, granivores, insectivores ou carnivores",["herbivor","granivor","insectivor","carnivor"],4]]});
 Object.assign(DEEP,{"o-tables":"opTables","o-add":"opAdd","o-add-dec":"opAddD","o-sous":"opSub","o-sous-dec":"opSubD","o-mult":"opMul","o-mult-dec":"opMulD","o-div":"opDiv","o-div-dec":"opDivD"});
 rebuild();
 Object.assign(GEN_FOR,{"f-ortho-mais":["dictee_mais"],"f-ortho-cetait":["dictee_cetait"],"f-ortho-la":["dictee_la"],"f-ortho-ces":["dictee_ces"]});
@@ -1262,6 +1288,7 @@ function revisionV(){const due=errItems(false).length,tot=Object.keys(ST.err||{}
  modeCard("mix","Interroge-moi !","10 questions mélangées sur tout le cahier","#2343c4",IC.star(28))+
  modeCard("recent","Mes leçons de la semaine","Les leçons les plus récentes du cahier","#c25e00",IC.fire)+
  modeCard("dictee","Dictée","12 mots : homophones, participes passés (être, avoir, sans auxiliaire), conjugaison","#6a34a8",IC.spk)+
+ modeCard("hist","Mes exercices faits",(ST.hist||[]).length?(ST.hist.length+" exercice"+(ST.hist.length>1?"s":"")+" à revoir ou à refaire"):"Retrouve ici tes quiz, dictées et compositions","#0b7285",IC.rev)+
  modeCard("carnet","Mon carnet d'erreurs",tot?tot+" question"+(tot>1?"s":"")+" à maîtriser":"Vide pour l'instant, bravo !","#c92a42",IC.book)+'</div>'}
 function carnetV(){const es=Object.entries(ST.err||{}).sort((a,b)=>(a[1].next||"").localeCompare(b[1].next||""));const td=today();
  return'<div class="top"><button class="btn gh sm" data-a="revision">'+IC.back+' Révision</button></div><h1 class="cur center">Mon carnet d\'erreurs</h1>'+
@@ -1280,31 +1307,66 @@ const PERIODS=[["2w","Les 2 dernières semaines",14],["1m","Le dernier mois",31]
 const TLID={pres:"f-conj-present",pp:"f-ortho-pp",ces:"f-ortho-ces",leur:"f-ortho-leur",cetait:"f-ortho-cetait",mais:"f-ortho-mais",la:"f-ortho-la",adv:"f-ortho-adverbes",af:"f-ortho-af",ps:"f-conj-ps",impar:"f-conj-imparfait",pron:"f-conj-pronom",pronps:"f-conj-pronom-ps",dem:"f-gram-demonstr",poss:"f-gram-poss",conj3:"f-conj-3e"};
 const TWHY={pres:"Présent du 1er groupe : nous rangeons (on garde le e après le g pour faire le son « je »).",pp:"Accord du participe passé : avec être, il s'accorde avec le sujet ; avec avoir, il ne s'accorde pas avec le sujet ; sans auxiliaire, il s'accorde avec le nom.",ces:"ces (ceux-là), ses (les siens), c'est (cela est), s'est (devant un participe passé, verbe pronominal).",leur:"leur devant un verbe = pronom, invariable ; leur devant un nom = déterminant, avec s si le nom est au pluriel.",cetait:"c'était = cela était ; s'était / s'étaient = verbe pronominal ; c'étaient devant un nom pluriel.",mais:"mais (opposition), mes (les miens), met (verbe mettre), mets (plat ou verbe mettre).",la:"la (déterminant), l'a (l'avait), là (lieu, on peut dire « ici »).",adv:"Adjectif en -ant → adverbe en -amment ; adjectif en -ent → adverbe en -emment.",af:"Les mots commençant par af-, ef-, of- s'écrivent avec deux f : affaire, effort, offrir.",ps:"Passé simple : 1er groupe ai, as, a, âmes, âtes, èrent ; 2e groupe is, is, it, îmes, îtes, irent.",impar:"Imparfait : ais, ais, ait, ions, iez, aient.",pron:"Verbe pronominal : le pronom réfléchi (me, te, se, nous, vous, se) se place entre le sujet et le verbe.",pronps:"Verbe pronominal au passé simple : nous nous engageâmes, ils se prirent.",dem:"ce (masculin), cet (masculin devant voyelle ou h muet), cette (féminin), ces (pluriel).",poss:"ma, ta, sa (féminin singulier) ; mon, ton, son (masculin singulier) ; mes, tes, ses (pluriel).",conj3:"Présent des verbes du 3e groupe : je mets, tu mets, il met."};
 const DTEXTS=[
- "Ce matin, les filles sont {arrivées|arrivé/arrivés#pp} tôt à l'école. {Ces|C'est#ces} élèves sérieuses ont {rangé|rangées/ranger#pp} {leurs|leur#leur} cahiers. La maîtresse {leur|leurs#leur} a souri.",
- "Pendant les vacances, mes frères sont {partis|parti/partie#pp} au village. {C'était|S'était/C'étaient#cetait} un beau voyage. Grand-mère {leur|leurs#leur} a {préparé|préparés/préparer#pp} de bons {mets|mes#mais}.",
- "Awa est {tombée|tombé/tombés#pp} dans la cour. Elle {s'est|c'est/ses#ces} blessée au genou, {mais|mes/met#mais} elle n'a pas pleuré. La maîtresse a {soigné|soignée/soigner#pp} sa blessure.",
- "{Cet|Ce/Cette#dem} ouvrier travaille {prudemment|prudamment/prudement#adv}. {Cette|Cet/Ce#dem} semaine, il a {construit|construits/construite#pp} un grand mur. Il range {ses|s'est/c'est#ces} outils {là|la/l'a#la}, près de la porte.",
- "Hier, Yao {glissa|glissat/glisa#ps} sur le sol {mouillé|mouiller/mouillée#pp}. Ses amis {se précipitèrent|se précipitairent/ce précipitèrent#pronps} pour l'aider. Nous nous {engageâmes|engagâmes/engageames#pronps} à être prudents.",
- "Les enfants {se lavent|se lave/ce lavent#pron} les mains avant de manger. Ali prend {son|sa/ses#poss} plat et Awa prend {sa|son/ses#poss} cuillère. Les mangues {cueillies|cueilli/cueillis#pp} ce matin sont très sucrées.",
- "{Fatiguées|Fatigué/Fatiguée#pp}, les petites filles se reposent sous le manguier. {Leurs|Leur#leur} mamans {leur|leurs#leur} apportent de l'eau fraîche. {C'est|S'est/Ces#ces} une belle journée.",
- "Je {mets|met/mais#conj3} ma chemise et je pars. {Mes|Mais/Mets#mais} amis m'attendent devant l'école, {mais|mes/met#mais} le maître n'est pas encore {là|la/l'a#la}. Il parle {couramment|courament/couremment#adv} anglais.",
- "Le ballon ? Papa {l'a|la/là#la} rangé dans le placard. Les enfants {s'étaient|c'étaient/s'était#cetait} {cachés|caché/cacher#pp} derrière la case. Ils ont fait un gros {effort|éffort/efort#af} pour ne pas rire.",
+ "Ce matin, les filles sont {arrivées|arrivé/arrivés#pp=le sujet est « les filles », féminin pluriel, donc -ées} tôt à l'école. {Ces|C'est#ces} élèves sérieuses ont {rangé|rangées/ranger#pp=ont rangé, sans accord} {leurs|leur#leur=« cahiers » est au pluriel} cahiers. La maîtresse {leur|leurs#leur} a souri.",
+ "Pendant les vacances, mes frères sont {partis|parti/partie#pp=le sujet est « mes frères », masculin pluriel, donc -is} au village. {C'était|S'était/C'étaient#cetait} un beau voyage. Grand-mère {leur|leurs#leur} a {préparé|préparés/préparer#pp=a préparé, sans accord} de bons {mets|mes#mais}.",
+ "Awa est {tombée|tombé/tombés#pp=le sujet est « Awa », féminin singulier, donc -ée} dans la cour. Elle {s'est|c'est/ses#ces} blessée au genou, {mais|mes/met#mais} elle n'a pas pleuré. La maîtresse a {soigné|soignée/soigner#pp=a soigné, sans accord} sa blessure.",
+ "{Cet|Ce/Cette#dem=« ouvrier » est masculin et commence par une voyelle} ouvrier travaille {prudemment|prudamment/prudement#adv=prudent se termine par -ent, donc prudemment}. {Cette|Cet/Ce#dem} semaine, il a {construit|construits/construite#pp=a construit, sans accord} un grand mur. Il range {ses|s'est/c'est#ces} outils {là|la/l'a#la}, près de la porte.",
+ "Hier, Yao {glissa|glissat/glisa#ps} sur le sol {mouillé|mouiller/mouillée#pp=il se rapporte à « le sol », masculin singulier, donc -é}. Ses amis {se précipitèrent|se précipitairent/ce précipitèrent#pronps} pour l'aider. Nous nous {engageâmes|engagâmes/engageames#pronps} à être prudents.",
+ "Les enfants {se lavent|se lave/ce lavent#pron} les mains avant de manger. Ali prend {son|sa/ses#poss} plat et Awa prend {sa|son/ses#poss} cuillère. Les mangues {cueillies|cueilli/cueillis#pp=il se rapporte à « les mangues », féminin pluriel, donc -ies} ce matin sont très sucrées.",
+ "{Fatiguées|Fatigué/Fatiguée#pp=il se rapporte à « les petites filles », féminin pluriel, donc -ées}, les petites filles se reposent sous le manguier. {Leurs|Leur#leur=« mamans » est au pluriel} mamans {leur|leurs#leur} apportent de l'eau fraîche. {C'est|S'est/Ces#ces} une belle journée.",
+ "Je {mets|met/mais#conj3} ma chemise et je pars. {Mes|Mais/Mets#mais} amis m'attendent devant l'école, {mais|mes/met#mais} le maître n'est pas encore {là|la/l'a#la}. Il parle {couramment|courament/couremment#adv=courant se termine par -ant, donc couramment} anglais.",
+ "Le ballon ? Papa {l'a|la/là#la} rangé dans le placard. Les enfants {s'étaient|c'étaient/s'était#cetait} {cachés|caché/cacher#pp=le sujet est « les enfants », masculin pluriel, donc -és} derrière la case. Ils ont fait un gros {effort|éffort/efort#af} pour ne pas rire.",
  "Chaque matin, nous {chantions|chantiont/chantion#impar} l'hymne national. Les élèves {finirent|finirant/finirents#ps} leur travail à midi. Ils voulaient {offrir|ofrir/auffrir#af} un cadeau à {leur|leurs#leur} maîtresse.",
- "{La|Là/L'a#la} maîtresse raconte une histoire. {Ces|C'est#ces} histoires sont {racontées|raconté/racontés#pp} depuis longtemps. Les élèves l'écoutent {patiemment|patiamment/patiement#adv}.",
- "Nous {rangeons|rangons/rangeont#pres} nos livres. {Ce|Cet/Cette#dem} chef de classe a {nettoyé|nettoyée/nettoyer#pp} le tableau. Les filles se {prirent|prit/prirant#pronps} par la main pour sortir."
+ "{La|Là/L'a#la} maîtresse raconte une histoire. {Ces|C'est#ces} histoires sont {racontées|raconté/racontés#pp=le sujet est « ces histoires », féminin pluriel, donc -ées} depuis longtemps. Les élèves l'écoutent {patiemment|patiamment/patiement#adv=patient se termine par -ent, donc patiemment}.",
+ "Nous {rangeons|rangons/rangeont#pres} nos livres. {Ce|Cet/Cette#dem} chef de classe a {nettoyé|nettoyée/nettoyer#pp=a nettoyé, sans accord} le tableau. Les filles se {prirent|prit/prirant#pronps} par la main pour sortir."
 ];
-function dparse(t){const traps=[];const plain=t.replace(/\{([^|}]+)\|([^#}]+)#(\w+)\}/g,(m,c,w,k)=>{traps.push({c,w:w.split("/"),k});return"\u0000"+(traps.length-1)+"\u0000"});return{plain,traps}}
+function dparse(t){const traps=[];const plain=t.replace(/\{([^|}]+)\|([^#}]+)#(\w+)(?:=([^}]+))?\}/g,(m,c,w,k,n)=>{traps.push({c,w:w.split("/"),k,n});return"\u0000"+(traps.length-1)+"\u0000"});return{plain,traps}}
 function drender(p,fill){return p.plain.replace(/\u0000(\d+)\u0000/g,(m,i)=>fill(+i,p.traps[+i]))}
 function lidRecent(k,days){const l=byId(TLID[k]);if(!l)return false;if(!l.d||days>9999)return true;const lat=Math.max(...LESSONS.map(x=>x.d?dayNum(x.d):0));return lat-dayNum(l.d)<=days}
-function dsents(){const out=[];DTEXTS.forEach(t=>{const p=dparse(t);const full=drender(p,(i,tr)=>tr.c);full.split(/(?<=[.!?])\s+/).forEach(s=>{const ks=[...t.matchAll(/#(\w+)\}/g)].map(m=>m[1]).filter(k=>{const pp=dparse(t);return pp.traps.some(tr=>tr.k===k&&s.includes(tr.c))});if(ks.length&&s.split(" ").length>=5)out.push({s,ks})})});return out}
+function dsents(){const out=[];DTEXTS.forEach(t=>{const p=dparse(t);const full=drender(p,(i,tr)=>tr.c);full.split(/(?<=[.!?])\s+/).forEach(s=>{const trs=p.traps.filter(tr=>new RegExp("(^|[\\s'’,])"+tr.c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[\\s.,;:!?])").test(s));const ks=trs.map(tr=>tr.k);if(ks.length&&s.split(" ").length>=5)out.push({s,ks,trs})})});return out}
+function ppWhy(sent,w){const m=sent.split(/\s+/);const i=m.findIndex(x=>x.replace(/[.,;:!?]/g,"")===w);const prev=i>0?m[i-1].toLowerCase().replace(/^[a-z]'/,""):"";
+ if(/^(est|sont|suis|es|sommes|êtes|était|étaient|fut|furent)$/.test(prev))return"« "+w+" » est employé avec l'auxiliaire être : le participe passé s'accorde en genre et en nombre avec le sujet.";
+ if(/^(a|ont|ai|as|avons|avez|avait|avaient)$/.test(prev))return"« "+w+" » est employé avec l'auxiliaire avoir : le participe passé ne s'accorde pas avec le sujet.";
+ return"« "+w+" » est employé sans auxiliaire : il s'accorde comme un adjectif, avec le nom auquel il se rapporte."}
+function trapWhy(sent,tr){return(tr.k==="pp"?ppWhy(sent,tr.c):"« "+tr.c+" » : "+TWHY[tr.k])+(tr.n?" Ici, "+tr.n+".":"")}
+/* ---- Dictée : le maître relit la phrase de temps en temps ---- */
+let DREP=null;
+function chunks(s){const parts=s.replace(/[.!?]$/,"").split(/,\s*/);const out=[];const FW=/^(un|une|le|la|les|de|des|du|à|au|aux|en|et|sur|sous|dans|par|pour|ses|son|sa|mes|ma|mon|tes|ton|ta|nos|vos|leur|leurs|ce|cet|cette|ces|nous|vous|se|s'|l'|d'|très|pas|ne|n'|n'est|est|sont|a|ont|gros|grand|grande|petit|petite|beau|belle|bon|bons|bonne|vieux|tout)$/i;parts.forEach(p=>{const w=p.split(" ");let i=0;while(i<w.length){let j=Math.min(w.length,i+4);while(j<w.length&&FW.test(w[j-1]))j++;if(w.length-j===1)j++;out.push(w.slice(i,j).join(" "));i=j}});return out}
+function startReread(it,key){clearInterval(DREP);DREP=null;if(!it||!it.full)return;let n=0;const k0=key();
+ DREP=setInterval(()=>{const inp=document.getElementById("ain");if(key()!==k0||!inp||inp.disabled||n>=4){clearInterval(DREP);DREP=null;return}
+  try{if(window.speechSynthesis&&speechSynthesis.speaking)return}catch(e){}n++;
+  kSay((n===4?"Je relis une dernière fois. ":"Je relis. ")+(it.sent&&n%2===0?chunks(it.full).join(". ")+".":it.full))},it.sent?20000:16000)}
+/* ---- Correction mot à mot de la dictée ---- */
+function wtok(s){return String(s||"").replace(/[’`]/g,"'").replace(/[\u00a0\u202f]/g," ").replace(/([.,;:!?«»"])/g," ").split(/\s+/).filter(Boolean)}
+function wdiff(good,given){const A=wtok(good),B=wtok(given);const eq=(x,y)=>x.toLowerCase()===y.toLowerCase();const n=A.length,m=B.length;const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=eq(A[i],B[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ops=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&eq(A[i],B[j])){ops.push(["=",A[i]]);i++;j++}else if(i<n&&j<m&&L[i+1][j+1]>=Math.max(L[i+1][j],L[i][j+1])){ops.push(["~",A[i],B[j]]);i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){ops.push(["+",B[j]]);j++}else{ops.push(["-",A[i]]);i++}}
+ const errs=ops.filter(o=>o[0]!=="=");
+ const html='<div class="wdiff">'+ops.map(o=>o[0]==="="?'<span class="w ok">'+esc(o[1])+"</span>":o[0]==="~"?'<span class="w ko"><s>'+esc(o[2])+"</s> <b>"+esc(o[1])+"</b></span>":o[0]==="+"?'<span class="w ko"><s>'+esc(o[1])+"</s></span>":'<span class="w miss"><b>'+esc(o[1])+"</b> <small>oublié</small></span>").join(" ")+"</div>";
+ const say=errs.slice(0,5).map(o=>o[0]==="~"?"Tu as écrit « "+o[2]+" » au lieu de « "+o[1]+" ».":o[0]==="+"?"Le mot « "+o[1]+" » est en trop.":"Tu as oublié le mot « "+o[1]+" ».").join(" ");
+ return{html,errs,say:(errs.length?"Tu as fait "+(errs.length>1?errs.length+" fautes":"une faute")+". ":"")+say}}
+/* ---- Mes exercices faits : historique pour réviser ---- */
+const HKEEP=["kind","q","o","a","at","alts","x","vis","say","strict","sent","traps","full","blank","lid","hint","pose","nomic","rule","kw","min","big"];
+function hItem(it,given,r){const o={};HKEEP.forEach(k=>{if(it[k]!==undefined)o[k]=it[k]});o.given=given==null?"":String(given);o.ok=!!(r&&r.ok);if(r&&r.diff)o.diff=r.diff;if(r&&r.msg)o.msg=r.msg;return o}
+function hSave(title,kind,items,extra){if(!items.length)return;ST.hist=[Object.assign({d:today(),t:title,k:kind,ok:items.filter(x=>x.ok).length,n:items.length,items},extra||{})].concat(ST.hist||[]).slice(0,30);try{save()}catch(e){}}
+function histV(){const h=ST.hist||[];
+ return'<div class="top"><button class="btn gh sm" data-a="revision">'+IC.back+' Révision</button></div><h1 class="cur center">Mes exercices faits</h1>'+
+ (h.length?'<p class="center muted" style="margin-top:0">Touche un exercice pour revoir tes réponses et la correction, ou pour le refaire.</p><div class="stack">'+h.map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="card mode hist" data-a="histopen" data-p="'+i+'" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"><span class="mi">'+(s.k==="compo"?IC.clock:IC.book)+'</span><span style="flex:1"><b>'+esc(s.t)+'</b><span class="small muted">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+p+" %"+(s.note!=null?" · "+String(s.note).replace(".",",")+" / 20":"")+'</span></span><span class="chip '+(p>=70?"ok":p>=50?"mid":"lo")+'">'+p+" %</span></button>"}).join("")+"</div>":'<p class="center muted">Aucun exercice pour l\'instant. Dès que tu termines un quiz, une dictée ou une composition, tu le retrouveras ici.</p>')}
+function histOneV(i){const s=(ST.hist||[])[i];if(!s)return histV();const wrong=s.items.filter(x=>!x.ok).length;
+ return'<div class="top"><button class="btn gh sm" data-a="hist">'+IC.back+' Mes exercices</button></div><h1 class="cur center" style="margin-bottom:4px">'+esc(s.t)+'</h1><p class="center muted" style="margin-top:0">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+Math.round(s.ok/s.n*100)+' %</p>'+
+ '<div class="row" style="justify-content:center;flex-wrap:wrap;margin-bottom:12px"><button class="btn g" data-a="histredo" data-p="'+i+'">Refaire cet exercice</button>'+(wrong?'<button class="btn" data-a="histredo" data-p="'+i+':ko">'+(wrong>1?"Refaire mes "+wrong+" erreurs":"Refaire mon erreur")+"</button>":"")+'</div><div class="stack">'+
+ s.items.map((it,k)=>{const given=it.given===""?"<i>pas de réponse</i>":it.kind==="qcm"?rt((it.o||[])[+it.given]||""):esc(it.given);
+  return'<div class="card corr '+(it.ok?"ok":"ko")+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+'</span><span class="row" style="gap:6px">'+(!it.ok&&canSpeak()?'<button class="ib" data-a="histsay" data-p="'+i+":"+k+'" aria-label="Écouter la correction">'+IC.spk+"</button>":"")+(it.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</span></div><p style="margin:6px 0">'+rt(it.q)+"</p>"+(it.vis||"")+'<p style="margin:0"><b>Ta réponse :</b> '+given+"</p>"+
+  (it.ok?"":(it.diff||"")+'<p style="margin:4px 0 0"><b>Bonne réponse :</b> '+rt(it.at||"")+"</p>"+(it.msg?'<p style="margin:4px 0 0">'+esc(it.msg)+"</p>":"")+(it.x?'<p style="margin:4px 0 0"><b>Pourquoi ?</b> '+rt(it.x)+"</p>":"")+(it.pose||""))+"</div>"}).join("")+"</div>"}
+function corrSpeech(it,r,given){let t="";if(r&&r.msg)t+=r.msg+" ";t+="La bonne réponse est : "+String(it.at||"").replace(/[.!?]$/,"")+". ";if(it.x)t+="Pourquoi ? "+it.x+" ";const b=lessonBit(it);if(b&&b!==it.x)t+="Rappelle-toi la leçon : "+b;return t}
 let DSENTS=null;
 function normSent(s){return String(s||"").toLowerCase().replace(/[’`]/g,"'").replace(/[\u00a0\u202f]/g," ").replace(/[.,;:!?«»"]/g," ").replace(/\s+/g," ").trim()}
 Object.assign(GEN,{
- dicteePhrase:(L,days)=>{DSENTS=DSENTS||dsents();let pool=DSENTS.filter(x=>x.ks.some(k=>lidRecent(k,days||99999)));if(pool.length<3)pool=DSENTS;const{s,ks}=pick(pool);
-  return{kind:"text",sent:true,strict:true,q:"Dictée : écoute la phrase et écris-la en entier, sans oublier les accents et les accords.",say:"Écoute bien. "+s+" Je répète. "+s,a:s,at:s,x:"Pense à : "+[...new Set(ks)].map(k=>TWHY[k]).join(" "),_lid:TLID[ks[0]],hint:null}},
+ dicteePhrase:(L,days)=>{DSENTS=DSENTS||dsents();let pool=DSENTS.filter(x=>x.ks.some(k=>lidRecent(k,days||99999)));if(pool.length<3)pool=DSENTS;const{s,ks,trs}=pick(pool);
+  return{kind:"text",sent:true,strict:true,traps:trs,full:s,q:"Dictée : écoute la phrase et écris-la en entier, sans oublier les accents et les accords.",say:"Écoute bien. "+s+" Je dicte : "+chunks(s).join(". ")+". Je relis. "+s,a:s,at:s,x:"Les pièges de cette phrase : "+trs.map(tr=>trapWhy(s,tr)).join(" "),_lid:TLID[ks[0]],hint:null,nomic:true}},
  texteCorriger:(L,days)=>{const t=pick(DTEXTS);const p=dparse(t);let cand=p.traps.map((tr,i)=>i).filter(i=>lidRecent(p.traps[i].k,days||99999));if(!cand.length)cand=p.traps.map((tr,i)=>i);const e=pick(cand);const tr=p.traps[e];const wrong=pick(tr.w);
   const shown=drender(p,(i,x)=>i===e?(/^[A-ZÉ]/.test(x.c)?wrong:wrong.charAt(0).toLowerCase()+wrong.slice(1)):x.c);const good=tr.c;
-  return{kind:"text",strict:true,q:"Ce petit texte contient une erreur. Trouve-la et écris le mot correctement.",vis:'<div class="dtext">'+esc(shown)+"</div>",say:"Lis bien ce petit texte. Il contient une erreur. Trouve-la et écris le mot correctement.",a:good,alts:[good.charAt(0).toLowerCase()+good.slice(1),good.charAt(0).toUpperCase()+good.slice(1)],at:good,x:"L'erreur était « "+wrong+" » : il fallait écrire « "+good+" ». "+TWHY[tr.k],_lid:TLID[tr.k],nomic:true}}
+  return{kind:"text",strict:true,q:"Ce petit texte contient une erreur. Trouve-la et écris le mot correctement.",vis:'<div class="dtext">'+esc(shown)+"</div>",say:"Lis bien ce petit texte. Il contient une erreur. Trouve-la et écris le mot correctement.",a:good,alts:[good.charAt(0).toLowerCase()+good.slice(1),good.charAt(0).toUpperCase()+good.slice(1)],at:good,x:"L'erreur était « "+wrong+" » : il fallait écrire « "+good+" ». "+(tr.k==="pp"?ppWhy(drender(p,(i,x)=>x.c),good):TWHY[tr.k])+(tr.n?" Ici, "+tr.n+".":""),_lid:TLID[tr.k],nomic:true}}
 });
 COMPO.dictee={n:"Dictée",sub:"Phrases dictées, texte à corriger, accords du participe passé",min:30,c:"#d6336c",ic:"ortho",sec:[["Dictée de phrases","dphr",4],["Texte à corriger","fix",6],["Accord du participe passé","accords",4],["Dictée à trous","dictee",2]]};
 let CSEL={k:"fr",p:"all"},EX=null,EXT=null;
@@ -1315,7 +1377,7 @@ function compoV(){const hist=(ST.compos||[]).slice(0,8);
  '<h3 class="step">1. Choisis la matière</h3><div class="modes">'+Object.entries(COMPO).map(([k,c])=>modeCard("csel",c.n,(c.sub?c.sub+" · ":"")+cnt(k)+" questions · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
  '<h3 class="step">2. Quelles leçons ?</h3><div class="seg wrap">'+PERIODS.map(([k,t])=>'<button data-a="cper" data-p="'+k+'" class="'+(CSEL.p===k?"on":"")+'">'+t+'</button>').join("")+'</div>'+
  '<button class="btn big g" style="margin-top:20px" data-a="cstart">'+IC.clock+' Commencer la composition</button>'+
- (hist.length?'<h3 class="step">Mes dernières compositions</h3><div class="card"><table><tbody>'+hist.map(h=>'<tr><td>'+fmtDate(h.d)+'</td><td>'+esc((COMPO[h.k]||{}).n||"")+'</td><td class="n"><b>'+String(h.note).replace(".",",")+' / 20</b></td><td class="n"><span class="chip '+(h.note>=14?"ok":h.note>=10?"mid":"lo")+'">'+mention(h.note)+'</span></td></tr>').join("")+'</tbody></table></div>':"")}
+ (hist.length?'<h3 class="step">Mes dernières compositions</h3><div class="card"><table><tbody>'+hist.map(h=>'<tr><td>'+fmtDate(h.d)+'</td><td>'+esc((COMPO[h.k]||{}).n||"")+'</td><td class="n"><b>'+String(h.note).replace(".",",")+' / 20</b>'+(h.part?'<br><span class="small muted">'+h.n+' question'+(h.n>1?"s":"")+' faite'+(h.n>1?"s":"")+'</span>':"")+'</td><td class="n"><span class="chip '+(h.note>=14?"ok":h.note>=10?"mid":"lo")+'">'+mention(h.note)+'</span></td></tr>').join("")+'</tbody></table></div>':"")}
 function poolFor(sel,days){const lat=Math.max(...LESSONS.map(l=>dayNum(l.d||today())));const ok=l=>sel.includes(l.s)||sel.includes(l.id);let p=LESSONS.filter(l=>ok(l)&&lat-dayNum(l.d||today())<=days);if(!p.length)p=LESSONS.filter(ok);return p}
 function buildExam(k,per){const C=COMPO[k];const days=(PERIODS.find(x=>x[0]===per)||PERIODS[2])[2];const items=[];const seen=new Set();
  C.sec.forEach(([name,sel,n],si)=>{let pool=Array.isArray(sel)?shuffle(poolFor(sel,days)):[];let pi=0;
@@ -1331,17 +1393,25 @@ function buildExam(k,per){const C=COMPO[k];const days=(PERIODS.find(x=>x[0]===pe
  return{k,per,items,ans:items.map(()=>null),i:0,end:Date.now()+C.min*60000,done:false,warned:false,quit:false}}
 function exSave(){if(!EX)return;const inp=$("#ain");if(inp&&inp.type!=="hidden")EX.ans[EX.i]=inp.value}
 function fmtLeft(ms){const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)}
+function minTxt(m){return m===1?"une minute":m+" minutes"}
+function timeMarks(left){const C=COMPO[EX.k];const tot=C.min*60000;EX.marks=EX.marks||{};const m=Math.ceil(left/60000);
+ const marks=[...new Set([Math.round(C.min/2),20,15,10,5,2,1].filter(x=>x<C.min))].sort((a,b)=>b-a);
+ const due=marks.filter(k=>left<=k*60000&&!EX.marks[k]);due.forEach(k=>EX.marks[k]=1);if(due.some(k=>k<=5))EX.warned=true;
+ for(const k0 of due.slice(-1)){const k=Math.max(1,Math.ceil(left/60000));{
+  const done=EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length,n=EX.items.length;
+  const txt=k<=5?"Attention, il te reste "+minTxt(k)+"."+(done<n?" Pense aux questions sans réponse.":" Relis bien ta copie."):"Il te reste "+minTxt(k)+". Tu as répondu à "+done+" question"+(done>1?"s":"")+" sur "+n+".";
+  toast((k<=5?"⏰ ":"")+txt,5000);const sayIt=(tries)=>{try{if(window.speechSynthesis&&speechSynthesis.speaking&&tries<25)return setTimeout(()=>sayIt(tries+1),1000)}catch(e){}speak(txt)};sayIt(0);break}}}
 function tick(){if(!EX||EX.done){clearInterval(EXT);EXT=null;return}const left=EX.end-Date.now();const t=$("#timer");if(t){t.lastChild.textContent=fmtLeft(left);t.classList.toggle("warn",left<300000)}
- if(left<300000&&!EX.warned){EX.warned=true;toast("Plus que 5 minutes !");speak("Attention, il te reste cinq minutes.")}if(left<=0){exSave();submitExam(true)}}
+ timeMarks(left);if(left<=0){exSave();submitExam(true)}}
 function examV(){const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===EX.items.length-1;const a=EX.ans[EX.i];let ans;
  if(it.kind==="qcm")ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt'+(a===i?" sel":"")+'" data-a="exopt" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>";
  else{const ta=it.kind==="open";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp" placeholder="Ta réponse…">'+esc(a||"")+'</textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">')+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
- return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Arrêter</button><span class="timer" id="timer">'+IC.clock+'<span>'+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Arrêter</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+C.c+';flex:1 1 auto">Exercice '+it.si+" : "+esc(it.sec)+'</span>'+(canSpeak()?'<button class="ib" data-a="exsay" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div><div class="qtext">'+rt(it.q)+'</div>'+(it.vis||"")+ans+'</div>'+
  '<div class="row exnav"><button class="btn gh" data-a="exprev"'+(EX.i?"":" disabled")+'>Précédent</button>'+(last?"":'<button class="btn" data-a="exnext">Suivant</button>')+'</div>'+
  '<div class="grid-q">'+EX.items.map((x,k)=>'<button class="qn'+(EX.ans[k]!=null&&String(EX.ans[k]).trim()!==""?" done":"")+(k===EX.i?" cur":"")+'" data-a="exgo" data-p="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+"</button>").join("")+'</div>'+
  '<button class="btn big g" data-a="exsubmit" id="exsub">Rendre ma copie</button>'}
-function afterExam(){const inp=$("#ain");if(inp&&inp.type!=="hidden")setTimeout(()=>inp.focus({preventScroll:true}),60);sayItem(EX.items[EX.i]);if(!EXT)EXT=setInterval(tick,1000)}
+function afterExam(){const inp=$("#ain");if(inp&&inp.type!=="hidden")setTimeout(()=>inp.focus({preventScroll:true}),60);sayItem(EX.items[EX.i]);startReread(EX.items[EX.i],()=>VIEW.v+":"+(EX&&EX.i));if(!EXT)EXT=setInterval(tick,1000)}
 function exGo(k){exSave();stopMic();stopSpeak();EX.i=Math.max(0,Math.min(EX.items.length-1,k));render();window.scrollTo(0,0)}
 async function submitExam(auto){if(!EX||EX.done)return;EX.done=true;clearInterval(EXT);EXT=null;stopMic();stopSpeak();
  VIEW={v:"grading"};render();if(auto)speak("Le temps est écoulé. Le Professeur ramasse ta copie.");
@@ -1351,7 +1421,7 @@ async function submitExam(auto){if(!EX||EX.done)return;EX.done=true;clearInterva
   res.push(r);if(r.ok)ok++;errRecord(it,r.ok);const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});st.n++;if(r.ok)st.ok++;st.h=(st.h+(r.ok?"1":"0")).slice(-20);st.last=today()}
  const n=EX.items.length;const note=Math.round(ok/n*40)/2;EX.res=res;EX.ok=ok;EX.note=note;
  const lv0=level().name;creditStars(Math.round(note/2)+(note>=16?3:0));EX.lvlup=level().name!==lv0?level().name:"";
- ST.compos=[{d:today(),k:EX.k,n,ok,note}].concat(ST.compos||[]).slice(0,30);EX.newCities=updateTrip();save();go({v:"examres"})}
+ ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note})}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
 function gradingV(){return'<div class="card center stack" style="margin-top:30px"><div class="prof hop" style="margin:0 auto;width:90px;height:90px">'+prof("ok").replace('width="58" height="58"','width="90" height="90"')+'</div><p style="font-size:20px;margin:0"><span class="spin"></span> Le Professeur corrige ta copie…</p></div>'}
 function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.items.length;
  const msg=EX.note>=16?"Excellent travail ! Tu es prête pour la composition.":EX.note>=14?"Bien ! Encore un peu de révision et ce sera parfait.":EX.note>=12?"Assez bien. Revois les exercices où tu as fait des erreurs.":EX.note>=10?"C'est juste la moyenne. Reprends tes leçons et corrige tes erreurs.":"Il faut encore réviser. Corrige tes erreurs avec moi, tu vas progresser !";
@@ -1359,14 +1429,15 @@ function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.item
  const secs=COMPO[EX.k].sec.map((s,i)=>{const idx=EX.items.map((it,k)=>it.si===i+1?k:-1).filter(k=>k>=0);const g=idx.filter(k=>EX.res[k].ok).length;return idx.length?'<tr><td>Exercice '+(i+1)+" : "+esc(s[0])+'</td><td class="n"><b>'+g+" / "+idx.length+"</b></td></tr>":""}).join("");
  const wrong=EX.items.filter((it,k)=>!EX.res[k].ok).length;
  return'<div class="card center stack"><span class="tag" style="--c:'+C.c+';margin:0 auto">Composition blanche · '+esc(C.n)+'</span><div class="note20 burst">'+String(EX.note).replace(".",",")+'<small> / 20</small></div><div><span class="chip '+(EX.note>=14?"ok":EX.note>=10?"mid":"lo")+'" style="font-size:16px;padding:6px 14px">Mention : '+m+'</span></div>'+
+ (EX.partial?'<p class="note" style="margin:0">Composition arrêtée avant la fin : la note est calculée seulement sur les '+n+" question"+(n>1?"s":"")+" que tu as faites"+(EX.total?" (sur "+EX.total+")":"")+", soit "+Math.round(EX.ok/n*100)+" % de bonnes réponses.</p>":"")+
  cityCards(EX.newCities)+
  '<div class="h row" style="justify-content:center;text-align:left;gap:12px"><div class="prof '+(EX.note>=10?"hop":"nod")+'">'+prof(EX.note>=10?"ok":"ko")+'</div><p style="margin:0;max-width:420px"><span class="who">Le Professeur</span>'+esc(msg)+'</p></div>'+
  '<table class="rtab" style="max-width:460px;margin:0 auto"><tbody>'+secs+'<tr><td><b>Total</b></td><td class="n"><b>'+EX.ok+" / "+n+'</b></td></tr></tbody></table>'+
  (wrong?'<div class="card errbox" style="text-align:left"><b class="errh">'+IC.ko.replace('width="30" height="30"','width="22" height="22"')+" Attention à "+(wrong>1?"tes "+wrong+" erreurs":"ton erreur")+' :</b><ul>'+EX.items.map((it,k)=>EX.res[k].ok?"":'<li><a href="#cq'+k+'" data-a="excorr" data-p="'+k+'">Question '+(k+1)+"</a> · "+esc(it.sec)+"</li>").join("")+'</ul><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn" data-a="exretry">Refaire mes '+(wrong>1?wrong+" questions fausses":"question fausse")+'</button><button class="btn gh" data-a="excorr" data-p="first">Voir la correction</button></div></div>':'<p class="note" style="margin:0">Aucune erreur : tout est juste !</p>')+
  '<div class="row" style="justify-content:center"><button class="btn g" data-a="compo">Nouvelle composition</button></div></div>'+
  '<h2 class="cur center" style="margin:24px 0 10px">Le corrigé</h2><div class="stack">'+EX.items.map((it,k)=>{const r=EX.res[k];const a=EX.ans[k];const given=a==null||String(a).trim()===""?"<i>pas de réponse</i>":it.kind==="qcm"?rt(it.o[a]||""):esc(a);const bit=!r.ok?lessonBit(it):"";
-  return'<div class="card corr '+(r.ok?"ok":"ko")+'" id="cq'+k+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+" · "+esc(it.sec)+'</span>'+(r.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</div><p style="margin:6px 0">'+rt(it.q)+'</p><p style="margin:0"><b>Ta réponse :</b> '+given+'</p>'+
-  (r.ok?"":'<p style="margin:4px 0 0"><b>Bonne réponse :</b> '+rt(it.at||"")+'</p>'+(r.msg?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":"")+(it.x?'<p style="margin:4px 0 0"><b>Pourquoi ?</b> '+rt(it.x)+"</p>":"")+(it.pose||"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":""))+"</div>"}).join("")+"</div>"}
+  return'<div class="card corr '+(r.ok?"ok":"ko")+'" id="cq'+k+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+" · "+esc(it.sec)+'</span><span class="row" style="gap:6px">'+(!r.ok&&canSpeak()?'<button class="ib" data-a="corrsay" data-p="'+k+'" aria-label="Écouter la correction">'+IC.spk+"</button>":"")+(r.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</span></div><p style="margin:6px 0">'+rt(it.q)+'</p>'+(it.vis||"")+'<p style="margin:0"><b>Ta réponse :</b> '+given+'</p>'+
+  (r.ok?"":(r.diff||"")+'<p style="margin:4px 0 0"><b>Bonne réponse :</b> '+rt(it.at||"")+'</p>'+(r.msg?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":"")+(it.x?'<p style="margin:4px 0 0"><b>Pourquoi ?</b> '+rt(it.x)+"</p>":"")+(it.pose||"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":""))+"</div>"}).join("")+"</div>"}
 function navV(){const v=VIEW.v;if(["quiz","exam","grading"].includes(v))return"";const act={subj:"home",lesson:"home",carnet:"revision",end:Q&&Q.back&&Q.back.v==="revision"?"revision":"home",examres:"compo",parent:"gate"}[v]||v;
  return'<span class="brand">Révisions CM1</span>'+[["home","Accueil",IC.home],["voyage","Voyage",IC.map],["revision","Révision",IC.rev],["compo","Composition",IC.exam],["gate","Parent",IC.user]].map(([a,t,ic])=>'<button class="'+(act===a?"on":"")+(a==="voyage"&&ST.flown!=null&&ST.flown<tripN()?" dot":"")+'" data-a="'+a+'">'+ic+"<span>"+t+"</span></button>").join("")}
 
@@ -1473,7 +1544,7 @@ function go(v){stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
- const html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="carnet"?carnetV():v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV();
+ const html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV();
  a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
  if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450)}
@@ -1529,7 +1600,7 @@ function quizV(){const it=Q.items[Q.i];const S=SUBJ[it.s]||SUBJ.gram;
  return '<div class="qtop"><button class="btn gh sm" data-a="quit">Quitter</button><div class="dots">'+dots+'</div><button class="qk" data-a="kalou" aria-label="Kalou">'+kalou("100%")+'</button></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+S.c+';flex:1 1 auto">'+(Q.deep?"Pour aller plus loin · ":"")+esc(it.lt)+'</span>'+(canSpeak()?'<button class="ib" data-a="say" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+
  '<div class="qtext">'+rt(it.q)+'</div>'+(it.vis||"")+'<div id="ans">'+ans+'</div><div id="fb"></div></div>'}
-function afterQuiz(){const it=Q.items[Q.i];Q.answered=false;const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.tagName==="INPUT"){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it)}
+function afterQuiz(){const it=Q.items[Q.i];Q.answered=false;const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.tagName==="INPUT"){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it);startReread(it,()=>VIEW.v+":"+Q.i)}
 
 /* ---- correction ---- */
 async function ai(prompt,opts){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),(opts&&opts.ms)||25000);
@@ -1539,7 +1610,9 @@ const ROLE="Tu es le Professeur, un maître d'école bienveillant et pédagogue 
 function kwCheck(it,ans){const h=" "+normHard(ans)+" ";let hits=0;for(const k of it.k||[])if(String(k).split("|").some(a=>{const n=normHard(a);return n&&h.includes(n)}))hits++;return hits>=(it.need||1)}
 function sound(s){return String(s||"").toLowerCase().replace(/[’`]/g,"'").split(/[\s']+/).filter(Boolean).map(w=>{w=w.replace(/[.!?,;:]/g,"");if(!/ment$/.test(w)&&w.length>4)w=w.replace(/ent$/,"");w=w.replace(/(aient|ais|ait|ai|ez|er|ées|és|ée|é)$/,"É");w=w.replace(/[estxd]+$/,"");return w.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}).join(" ")}
 async function check(it,ans,mic){const raw=String(ans||"").trim();
- if(it.sent){const A=normSent(it.a),B=normSent(raw);if(A===B)return{ok:true};const wa=A.split(" "),wb=B.split(" ");const bad=wa.filter((w,i)=>wb[i]!==w&&!wb.includes(w));return{ok:false,msg:bad.length?"Mots à revoir : "+bad.slice(0,6).join(", ")+".":"Vérifie l'ordre des mots."}}
+ if(it.sent){const A=normSent(it.a),B=normSent(raw);if(A===B)return{ok:true};const wa=A.split(" "),wb=B.split(" ");const bad=wa.filter((w,i)=>wb[i]!==w&&!wb.includes(w));
+  const miss=(it.traps||[]).filter(tr=>!(" "+B+" ").includes(" "+normSent(tr.c)+" "));if(miss.length){it.lid=TLID[miss[0].k]||it.lid;it.hint=null;it.nobit=false;it.x=miss.map(tr=>trapWhy(it.a,tr)).join(" ")}else{it.nobit=true;it.x="Relis bien ta phrase mot à mot, en suivant le texte de la dictée : chaque mot compte, même les petits mots comme le, les, de, des."}
+  const D=wdiff(it.a,raw);return{ok:false,msg:D.say||"Vérifie l'ordre des mots.",diff:D.html}}
  switch(it.kind){
  case"qcm":return{ok:+ans===it.a};
  case"num":{const v=parseNum(raw);return{ok:v!=null&&Math.abs(v-it.a)<1e-9}}
@@ -1547,7 +1620,7 @@ async function check(it,ans,mic){const raw=String(ans||"").trim();
  case"frac":{const[a,b]=it.a;const m=raw.match(/(\d+)\s*(?:\/|sur)\s*(\d+)/i);if(m)return{ok:+m[1]===a&&+m[2]===b};
   const sp=normHard(raw).split(" sur ");if(sp.length===2){const x=wordsToNum(sp[0]),y=wordsToNum(sp[1]);if(x!=null&&y!=null)return{ok:x===a&&y===b}}
   const strip=s=>normHard(s).replace(/s\b/g,"");const m2=normHard(raw).match(/^(\d+) ([a-z]+)$/);if(m2&&+m2[1]===a)return{ok:strip(m2[2])===strip(fracWords(a,b).split(" ").slice(-1)[0])};return{ok:strip(raw)===strip(fracWords(a,b))}}
- case"text":{const alts=[it.a,...(it.alts||[])];const ns=normSoft(raw);if(alts.some(x=>normSoft(x)===ns))return{ok:true};if(alts.some(x=>normHard(x)===normHard(raw)))return it.strict?{ok:false,note:"Attention aux accents : on écrit « "+it.a+" »."}:{ok:true,note:"Attention aux accents : on écrit « "+it.a+" »."};if(mic&&alts.some(x=>sound(x)===sound(raw)))return{ok:true,note:"Bien dit ! À l'écrit, on écrit : « "+it.a+" »."};return{ok:false}}
+ case"text":{const alts=[it.a,...(it.alts||[])];const ns=normSoft(raw);if(alts.some(x=>normSoft(x)===ns))return{ok:true};if(it.strict&&raw&&!alts.some(x=>normHard(x)===normHard(raw)))return{ok:false,msg:"Tu as écrit « "+raw+" » : il fallait écrire « "+it.a+" ».",diff:wdiff(it.a,raw).html};if(alts.some(x=>normHard(x)===normHard(raw)))return it.strict?{ok:false,msg:"Tu as écrit « "+raw+" » : attention aux accents, on écrit « "+it.a+" ».",diff:wdiff(it.a,raw).html}:{ok:true,note:"Attention aux accents : on écrit « "+it.a+" »."};if(mic&&alts.some(x=>sound(x)===sound(raw)))return{ok:true,note:"Bien dit ! À l'écrit, on écrit : « "+it.a+" »."};return{ok:false}}
  case"open":{if(!raw)return{ok:false};const kw=kwCheck(it,raw);if(CAP.sample){const r=await ai(ROLE+"\n\nQuestion posée : "+it.q+"\nRéponse attendue (modèle) : "+it.at+"\nRéponse de l'élève (elle peut venir de la dictée vocale, l'orthographe peut être approximative) : « "+raw+" »\nCe que dit la leçon :\n"+(it.rule||"")+"\n\nDécide si l'idée principale de sa réponse est juste. Sois exigeant sur le sens mais pas sur la formulation. Si c'est faux, dis-le clairement (jamais « presque » ni « pas tout à fait ») et explique pourquoi en t'appuyant sur la leçon, comme un bon maître. Réponds UNIQUEMENT avec un objet JSON : {\"ok\": true ou false, \"msg\": \"si juste : une félicitation variée ; si faux : l'explication du pourquoi en 1 ou 2 phrases courtes (35 mots maximum)\"}");if(r&&typeof r.ok==="boolean")return{ok:r.ok,msg:r.msg}}return{ok:kw}}
  case"defi":{if(!raw)return{ok:false};if(CAP.sample){const r=await ai(ROLE+"\n\nConsigne d'écriture : "+it.q+"\nRègles de la leçon :\n"+it.rule+"\nTexte de l'élève : « "+raw+" »\n\nÉvalue si la consigne est respectée dans l'ensemble (ok = true si oui, même avec de petites fautes). Réponds UNIQUEMENT en JSON : {\"ok\": true ou false, \"msg\": \"2 phrases maximum : un compliment précis, puis un conseil pour améliorer ; si une faute d'orthographe importante est présente, corrige-la\"}",{modelTier:"default"});if(r&&typeof r.ok==="boolean")return{ok:r.ok,msg:r.msg}}
   const words=raw.split(/\s+/).length;return{ok:words>=8,msg:words>=8?"Merci pour ton texte ! Relis-le avec la règle de la leçon pour vérifier que tout y est.":"Ton texte est un peu court. Essaie d'écrire au moins 2 ou 3 phrases."}}
@@ -1556,27 +1629,27 @@ const PRAISE=["Bravo !","Excellent !","C'est juste !","Bien joué !","Parfait !"
 let lastPraise="";
 function praise(){let p;do{p=pick(PRAISE)}while(p===lastPraise&&PRAISE.length>1);lastPraise=p;if(ST.name&&Math.random()<.25)p=p.replace(/ !$/,", "+ST.name+" !");return p}
 const RSTOP=new Set("dans avec pour quel quelle quels quelles sont une des les qui que quoi comment combien cette celui celle elle elles leur leurs mais plus aussi entre sous sur fait faire peut".split(" "));
-function lessonBit(it){const l=byId(it.lid);if(!l||!l.r)return"";const lines=l.r.split("\n").map(x=>x.replace(/^•\s*/,"").trim()).filter(Boolean);if(!lines.length)return"";if(it.hint){const f=lines.find(x=>x.includes(it.hint));if(f)return f}
+function lessonBit(it){if(it.nobit)return"";const l=byId(it.lid);if(!l||!l.r)return"";const lines=l.r.split("\n").map(x=>x.replace(/^•\s*/,"").trim()).filter(Boolean);if(!lines.length)return"";if(it.hint){const f=lines.find(x=>x.includes(it.hint));if(f)return f}
  const tk=s=>normHard(String(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g," ")).split(" ").filter(w=>w.length>3&&!RSTOP.has(w));const q=new Set(tk(it.q+" "+(it.at||"")+" "+(it.x||"")));
  let best=0,bi=0;lines.forEach((ln,i)=>{const t=tk(ln);const sc=t.filter(w=>q.has(w)).length/Math.sqrt(t.length||1);if(sc>best){best=sc;bi=i}});
  let out=lines[bi];if(/:$/.test(out)&&lines[bi+1])out+=" "+lines[bi+1];return out}
-async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;stopMic();stopSpeak();const it=Q.items[Q.i];
+async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;(Q.given=Q.given||[])[Q.i]=dunno?"":val;stopMic();stopSpeak();const it=Q.items[Q.i];
  document.querySelectorAll("#ans button,#ans input,#ans textarea").forEach(e=>e.disabled=true);
  const fb=$("#fb");let res;
  if(dunno)res={ok:false};else if(it.kind==="open"||it.kind==="defi"){fb.innerHTML='<div class="fb"><span class="spin"></span> Le Professeur lit ta réponse…</div>';res=await check(it,val,mic)}else res=await check(it,val,mic);
  if(it.kind==="qcm"){const bs=document.querySelectorAll(".opt");bs[it.a]&&bs[it.a].classList.add("good");if(!res.ok&&!dunno&&bs[+val])bs[+val].classList.add("bad")}
- Q.res[Q.i]=res.ok;errRecord(it,res.ok);const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});
+ Q.res[Q.i]=res.ok;(Q.rr=Q.rr||[])[Q.i]=res;errRecord(it,res.ok);const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});
  if(!Q.retry){st.n++;if(res.ok)st.ok++;st.h=(st.h+(res.ok?"1":"0")).slice(-20)}st.last=today();
  let gained=0;if(res.ok){Q.run++;gained=Q.retry?1:(Q.run>=3?2:1)+(Q.deep?1:0);Q.stars+=gained}else{Q.run=0;if(!Q.retry)Q.wrong.push(it)}
  persistLocal();
  const head=res.ok?praise()+(Q.run>=3&&!Q.retry?" "+Q.run+" de suite !":""):dunno?"Voici la bonne réponse.":"Faux.";const bit=!res.ok&&it.kind!=="defi"?lessonBit(it):"";const why=!res.ok&&it.x&&it.x!==bit?it.x:"";
  const showAns=it.kind!=="defi"&&it.at&&!(res.ok&&it.kind!=="open");
- const exp=(res.msg?"<p>"+esc(res.msg)+"</p>":"")+(res.note?"<p>"+esc(res.note)+"</p>":"")+(showAns?"<p><b>"+(it.kind==="open"?"Réponse modèle":"La bonne réponse")+" :</b> "+rt(it.at)+"</p>":"")+(why?"<p><b>Pourquoi ?</b> "+rt(why)+"</p>":"")+(res.ok&&it.x&&it.kind==="qcm"&&Math.random()<.4?"<p>"+rt(it.x)+"</p>":"")+(!res.ok&&it.pose?it.pose:"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":"")+(it.kind==="defi"&&!CAP.sample?"<p class=\"small\">Vérifie avec la règle : "+rt(it.rule.split("\n")[0])+"</p>":"");
+ const exp=(res.diff||"")+(res.msg?"<p>"+esc(res.msg)+"</p>":"")+(res.note?"<p>"+esc(res.note)+"</p>":"")+(showAns?"<p><b>"+(it.kind==="open"?"Réponse modèle":"La bonne réponse")+" :</b> "+rt(it.at)+"</p>":"")+(why?"<p><b>Pourquoi ?</b> "+rt(why)+"</p>":"")+(res.ok&&it.x&&it.kind==="qcm"&&Math.random()<.4?"<p>"+rt(it.x)+"</p>":"")+(!res.ok&&it.pose?it.pose:"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":"")+(it.kind==="defi"&&!CAP.sample?"<p class=\"small\">Vérifie avec la règle : "+rt(it.rule.split("\n")[0])+"</p>":"");
  fb.innerHTML='<div class="fb '+(res.ok?"ok":"ko")+'"><div class="h"><div class="prof '+(res.ok?"hop":"nod")+'">'+prof(res.ok?"ok":"ko")+'</div><div style="flex:1;min-width:0"><div class="row" style="gap:6px;justify-content:space-between"><span class="who">Le Professeur</span>'+""+'</div><div class="ht">'+(res.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24" style="flex:none;margin-top:3px"')+"<span>"+esc(head)+"</span></div></div></div>"+exp+'<div class="row" style="margin-top:12px"><button class="btn" data-a="next" id="nbtn">'+(Q.i+1<Q.items.length?"Question suivante":"Voir mon score")+"</button></div></div>";
  const p=document.querySelector(".pill");if(p)p.innerHTML=IC.star(20)+" "+Q.stars;
  const dots=document.querySelectorAll(".dots i");if(dots[Q.i])dots[Q.i].className=res.ok?"g":"r";
  kReact(res.ok?(Q.run>0&&Q.run%5===0&&!Q.retry?"dance":"happy"):"think");if(res.ok){(Q.run>=3?SND.streak:SND.ok)();try{const r=fb.getBoundingClientRect();confetti(Q.run>=3?44:24,r.left+40,r.top+30)}catch(e){}}else SND.ko();
- const sayTxt=res.ok?head+(res.msg?" "+res.msg:""):head+(res.msg?" "+res.msg:"")+(showAns?" La bonne réponse est : "+(it.at||"")+".":"")+(why?" Pourquoi ? "+why:bit?" Rappelle-toi la leçon : "+bit:"");
+ const sayTxt=res.ok?head+(res.msg?" "+res.msg:""):head+(res.msg?" "+res.msg:"")+(showAns?" La bonne réponse est : "+String(it.at||"").replace(/[.!?]$/,"")+".":"")+(why?" Pourquoi ? "+why:"")+(bit&&(!why||it.strict)?" Rappelle-toi la leçon : "+bit:"");
  let adv=null;if(res.ok){const tok=Q.i;let done=false;adv=()=>{if(done)return;done=true;clearTimeout(Q.autoT);if(VIEW.v==="quiz"&&Q.i===tok&&$("#nbtn")){if(Q.i+1<Q.items.length){Q.i++;render()}else finishQuiz()}};
   const est=ST.voice&&canSpeak()?Math.min(7000,1400+speechText(sayTxt).length*70/(ST.rate||1)):1700;clearTimeout(Q.autoT);Q.autoT=setTimeout(adv,est)}
  speak(sayTxt,false,adv?()=>setTimeout(adv,500):null);
@@ -1585,10 +1658,10 @@ function validate(){const inp=$("#ain");if(!inp)return;const v=inp.value;if(!v.t
 function finishQuiz(){const lv0=level().name;const n=Q.items.length,ok=Q.res.filter(Boolean).length;let bonus=0;if(!Q.retry&&n>=6&&ok===n)bonus=3;Q.bonus=bonus;
  ST.stars+=Q.stars+bonus;const td=today();if(ST.day.d!==td)ST.day={d:td,stars:0};ST.day.stars+=Q.stars+bonus;
  if(ST.lastDay!==td){ST.streak=ST.lastDay&&dayNum(td)-dayNum(ST.lastDay)===1?ST.streak+1:1;ST.lastDay=td}
- Q.lvlup="";Q.newCities=updateTrip();save();go({v:"end"})}
+ Q.lvlup="";Q.newCities=updateTrip();if(!Q.noHist)try{hSave(Q.title||"Quiz","quiz",Q.items.map((it,k)=>Q.res[k]===undefined?null:hItem(it,(Q.given||[])[k],(Q.rr||[])[k])).filter(Boolean))}catch(e){}save();go({v:"end"})}
 function endV(){const n=Q.items.length,ok=Q.res.filter(Boolean).length,p=ok/n;const msg=p>=.9?"Magnifique ! Tu maîtrises très bien.":p>=.7?"Très bien ! Encore un petit effort.":p>=.5?"C'est bien, continue à t'entraîner.":"On va revoir ça ensemble, tu vas y arriver !";
  setTimeout(()=>{if(Q.newCities&&Q.newCities.length){SND.lvl()}else if(p>=.5)SND.end();if(p>=.7){confetti(70,innerWidth/2,innerHeight*.35);setTimeout(()=>confetti(50,innerWidth*.25,innerHeight*.3),350)}speak(ok+" sur "+n+". "+msg+(Q.newCities&&Q.newCities.length?" Bravo ! Tu avances jusqu'à "+CITIES[Q.newCities[Q.newCities.length-1]][0]+". "+CITIES[Q.newCities[Q.newCities.length-1]][3]:""))},250);
- return '<div class="card endsc stack"><div class="kal" style="max-width:220px;margin:0 auto">'+sparkles()+kalou("100%")+'</div><div class="score burst">'+ok+" / "+n+'</div>'+'<p style="font-size:20px;margin:0">'+esc(msg)+'</p>'+(Q.newCities&&Q.newCities.length?cityCards(Q.newCities):(Q.back&&Q.back.v==="lesson"&&!lmastered(Q.back.id)?'<p class="note" style="margin:0">Pour réussir cette leçon et avancer sur ta carte : au moins 8 bonnes réponses sur 10.</p>':""))+
+ return '<div class="card endsc stack"><div class="kal" style="max-width:220px;margin:0 auto">'+sparkles()+kalou("100%")+'</div><div class="score burst">'+ok+" / "+n+'</div><p class="muted" style="margin:-6px 0 0;font-weight:700">'+Math.round(p*100)+' % de bonnes réponses</p>'+(Q.partial?'<p class="note" style="margin:0">Tu as arrêté avant la fin : le score compte seulement les '+n+" question"+(n>1?"s":"")+" que tu as faites"+(Q.total?" (sur "+Q.total+")":"")+".</p>":"")+'<p style="font-size:20px;margin:0">'+esc(msg)+'</p>'+(Q.newCities&&Q.newCities.length?cityCards(Q.newCities):(Q.back&&Q.back.v==="lesson"&&!lmastered(Q.back.id)?'<p class="note" style="margin:0">Pour réussir cette leçon et avancer sur ta carte : au moins 8 bonnes réponses sur 10.</p>':""))+
  (Q.wrong.length&&!Q.retry?'<button class="btn big" data-a="retry">Corriger mes '+Q.wrong.length+" erreur"+(Q.wrong.length>1?"s":"")+"</button>":"")+
  '<button class="btn big g" data-a="again">Encore un quiz</button><button class="btn big gh" data-a="'+(Q.back&&ACT[Q.back.v]?Q.back.v:"home")+'" data-p="'+esc(Q.back&&(Q.back.id||Q.back.s)||"")+'">Retour</button></div>'}
 
@@ -1663,7 +1736,10 @@ const ACT={
  say:()=>Q&&sayItem(Q.items[Q.i]),
  choose:p=>answer(p),validate:()=>validate(),dunno:()=>answer("",true),
  next:()=>{if(Q.i+1<Q.items.length){Q.i++;render()}else finishQuiz()},
- quit:()=>{if(Q&&Q.i>0){ST.stars+=Q.stars;save()}go(Q&&Q.back||{v:"home"})},
+ quit:()=>{stopSpeak();clearInterval(DREP);clearTimeout(Q&&Q.autoT);const done=Q?Q.res.filter(x=>x!==undefined).length:0;
+  if(Q&&done&&!Q.quitAsk){Q.quitAsk=1;const b=document.querySelector('[data-a="quit"]');if(b){b.textContent="Voir ma correction ?";setTimeout(()=>{if(Q)Q.quitAsk=0;if(b.isConnected)b.textContent="Quitter"},4000)}return}
+  if(Q&&done){const k=Q.res.length;Q.total=Q.items.length;const keep=Q.items.slice(0,k).map((x,i)=>i).filter(i=>Q.res[i]!==undefined);Q.items=keep.map(i=>Q.items[i]);Q.given=keep.map(i=>(Q.given||[])[i]);Q.rr=keep.map(i=>(Q.rr||[])[i]);Q.res=keep.map(i=>Q.res[i]);Q.partial=true;Q.i=Q.items.length-1;finishQuiz();return}
+  go(Q&&Q.back||{v:"home"})},
  retry:()=>{const w=Q.wrong.map(it=>Object.assign({},it));const back=Q.back;Q={items:w,i:0,res:[],stars:0,run:0,title:"Corrections",back,wrong:[],answered:false,retry:true};go({v:"quiz"})},
  again:()=>{const g=Q&&Q.again;if(g&&ACT[g[0]])return ACT[g[0]](g[1]);const b=Q&&Q.back;if(b&&b.v==="lesson")(Q.deep?ACT.deep:ACT.practice)(b.id);else if(b&&b.v==="subj")ACT.mixs(b.s);else ACT.mix()},
  mic:()=>{const d=CAP.dict;if(!d)return;if(MIC_ON){d.stop().catch(()=>{});return}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
@@ -1674,13 +1750,20 @@ const ACT={
  revision:()=>go({v:"revision"}),carnet:()=>go({v:"carnet"}),compo:()=>go({v:"compo"}),
  revday:()=>{let it=shuffle(errItems(false)).slice(0,6);const ls=weighted(LESSONS,6);for(const l of ls)it=it.concat(itemsFor(l,2));startQuiz(it.slice(0,12),"Révision du jour",{v:"revision"});if(Q)Q.again=["revday"]},
  carnetgo:()=>{startQuiz(shuffle(errItems(true)).slice(0,12),"Carnet d'erreurs",{v:"carnet"});if(Q)Q.again=["carnetgo"]},
- dictee:()=>{const it=[];const seen=new Set();for(let k=0;k<30&&it.length<12;k++){const c=GEN.dictee(3);if(seen.has(c.q))continue;seen.add(c.q);const l=byId(c._lid);it.push(l?tagItem(c,l):c)}startQuiz(it,"Dictée",{v:"revision"});if(Q)Q.again=["dictee"]},
+ dictee:()=>{const it=[];const seen=new Set();for(let k=0;k<40&&it.length<12;k++){const c=k%3===1?GEN.dicteePhrase(2):k%3===2?GEN.texteCorriger(2):GEN.dictee(3);if(seen.has(c.q))continue;seen.add(c.q);const l=byId(c._lid);it.push(l?tagItem(c,l):c)}startQuiz(it,"Dictée",{v:"revision"});if(Q)Q.again=["dictee"]},
  csel:p=>{CSEL.k=p;render()},cper:p=>{CSEL.p=p;render()},
  cstart:()=>{EX=buildExam(CSEL.k,CSEL.p);if(!EX.items.length){toast("Pas assez de leçons pour cette composition.");return}go({v:"exam"});speak("La composition commence. Tu as "+COMPO[EX.k].min+" minutes. Bon courage !")},
  exopt:p=>{EX.ans[EX.i]=+p;document.querySelectorAll(".opt").forEach((b,i)=>b.classList.toggle("sel",i===+p));const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.add("done");tone([[520,0,.06,"sine",.06]])},
  exprev:()=>exGo(EX.i-1),exnext:()=>exGo(EX.i+1),exgo:p=>exGo(+p),exsay:()=>sayItem(EX.items[EX.i]),
  exsubmit:(p,b)=>{exSave();const miss=EX.ans.filter(a=>a==null||String(a).trim()==="").length;if(miss&&b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Il reste "+miss+" question"+(miss>1?"s":"")+" sans réponse. Rendre quand même ?";return}submitExam(false)},
- exquit:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Arrêter sans note ?";return}clearInterval(EXT);EXT=null;EX.done=true;go({v:"compo"})},
+ exquit:(p,b)=>{exSave();const idx=EX.ans.map((a,k)=>a!=null&&String(a).trim()!==""?k:-1).filter(k=>k>=0);
+  if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent=idx.length?"Arrêter et corriger mes "+idx.length+" réponse"+(idx.length>1?"s":"")+" ?":"Arrêter sans note ?";return}
+  if(!idx.length){clearInterval(EXT);EXT=null;EX.done=true;stopSpeak();clearInterval(DREP);go({v:"compo"});return}
+  EX.total=EX.items.length;EX.items=idx.map(k=>EX.items[k]);EX.ans=idx.map(k=>EX.ans[k]);EX.partial=true;clearInterval(DREP);submitExam(false)},
+ extime:()=>{const m=Math.max(0,Math.ceil((EX.end-Date.now())/60000));const t="Il te reste "+minTxt(m)+".";toast(t);speak(t,true)},hist:()=>go({v:"hist"}),histopen:p=>go({v:"histone",i:+p}),
+ histredo:p=>{const[i,f]=String(p).split(":");const s=(ST.hist||[])[+i];if(!s)return;let its=s.items.filter(x=>f!=="ko"||!x.ok).map(x=>{const o=Object.assign({},x);delete o.given;delete o.ok;delete o.diff;delete o.msg;return o.kind==="qcm"?reshuffle(o):o});startQuiz(its,(f==="ko"?"Mes erreurs · ":"Je refais · ")+s.t,{v:"histone",i:+i});if(Q)Q.noHist=false},
+ histsay:p=>{const[i,k]=String(p).split(":").map(Number);const it=((ST.hist||[])[i]||{items:[]}).items[k];if(it)kSay(corrSpeech(it,{msg:it.msg}),true)},
+ corrsay:p=>{const k=+p;const it=EX&&EX.items[k];if(it)kSay(corrSpeech(it,EX.res[k]),true)},
  excorr:p=>{const k=p==='first'?EX.items.findIndex((it,j)=>!EX.res[j].ok):+p;const el=document.getElementById('cq'+k);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},exretry:()=>{const w=EX.items.filter((it,k)=>!EX.res[k].ok).map(it=>reshuffle(Object.assign({},it)));Q={items:w,i:0,res:[],stars:0,run:0,title:"Corrections",back:{v:"compo"},wrong:[],answered:false,retry:true};go({v:"quiz"})},
  voyage:()=>go({v:"voyage",king:null}),city:p=>{VIEW.city=+p;VIEW.king=null;render();kSay(CITIES[+p][0]+". "+CITIES[+p][3])},cityspeak:p=>kSay(CITIES[+p][0]+". "+CITIES[+p][3],true),kalou:(p,b)=>kTap(b),kingdom:p=>{const i=+p;VIEW.king=i;render();const k=KINGS[i];kSay(kOpen(i)?k[0]+". "+k[8]:"Ce royaume est encore secret. Pour le découvrir, il faut arriver à "+k[7]+" !")},kingspeak:p=>kSay(KINGS[+p][0]+". "+KINGS[+p][8],true),
  gate:()=>go({v:"gate"}),

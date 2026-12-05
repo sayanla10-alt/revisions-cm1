@@ -1978,19 +1978,53 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
 (function scHooks(){const mo=new MutationObserver(scQueue);const go=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{subtree:true,childList:true,attributes:true,characterData:true});else setTimeout(go,300)};go();
  document.addEventListener("input",scQueue,true);addEventListener("scroll",scQueue,{passive:true});addEventListener("resize",scQueue);
  document.addEventListener("pointerdown",e=>{if(SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"tap",x:e.clientX,y:e.clientY+scrollY})},{passive:true,capture:true});
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){scListen();scHi();if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}}else{scUnlisten();if(SC.cdc)scTx(SC.cdc,{k:"bye"})}});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){scListen();pjChild();scHi();if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}}else{scUnlisten();if(SC.cdc)scTx(SC.cdc,{k:"bye"});setTimeout(()=>{if(document.visibilityState==="hidden")pjChildStop()},300)}});
  addEventListener("pagehide",()=>{if(SV.pub&&SC.cdc)scTx(SC.cdc,{k:"bye"})});
- addEventListener("online",()=>{if(SV.pub){SC.hiAt=0;scListen();scHi()}if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}});
- setTimeout(()=>{scListen();scHi()},1500);
+ addEventListener("online",()=>{if(SV.pub){SC.hiAt=0;scListen();pjChild();scHi()}if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}});
+ setTimeout(()=>{scListen();pjChild();scHi()},1500);
  setInterval(()=>{
   /* élève : écoute toujours active, battement de cœur */
-  if(SV.pub&&document.visibilityState==="visible")scListen();if(!SV.pub&&SC.ces)scUnlisten();
+  if(SV.pub&&document.visibilityState==="visible"){scListen();pjChild()}if(!SV.pub){if(SC.ces)scUnlisten();if(SC.pj)pjChildStop()}
   if(SV.pub&&SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"p"});
   /* parent : surveillance de la connexion */
   if(SC.want&&VIEW.v!=="ecran"){SC.want=false;scStop(true);return}
   if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("");
   if(SC.want&&SC.les&&SC.les.readyState===2)scParentListen();
  },2000)})();
+/* ---- Écran en direct, voie principale : PeerJS (serveur de mise en relation gratuit + relais TURN intégré).
+   Les autres voies (ntfy, Wi-Fi local) prennent le relais en silence si celle-ci échoue. ---- */
+const PJSRC="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";let PJL=null;
+function pjLoad(){if(window.Peer)return Promise.resolve();return PJL||(PJL=new Promise((res,rej)=>{const s=document.createElement("script");s.src=window.__PJSRC||PJSRC;s.async=true;s.onload=()=>res();s.onerror=()=>{PJL=null;s.remove();rej(new Error("peerjs"))};document.head.appendChild(s)}))}
+const pjOpt=()=>Object.assign({debug:0},window.__PJOPT||{});
+async function pjHash(txt){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function pjId(pair){return"rcm1e"+(await pjHash("rcm1-ecran|"+pair)).slice(0,24)}
+async function pjTok(pair){return(await pjHash("rcm1-auth|"+pair)).slice(0,32)}
+function pjWrap(conn){return{c:conn,get readyState(){return conn.open?"open":"closed"},get bufferedAmount(){try{return conn.dataChannel?conn.dataChannel.bufferedAmount:0}catch(e){return 0}},send:x=>conn.send(x),close:()=>{try{conn.close()}catch(e){}}}}
+/* côté élève : la tablette reste joignable tant que l'application est ouverte */
+let pjBusy=false;
+async function pjChild(){if(!SV.pub||document.visibilityState!=="visible"||pjBusy)return;const P=SC.pj;
+ if(P&&!P.destroyed){if(P.disconnected){try{P.reconnect()}catch(e){}}return}
+ pjBusy=true;try{await pjLoad();const pair=SV.pub;const id=await pjId(pair),tok=await pjTok(pair);if(!SV.pub||SV.pub!==pair)return;
+  const pj=new Peer(id,pjOpt());SC.pj=pj;
+  pj.on("connection",conn=>{conn.on("data",raw=>scRx(raw,m=>{
+    if(m.k==="hello"){if(m.tok!==tok){try{conn.close()}catch(e){}return}SC.cdc=pjWrap(conn);SC.last="";SC.lver=0;scSend(true)}
+    else if(m.k==="full"&&SC.cdc&&SC.cdc.c===conn){SC.last="";scSend(true)}}));
+   conn.on("close",()=>{if(SC.cdc&&SC.cdc.c===conn)SC.cdc=null});conn.on("error",()=>{})});
+  pj.on("error",e=>{if(e&&(e.type==="unavailable-id"||e.type==="network"||e.type==="server-error"||e.type==="socket-error")){try{pj.destroy()}catch(x){}if(SC.pj===pj)SC.pj=null}});
+ }catch(e){}finally{pjBusy=false}}
+function pjChildStop(){try{SC.pj&&SC.pj.destroy()}catch(e){}SC.pj=null}
+/* côté parent */
+function pjParent(){return new Promise((res,rej)=>{const P=SC.pp;if(P&&!P.destroyed&&P.open&&!P.disconnected)return res(P);try{P&&P.destroy()}catch(e){}
+ const pp=new Peer(pjOpt());SC.pp=pp;const t=setTimeout(()=>rej(new Error("timeout")),12000);
+ pp.on("open",()=>{clearTimeout(t);res(pp)});pp.on("error",e=>{clearTimeout(t);rej(e);if(SC.pc&&SC.pc.pp===pp&&e&&e.type==="peer-unavailable")scLost("")})})}
+async function pjAttempt(tag){let pp;try{await pjLoad();pp=await pjParent()}catch(e){if(SC.pc===tag)scLost("");return}if(SC.pc!==tag)return;
+ const id=await pjId(SC.pair),tok=await pjTok(SC.pair);if(SC.pc!==tag)return;
+ const conn=pp.connect(id,{serialization:"raw",reliable:true});tag.pp=pp;tag.close=()=>{try{conn.close()}catch(e){}};const dc=pjWrap(conn);SC.dc=dc;
+ conn.on("open",()=>{if(SC.pc!==tag)return;scTx(dc,{k:"hello",tok});scOpen()});
+ conn.on("data",raw=>{if(SC.pc!==tag)return;scData(raw,dc)});
+ conn.on("close",()=>{if(SC.pc===tag)scLost("")});conn.on("error",()=>{if(SC.pc===tag)scLost("")});
+ setTimeout(()=>{if(SC.pc===tag&&!SC.live)scLost("")},20000)}
+
 /* ===== côté parent ===== */
 function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.close()}catch(e){}let key=null;
  const es=new EventSource("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s");SC.les=es;
@@ -2001,17 +2035,21 @@ function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.
 function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}
  if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
 function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null}
-async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
- SC.st="";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
- const mic=await scUnmask(SC.lan||SC.tries%2===0);if(!SC.want){scRelease(mic);return}
- const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);SC.id=id;
- dc.onopen=()=>{if(SC.pc!==pc)return;SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()};
- dc.onclose=()=>{if(SC.pc===pc)scLost("")};
- dc.onmessage=ev=>{if(SC.pc!==pc)return;SC.lastMsg=Date.now();scRx(ev.data,m=>{
+function scOpen(){SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
+function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
   if(m.k==="s"){if(m.html!=null){SC.html=m.html;SC.ver=m.v}else if(m.d){if(m.d.b===SC.ver&&SC.html){SC.html=SC.html.slice(0,m.d.p)+m.d.m+SC.html.slice(SC.html.length-m.d.s);SC.ver=m.v}else{scTx(dc,{k:"full"});return}}
    SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
-  else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})};
+  else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})}
+async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
+ SC.st=SC.away?SC.st:"";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
+ /* on alterne les voies : PeerJS (avec relais) d'abord, puis ntfy + Wi-Fi local ; PeerJS seul quand la tablette est fermée ou après 8 essais */
+ if(SC.away||SC.tries>8||SC.tries%2===1){const tag={pj:1,close(){}};SC.pc=tag;SC.id="";pjAttempt(tag);return}
+ const mic=await scUnmask(SC.lan||SC.tries%2===0);if(!SC.want){scRelease(mic);return}
+ const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);SC.id=id;
+ dc.onopen=()=>{if(SC.pc!==pc)return;scOpen()};
+ dc.onclose=()=>{if(SC.pc===pc)scLost("")};
+ dc.onmessage=ev=>{if(SC.pc!==pc)return;scData(ev.data,dc)};
  pc.oniceconnectionstatechange=()=>{if(SC.pc===pc){SC.dg.ice=pc.iceConnectionState;scPaint()}};
  pc.onconnectionstatechange=()=>{if(SC.pc!==pc)return;const s=pc.connectionState;
   if(s==="failed"){SC.icef=(SC.icef||0)+1;scLost("")}
@@ -2021,11 +2059,10 @@ async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(documen
  setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("")},15000)}
 const SCDELAY=[2,4,8,15,30,60];
 function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(SC.retryT);
- if(SC.away){SC.st=msg;scPaint();return}
- if(SC.tries>=8&&SC.icef>=3){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();return}
- if(SC.tries>=8){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();return}
- const d=SCDELAY[Math.min(SC.tries,SCDELAY.length-1)];SC.st="";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
-function scStop(silent){clearTimeout(SC.retryT);SC.want=false;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
+ if(SC.away){if(msg)SC.st=msg;scPaint();SC.retryT=setTimeout(scAttempt,10000);return}
+ if(SC.tries>=8){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();SC.retryT=setTimeout(scAttempt,20000);return}
+ const d=[1,2,3,5,8,12,15,20][Math.min(SC.tries,7)];SC.st="";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
+function scStop(silent){clearTimeout(SC.retryT);SC.want=false;try{SC.pp&&SC.pp.destroy()}catch(e){}SC.pp=null;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
 function scCand(sdp){const c={host:0,srflx:0,relay:0,mdns:0};String(sdp||"").split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ \d+ (\w+) \d+ (\S+) \d+ typ (\w+)/i);if(m){c[m[3]]=(c[m[3]]||0)+1;if(/\.local$/.test(m[2]))c.mdns++}});return c.host+" local"+(c.mdns?" (masqué)":"")+", "+c.srflx+" public"+(c.relay?", "+c.relay+" relais":"")}
 function scDiag(){const d=SC.dg;if(!d)return"";const ice={new:"en attente",checking:"recherche d'un chemin…",connected:"établie ✓",completed:"établie ✓",disconnected:"coupée",failed:"impossible ✗",closed:"fermée"}[d.ice]||"pas commencée";
  return"Essai n° "+d.n+"<br>1. Demande envoyée à la tablette : "+(d.offer===1?"oui ✓":d.offer===-1?"échec ✗ ("+esc(d.err)+")":"en cours…")+"<br>2. Réponse de la tablette : "+(d.answer?"reçue ✓":"pas encore")+"<br>3. Adresses de cet appareil : "+(d.loc||"…")+"<br>4. Adresses de la tablette : "+(d.rem||"…")+"<br>5. Liaison directe : "+ice}

@@ -289,6 +289,7 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .svcode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:2px dashed #3b5bdb;border-radius:14px;background:light-dark(#f4f6ff,#1f2a3a)}.svcode b{font-size:44px;letter-spacing:6px;color:#1d3fa0}.svjoin{border-top:1px solid var(--edge);padding-top:10px}.scframe{position:relative;overflow:hidden;border:3px solid #1d3fa0;border-radius:18px;margin:10px auto;max-width:440px;background:var(--bg,#fff);box-shadow:0 6px 24px rgba(0,0,0,.18)}.scin{transform-origin:0 0;pointer-events:none;padding:10px 12px}.scin .nav,.scin .toast{display:none}.sctap{position:absolute;width:28px;height:28px;border-radius:50%;background:rgba(255,200,0,.55);border:2px solid #f59f00;pointer-events:none;animation:sctap .9s ease-out forwards}@keyframes sctap{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
 .svrole{margin:0;padding:8px 10px;border-radius:10px;background:light-dark(#eef7f0,#1f3a2a)}.svq{font-size:18px;margin:6px 0;padding:8px 10px;background:light-dark(#f4f6ff,#1f2a3a);border-radius:10px}.svit.ok{border-left:5px solid #2f9e44}.svit.ko{border-left:5px solid #c92a42}.svend{border-left:5px solid #6a34a8}
 .inp.pin{font-size:26px;letter-spacing:10px;text-align:center;max-width:200px}
+.fwrap{overflow-x:auto;padding:6px 0;text-align:center}.pgrid{display:inline-grid;gap:3px;margin:0 auto;font:700 22px/1 Andika,sans-serif}.pgrid .pr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pgrid .pl{height:3px;background:#1d3fa0;border-radius:2px;margin:2px 0}.pc{width:30px;height:36px;display:flex;align-items:center;justify-content:center;color:#1d3fa0}.pc.sg{color:#c92a42}.fd{width:30px;height:36px;border:2px solid #9fb0e0;border-radius:7px;text-align:center;font:700 21px Andika,sans-serif;padding:0;background:light-dark(#fffdf3,#1f2a24);color:inherit}.fd:focus{outline:3px solid #ffb400;border-color:#ffb400}.fd.wide{width:160px;font-size:20px;letter-spacing:1px}.fd.ok{border-color:#2f9e44;background:light-dark(#e6f7ea,#1f3a2a)}.fd.ko{border-color:#c92a42;background:light-dark(#ffe3e7,#4a2229)}.potence{display:inline-flex;font:700 22px/1 Andika,sans-serif;margin:4px auto;text-align:left}.potence .pg{padding:4px 10px 4px 0;border-right:3px solid #1d3fa0;display:flex;flex-direction:column;gap:14px}.potence .pd{display:flex;flex-direction:column}.potence .pdv{border-bottom:3px solid #1d3fa0;padding:4px 8px}.potence .pq{padding:6px 8px;display:flex;gap:3px}.potence .pr{display:flex;gap:3px}.prs{display:flex;align-items:center;gap:6px;margin-top:auto}.flds{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.flds label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1037,7 +1038,7 @@ function noBorrow(a,b){let r=0,p=1;while(a||b){r+=Math.abs(a%10-b%10)*p;a=Math.f
 function shiftErr(a,b){const d=String(b).split("").reverse().map(Number);const ks=d.map((x,k)=>k).filter(k=>k>0&&d[k]);if(!ks.length)return bumpN(a*b);const k=pick(ks);return a*b-a*d[k]*10**k+a*d[k]*10**(k-1)}
 function wrongs(res,list,show){const out=[];const seen=new Set([show(res)]);for(const w of list){if(!(w>0))continue;const s=show(w);if(!seen.has(s)){seen.add(s);out.push(s)}}let g=0;while(out.length<3&&g++<80){const w=g>30?res+(Math.random()<.5?1:-1)*R(1,9)*10**R(0,Math.max(0,ndig(res)-1)):Math.random()<.5?bumpN(res):swapAdj(res);const s=show(w);if(w>0&&!seen.has(s)){seen.add(s);out.push(s)}}return out.slice(0,3)}
 function poseF(a,b,op,res,dec){return'<div class="pose"><span>'+fmtF(a,dec)+'</span><span>'+op+" "+fmtF(b,dec)+'</span><span class="ln">'+fmtF(res,dec)+"</span></div>"}
-function opItem(qop,sayop,good,wr,x,pose,hint){return Object.assign(mkQ(OPQ+qop,good,wr,x,"Pose et effectue sur ton cahier : "+sayop+". Puis choisis le bon résultat."),{pose,hint,big:1})}
+function opItem(qop,sayop,good,wr,x,pose,hint,raw){return Object.assign(mkQ(OPQ+qop,good,wr,x,"Pose et effectue sur ton cahier : "+sayop+". Puis choisis le bon résultat."),{pose,hint,big:1,raw})}
 /* ---- Multiplications : chiffres tous différents, toutes les tables de 2 à 9 ---- */
 let MULBAG=[];
 function bagDigits(k){const out=[];let g=0;while(out.length<k&&g++<50){if(!MULBAG.length)MULBAG=shuffle([2,3,4,5,6,7,8,9]);const d=MULBAG.shift();if(!out.includes(d))out.push(d);else MULBAG.push(d)}return out}
@@ -1047,30 +1048,30 @@ let TABBAG=[];function tabNext(lo,hi){TABBAG=TABBAG.filter(x=>x>=lo&&x<=hi);if(!
 let TABB=[];function tabB(){if(!TABB.length)TABB=shuffle([2,3,4,5,6,7,8,9,10,1]);return TABB.shift()}
 Object.assign(GEN,{
  opAdd:L=>{const da=lvlRange(L,R(4,5),R(5,6),6),db=lvlRange(L,R(3,4),R(4,6),R(5,6));const a=rndOp(L>=4?6:da),b=rndOp(L>=4?6:db);const r=a+b;
-  return opItem(fmt(a)+" + "+fmt(b),a+" plus "+b,fmt(r),wrongs(r,[noCarry(a,b),r+10**R(1,ndig(r)-2),r-10**R(1,ndig(r)-2),swapAdj(r)],fmt),"J'aligne les unités sous les unités et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(r)+".",pose(a,b,"+",r),"retiens")},
+  return opItem(fmt(a)+" + "+fmt(b),a+" plus "+b,fmt(r),wrongs(r,[noCarry(a,b),r+10**R(1,ndig(r)-2),r-10**R(1,ndig(r)-2),swapAdj(r)],fmt),"J'aligne les unités sous les unités et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(r)+".",pose(a,b,"+",r),"retiens",{op:"+",a,b,d:0,r})},
  opAddD:L=>{const da=R(1,2),db=L===1?da:pick([0,1,2].filter(x=>x!==da||L>=3));const D=Math.max(da,db);const a=rawD(lvlRange(L,R(3,4),R(4,5),R(5,6)),da),b=rawD(lvlRange(L,R(2,4),R(3,5),R(4,6)),db);
   const A=a*10**(D-da),B=b*10**(D-db),r=A+B;const sh=v=>dispD(v,D);
-  return opItem(dispD(a,da)+" + "+dispD(b,db),dispD(a,da)+" plus "+dispD(b,db),sh(r),wrongs(r,[da!==db?a+b:noCarry(A,B),r*10,Math.round(r/10),noCarry(A,B)],sh),"J'aligne les virgules les unes sous les autres et je complète avec des zéros : "+fmtF(A,D)+" + "+fmtF(B,D)+" = "+fmtF(r,D)+".",poseF(A,B,"+",r,D),"virgules")},
+  return opItem(dispD(a,da)+" + "+dispD(b,db),dispD(a,da)+" plus "+dispD(b,db),sh(r),wrongs(r,[da!==db?a+b:noCarry(A,B),r*10,Math.round(r/10),noCarry(A,B)],sh),"J'aligne les virgules les unes sous les autres et je complète avec des zéros : "+fmtF(A,D)+" + "+fmtF(B,D)+" = "+fmtF(r,D)+".",poseF(A,B,"+",r,D),"virgules",{op:"+",a:A,b:B,d:D,r})},
  opSub:L=>{let a=rndOp(lvlRange(L,4,R(4,5),5)),b=rndOp(lvlRange(L,R(3,4),R(3,5),R(4,5)));if(b>a)[a,b]=[b,a];if(a===b)a+=R(11,99);const r=a-b;
-  return opItem(fmt(a)+" − "+fmt(b),a+" moins "+b,fmt(r),wrongs(r,[noBorrow(a,b),r+10**R(1,Math.max(1,ndig(r)-1)),r-10**R(1,Math.max(1,ndig(r)-1)),swapAdj(r)],fmt),"Le plus grand nombre en haut, unités sous unités. Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(a)+" − "+fmt(b)+" = "+fmt(r)+". Vérification : "+fmt(r)+" + "+fmt(b)+" = "+fmt(a)+".",pose(a,b,"−",r),"retiens 1")},
+  return opItem(fmt(a)+" − "+fmt(b),a+" moins "+b,fmt(r),wrongs(r,[noBorrow(a,b),r+10**R(1,Math.max(1,ndig(r)-1)),r-10**R(1,Math.max(1,ndig(r)-1)),swapAdj(r)],fmt),"Le plus grand nombre en haut, unités sous unités. Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(a)+" − "+fmt(b)+" = "+fmt(r)+". Vérification : "+fmt(r)+" + "+fmt(b)+" = "+fmt(a)+".",pose(a,b,"−",r),"retiens 1",{op:"−",a,b,d:0,r})},
  opSubD:L=>{let da=R(1,2),db=L===1?da:pick([0,1,2].filter(x=>x!==da||L>=3));const D=Math.max(da,db);let a=rawD(lvlRange(L,R(3,4),R(4,5),5),da),b=rawD(lvlRange(L,R(2,3),R(3,4),R(3,5)),db);
   let A=a*10**(D-da),B=b*10**(D-db);if(B>=A){[a,b]=[b,a];[da,db]=[db,da];A=a*10**(D-da);B=b*10**(D-db)}if(B>=A)return GEN.opSubD(L);const r=A-B;const sh=v=>dispD(v,D);
-  return opItem(dispD(a,da)+" − "+dispD(b,db),dispD(a,da)+" moins "+dispD(b,db),sh(r),wrongs(r,[da!==db?Math.abs(a-b):noBorrow(A,B),noBorrow(A,B),r*10,r+10**R(0,1)],sh),"J'aligne les virgules et je complète avec des zéros : "+fmtF(A,D)+" − "+fmtF(B,D)+" = "+fmtF(r,D)+".",poseF(A,B,"−",r,D),"virgules")},
+  return opItem(dispD(a,da)+" − "+dispD(b,db),dispD(a,da)+" moins "+dispD(b,db),sh(r),wrongs(r,[da!==db?Math.abs(a-b):noBorrow(A,B),noBorrow(A,B),r*10,r+10**R(0,1)],sh),"J'aligne les virgules et je complète avec des zéros : "+fmtF(A,D)+" − "+fmtF(B,D)+" = "+fmtF(r,D)+".",poseF(A,B,"−",r,D),"virgules",{op:"−",a:A,b:B,d:D,r})},
  opMul:L=>{const[a,b]=mulPair(lvlRange(L,5,R(5,6),6),lvlRange(L,3,R(3,4),4));const r=a*b;
-  return opItem(fmt(a)+" × "+fmt(b),a+" fois "+b,fmt(r),wrongs(r,[shiftErr(a,b),r+a*10**R(0,ndig(b)-1),r-a,swapAdj(r)],fmt),"Je multiplie "+fmt(a)+" par chaque chiffre de "+fmt(b)+" en décalant d'un rang à chaque ligne, puis j'additionne : "+fmt(r)+".",pose(a,b,"×",r),"décale")},
+  return opItem(fmt(a)+" × "+fmt(b),a+" fois "+b,fmt(r),wrongs(r,[shiftErr(a,b),r+a*10**R(0,ndig(b)-1),r-a,swapAdj(r)],fmt),"Je multiplie "+fmt(a)+" par chaque chiffre de "+fmt(b)+" en décalant d'un rang à chaque ligne, puis j'additionne : "+fmt(r)+".",pose(a,b,"×",r),"décale",{op:"×",a,b,da:0,db:0,r})},
  opMulD:L=>{const da=R(1,2);const dec2=L>=3&&Math.random()<.5;const db=dec2?1:0;const[a,b]=mulPair(lvlRange(L,R(4,5),5,6),dec2?3:lvlRange(L,3,R(3,4),4));const D=da+db,r=a*b;const sh=v=>dispD(v,D);
   const wr=[r*10,Math.round(r/10),dec2?r*10:shiftErr(a,b),shiftErr(a,b)];const showB=dispD(b,db);
-  return opItem(dispD(a,da)+" × "+showB,dispD(a,da)+" fois "+showB,sh(r),wrongs(r,wr,sh),"Je multiplie comme des entiers ("+fmt(a)+" × "+fmt(b)+" = "+fmt(r)+"), puis je place la virgule : "+D+" chiffre"+(D>1?"s":"")+" après la virgule en tout, donc "+fmtF(r,D)+".",null,"place la virgule")},
+  return opItem(dispD(a,da)+" × "+showB,dispD(a,da)+" fois "+showB,sh(r),wrongs(r,wr,sh),"Je multiplie comme des entiers ("+fmt(a)+" × "+fmt(b)+" = "+fmt(r)+"), puis je place la virgule : "+D+" chiffre"+(D>1?"s":"")+" après la virgule en tout, donc "+fmtF(r,D)+".",null,"place la virgule",{op:"×",a,b,da,db,r})},
  opDiv:L=>{let d,n;for(let t=0;t<30;t++){d=L===1?R(2,9):L===2?(Math.random()<.5?R(2,9):R(11,99)):L===3?(Math.random()<.5?R(11,99):R(101,499)):R(101,999);n=L===1?R(300,9999):R(1000,9999);if(n>=d*3)break}
   const q=Math.floor(n/d),r=n%d;const S=(qq,rr)=>"Quotient : "+fmt(qq)+" ; reste : "+fmt(rr);const good=S(q,r);const w=[];
   if(r+d<n&&q>1)w.push(S(q-1,r+d));w.push(S(q+1,r));const qs=String(q);if(/\d0\d/.test(qs)||/0$/.test(qs)&&qs.length>1){const q2=+qs.replace(/0/,"");if(q2!==q)w.push(S(q2,r))}
   w.push(S(q,r>0?r-1:r+1));w.push(S(q*10,r));w.push(S(q,(r+1)%d===r?r+2:r+1));
-  return Object.assign(mkQ(OPQ+fmt(n)+" : "+fmt(d),good,w,"Le reste est toujours plus petit que le diviseur. Vérification : "+fmt(d)+" × "+fmt(q)+" + "+fmt(r)+" = "+fmt(n)+".","Pose et effectue sur ton cahier : "+n+" divisé par "+d+". Puis choisis le bon quotient et le bon reste."),{hint:"reste est toujours",big:1})},
+  return Object.assign(mkQ(OPQ+fmt(n)+" : "+fmt(d),good,w,"Le reste est toujours plus petit que le diviseur. Vérification : "+fmt(d)+" × "+fmt(q)+" + "+fmt(r)+" = "+fmt(n)+".","Pose et effectue sur ton cahier : "+n+" divisé par "+d+". Puis choisis le bon quotient et le bon reste."),{hint:"reste est toujours",big:1,raw:{op:":",n,d,q,rest:r}})},
  opDivD:L=>{let d,qr,qd,nr,ok=false;for(let t=0;t<200&&!ok;t++){d=L===1?R(2,9):L===2?pick([R(2,9),R(11,25)]):L===3?pick([R(2,9),R(11,99)]):pick([R(11,99),R(101,250)]);qd=R(1,2);qr=rndOp(R(2,4));if(qr%10===0)continue;nr=qr*d;
    const intDiv=Math.random()<.35;if(intDiv){if(nr%10**qd)continue;nr=nr/10**qd;if(ndig(nr)>4||ndig(nr)<2)continue;ok="i"}else{if(ndig(nr)>4||ndig(nr)<3||nr%10===0)continue;ok="d"}}
   if(!ok)return GEN.opDiv(L);const nShow=ok==="i"?fmt(nr):dispD(nr,qd);const sh=v=>dispD(v,qd);const good=sh(qr);
   const w=[dispD(qr,qd+1),dispD(qr*10,qd),dispD(qr+1,qd),dispD(qr+10,qd)];const ip=Math.floor(qr/10**qd),rem=ok==="i"?nr-ip*d:0;if(ok==="i"&&rem>0)w.unshift(fmt(ip)+" reste "+fmt(rem));
-  return Object.assign(mkQ(OPQ+nShow+" : "+d,good,w.filter(x=>x!==good),(ok==="i"?"Quand il reste quelque chose, je mets une virgule au quotient et un zéro au dividende, puis je continue. ":"Je place la virgule au quotient quand j'abaisse le premier chiffre après la virgule. ")+"Vérification : "+d+" × "+good+" = "+nShow+".","Pose et effectue sur ton cahier : "+nShow+" divisé par "+d+". Puis choisis le bon résultat."),{hint:ok==="i"?"zéro au dividende":"virgule au quotient",big:1})},
+  return Object.assign(mkQ(OPQ+nShow+" : "+d,good,w.filter(x=>x!==good),(ok==="i"?"Quand il reste quelque chose, je mets une virgule au quotient et un zéro au dividende, puis je continue. ":"Je place la virgule au quotient quand j'abaisse le premier chiffre après la virgule. ")+"Vérification : "+d+" × "+good+" = "+nShow+".","Pose et effectue sur ton cahier : "+nShow+" divisé par "+d+". Puis choisis le bon résultat."),{hint:ok==="i"?"zéro au dividende":"virgule au quotient",big:1,raw:{op:":",n:nr,nd:ok==="i"?0:qd,d,q:qr,qd}})},
  opTables:L=>{let a=tabNext(2,L===1?5:L===2?9:10),b=tabB();const p=a*b;const v=R(0,L>=2?3:2);
   const x=a+" × "+b+" = "+p+"."+(a!==b?" C'est aussi "+b+" × "+a+".":"");
   if(v===0)return{kind:"num",q:a+" × "+b+" = ?",say:"Combien font "+a+" fois "+b+" ?",a:p,at:String(p),x,big:1};
@@ -1275,6 +1276,36 @@ q:[["Les oiseaux constituent une classe des…",["vertébrés","invertébrés","
  ["Comment se déplacent les oiseaux ?",["La plupart volent, d'autres courent ou sautent","Ils nagent tous","Ils rampent tous"]],
  ["Les oiseaux sont…",["ovipares : ils pondent des œufs","vivipares","ovovivipares"]],
  ["Cite les quatre régimes alimentaires des oiseaux.","Herbivores, granivores, insectivores ou carnivores",["herbivor","granivor","insectivor","carnivor"],4]]});
+/* ---- Opérations : 3 façons de travailler (choisir, écrire le résultat, compléter l'opération posée) ---- */
+function digStr(v,d){let s=String(Math.abs(v)).padStart(d+1,"0");return d?s.slice(0,-d)+","+s.slice(-d):s}
+function fCell(ch){return'<span class="pc">'+(ch===" "?"":esc(ch))+"</span>"}
+let FK=0;function iCell(exp,nx,cls){const k=FK++;return{h:'<input class="fd'+(cls?" "+cls:"")+'" data-k="'+k+'"'+(nx!=null?' data-nx="'+nx+'"':"")+' inputmode="numeric" maxlength="1" autocomplete="off" aria-label="chiffre">',k,exp}}
+/* une ligne de cases de saisie, remplie de droite à gauche comme sur le cahier */
+function inRow(str,W,fa,fixComma){const cells=[];const ch=str.split("");const pad=W-ch.length;for(let i=0;i<pad;i++)cells.push(fCell(" "));let prev=null;const tmp=[];
+ for(let i=ch.length-1;i>=0;i--){const c=ch[i];if(c===","&&fixComma){tmp.unshift(fCell(","));continue}if(c==="."){tmp.unshift(fCell("."));continue}const ic=iCell(c,null);fa.push(c);tmp.unshift({ic});}
+ // liens « case suivante » : vers la gauche
+ const ins=tmp.filter(x=>x.ic).map(x=>x.ic);for(let i=0;i<ins.length;i++){if(i<ins.length-1)ins[i].h=ins[i].h.replace('aria-label','data-nx="'+ins[i+1].k+'" aria-label')}
+ return cells.concat(tmp.map(x=>x.ic?x.ic.h:x)).join("")}
+function fixRow(str,W,sign){const ch=str.split("");const pad=W-ch.length-(sign?1:0);let h=sign?'<span class="pc sg">'+sign+"</span>":"";for(let i=0;i<pad;i++)h+=fCell(" ");return h+ch.map(fCell).join("")}
+function toPose(it){const R0=it.raw;if(!R0)return null;FK=0;const fa=[];let lay="",extra="";
+ if(R0.op==="+"||R0.op==="−"){const sA=digStr(R0.a,R0.d),sB=digStr(R0.b,R0.d),sR=digStr(R0.r,R0.d);const W=Math.max(sA.length,sB.length+1,sR.length)+1;
+  lay='<div class="pgrid" style="--w:'+W+'"><div class="pr">'+fixRow(sA,W)+'</div><div class="pr">'+fixRow(sB,W,R0.op)+'</div><div class="pl"></div><div class="pr">'+inRow(sR,W,fa,true)+"</div></div>"}
+ else if(R0.op==="×"){const A=String(R0.a),B=String(R0.b),D=(R0.da||0)+(R0.db||0);const sA=digStr(R0.a,R0.da||0),sB=digStr(R0.b,R0.db||0);const rows=[];const bd=B.split("").reverse();
+  bd.forEach((dg,k)=>{if(+dg===0)return;rows.push(String(R0.a*+dg)+".".repeat(k))});const sR=String(R0.r);const W=Math.max(sA.length,sB.length+1,...rows.map(r=>r.length),sR.length)+1;
+  lay='<div class="pgrid" style="--w:'+W+'"><div class="pr">'+fixRow(sA,W)+'</div><div class="pr">'+fixRow(sB,W,"×")+'</div><div class="pl"></div>'+(bd.length>1?rows.map(r=>'<div class="pr">'+inRow(r,W,fa,false)+"</div>").join("")+'<div class="pl"></div>':"")+'<div class="pr">'+inRow(sR,W,fa,false)+"</div></div>";
+  if(D){const k=FK++;fa.push(dispD(R0.r,D));extra='<p class="small" style="margin:8px 0 4px">Place la virgule : écris le résultat avec la virgule.</p><input class="fd wide" data-k="'+k+'" inputmode="decimal" autocomplete="off" placeholder="Résultat">'}}
+ else if(R0.op===":"){const nS=R0.nd?digStr(R0.n,R0.nd):String(R0.n);const qS=R0.qd?digStr(R0.q,R0.qd):String(R0.q);const rS=String(R0.rest||0);
+  lay='<div class="potence"><div class="pg"><div class="pr">'+fixRow(nS,nS.length)+'</div>'+(R0.qd?"":'<div class="prs"><span class="small">reste</span> '+inRow(rS,rS.length,fa,true)+"</div>")+'</div><div class="pd"><div class="pr pdv">'+fixRow(String(R0.d),String(R0.d).length)+'</div><div class="pr pq">'+inRow(qS,qS.length,fa,true)+"</div></div></div>"}
+ else return null;
+ return Object.assign({},it,{kind:"fields",lay:lay+extra,fa,o:undefined,q:"Complète l'opération posée : écris les chiffres dans les cases, en commençant par la droite.",say:"Complète l'opération posée. Commence par la droite, comme sur ton cahier.",at:it.at,pose:it.pose})}
+function toRep(it){const R0=it.raw;const qs=s=>"Pose et effectue sur ton brouillon, puis écris le résultat : "+s;const op=String(it.q).replace(/^Pose et effectue : /,"");
+ if(!R0){if(it.kind==="qcm"&&/^\d+$/.test(it.at))return Object.assign({},it,{kind:"num",a:+it.at,o:undefined});return it}
+ if(R0.op===":"&&!R0.qd){FK=0;const k1=FK++,k2=FK++;return Object.assign({},it,{kind:"fields",q:qs(op),lay:'<div class="flds"><label>Quotient <input class="fd wide" data-k="'+k1+'" inputmode="numeric" autocomplete="off"></label><label>Reste <input class="fd wide" data-k="'+k2+'" inputmode="numeric" autocomplete="off"></label></div>',fa:[String(R0.q),String(R0.rest)],fnum:true,o:undefined,say:"Pose la division sur ton brouillon, puis écris le quotient et le reste."})}
+ const val=R0.op===":"?R0.q/10**R0.qd:R0.op==="×"?R0.r/10**((R0.da||0)+(R0.db||0)):R0.r/10**(R0.d||0);
+ return Object.assign({},it,{kind:"num",a:Math.round(val*1e6)/1e6,q:qs(op),o:undefined,say:"Pose et effectue sur ton brouillon, puis écris le résultat."})}
+function fieldsCheck(it,raw){let v=[];try{v=JSON.parse(raw)}catch(e){}const bad=[];(it.fa||[]).forEach((e,k)=>{const g=String(v[k]==null?"":v[k]).trim().replace(/\./g,",");let ok;if(it.fnum||e.length>1){const a=parseNum(g),b=parseNum(e);ok=a!=null&&b!=null&&Math.abs(a-b)<1e-9}else ok=g===e;if(!ok)bad.push(k)});
+ return{ok:!bad.length,bad,msg:bad.length?(bad.length>1?bad.length+" cases sont fausses ou vides : elles sont en rouge.":"Une case est fausse ou vide : elle est en rouge."):""}}
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("fd")&&!t.classList.contains("wide")&&t.value.length>=1){const n=document.querySelector('#ans .fd[data-k="'+(+t.dataset.k+1)+'"]');if(n){n.focus();n.select&&n.select()}}},true);
 Object.assign(DEEP,{"o-tables":"opTables","o-add":"opAdd","o-add-dec":"opAddD","o-sous":"opSub","o-sous-dec":"opSubD","o-mult":"opMul","o-mult-dec":"opMulD","o-div":"opDiv","o-div-dec":"opDivD"});
 rebuild();
 Object.assign(GEN_FOR,{"f-ortho-mais":["dictee_mais"],"f-ortho-cetait":["dictee_cetait"],"f-ortho-la":["dictee_la"],"f-ortho-ces":["dictee_ces"]});
@@ -1723,7 +1754,7 @@ function lessonV(id){const l=byId(id);if(!l)return homeV();const S=SUBJ[l.s]||SU
  return '<div class="top"><button class="btn gh sm" data-a="subj" data-p="'+l.s+'">'+IC.back+" "+esc(S.n)+'</button><span class="sp"></span>'+chip(id)+'</div>'+
  '<span class="tag" style="--c:'+S.c+'">'+esc(l.dom)+" · "+fmtDate(l.d)+'</span><h1 class="cur" style="margin:8px 0 12px">'+esc(l.t)+'</h1>'+
  '<div class="card rule">'+ruleHtml(l.r)+(l.fig?l.fig():"")+(canSpeak()?'<button class="btn gh sm" data-a="readrule" data-p="'+esc(id)+'">'+IC.spk+" Écouter la leçon</button>":"")+'</div>'+
- '<div class="stack" style="margin-top:16px"><button class="btn big" data-a="practice" data-p="'+esc(id)+'">Je m\'entraîne (10 questions)</button>'+(gensFor(l,true).length?'<button class="btn big deep" data-a="deep" data-p="'+esc(id)+'">'+IC.star(24)+' Pour aller plus loin</button>':"")+
+ '<div class="stack" style="margin-top:16px"><button class="btn big" data-a="practice" data-p="'+esc(id)+'">'+(l.s==="ops"?"Je choisis la bonne réponse":"Je m\'entraîne (10 questions)")+'</button>'+(l.s==="ops"?'<button class="btn big g" data-a="opmode" data-p="'+esc(id)+'|rep">'+(id==="o-tables"?"J\'écris la réponse":"Je pose au brouillon et j\'écris le résultat")+'</button>'+(id!=="o-tables"?'<button class="btn big deep" data-a="opmode" data-p="'+esc(id)+'|pose">Je complète l\'opération posée</button>':""):"")+''+(gensFor(l,true).length?'<button class="btn big deep" data-a="deep" data-p="'+esc(id)+'">'+IC.star(24)+' Pour aller plus loin</button>':"")+
  (l.defi?'<button class="btn big g" data-a="defi" data-p="'+esc(id)+'">Défi d\'écriture</button>':"")+
  (CAP.sample?'<button class="btn big gh" data-a="invent" data-p="'+esc(id)+'">Le Professeur invente de nouvelles questions</button>':"")+'</div>'}
 
@@ -1751,14 +1782,15 @@ function mixQuiz(pool,title,back){const ls=weighted(pool,Math.min(5,pool.length)
 function quizV(){const it=Q.items[Q.i];const S=SUBJ[it.s]||SUBJ.gram;
  const dots=Q.items.map((x,k)=>'<i class="'+(k<Q.i?(Q.res[k]?"g":"r"):k===Q.i?"c":"")+'"></i>').join("");
  let ans="";
- if(it.kind==="qcm"){ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt" data-a="choose" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>"+(CAP.dict?'<div class="row" style="margin-top:12px"><button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+'</button><span class="muted small">Tu peux aussi dire ta réponse</span></div><input id="ain" type="hidden"><div class="heard" id="heard"></div>':"")}
+ if(it.kind==="fields"){ans='<div class="fwrap">'+it.lay+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
+ else if(it.kind==="qcm"){ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt" data-a="choose" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>"+(CAP.dict?'<div class="row" style="margin-top:12px"><button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+'</button><span class="muted small">Tu peux aussi dire ta réponse</span></div><input id="ain" type="hidden"><div class="heard" id="heard"></div>':"")}
  else{const ta=it.kind==="open"||it.kind==="defi";const im=it.kind==="num"?'inputmode="decimal"':"";
   ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp" placeholder="'+(it.kind==="defi"?"Écris ton texte ici…":"Ta réponse…")+'"></textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">')+
   (CAP.dict?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard">'+(CAP.dict?"":esc(KBTIP))+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
  return '<div class="qtop"><button class="btn gh sm" data-a="quit">Quitter</button><div class="dots">'+dots+'</div><button class="qk" data-a="kalou" aria-label="Kalou">'+kalou("100%")+'</button></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+S.c+';flex:1 1 auto">'+(Q.deep?"Pour aller plus loin · ":"")+esc(it.lt)+'</span>'+(canSpeak()?'<button class="ib" data-a="say" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+
  '<div class="qtext">'+rt(it.q)+'</div>'+(it.vis||"")+'<div id="ans">'+ans+'</div><div id="fb"></div></div>'}
-function afterQuiz(){const it=Q.items[Q.i];Q.answered=false;const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.tagName==="INPUT"){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it);startReread(it,()=>VIEW.v+":"+Q.i)}
+function afterQuiz(){const it=Q.items[Q.i];Q.answered=false;if(it.kind==="fields"){const f=document.querySelector('#ans .fd[data-k="0"]');setTimeout(()=>{try{f&&f.focus({preventScroll:true})}catch(e){}},80)}const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.tagName==="INPUT"){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it);startReread(it,()=>VIEW.v+":"+Q.i)}
 
 /* ---- correction ---- */
 async function ai(prompt,opts){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),(opts&&opts.ms)||25000);
@@ -1772,6 +1804,7 @@ async function check(it,ans,mic){const raw=String(ans||"").trim();
   const miss=(it.traps||[]).filter(tr=>!(" "+B+" ").includes(" "+normSent(tr.c)+" "));if(miss.length){it.lid=TLID[miss[0].k]||it.lid;it.hint=null;it.nobit=false;it.x=miss.map(tr=>trapWhy(it.a,tr)).join(" ")}else{it.nobit=true;it.x="Relis bien ta phrase mot à mot, en suivant le texte de la dictée : chaque mot compte, même les petits mots comme le, les, de, des."}
   const D=wdiff(it.a,raw);return{ok:false,msg:D.say||"Vérifie l'ordre des mots.",diff:D.html}}
  switch(it.kind){
+ case"fields":return fieldsCheck(it,raw);
  case"qcm":return{ok:+ans===it.a};
  case"num":{const v=parseNum(raw);return{ok:v!=null&&Math.abs(v-it.a)<1e-9}}
  case"roman":return{ok:raw.toUpperCase().replace(/[^IVXLCDM]/g,"")===it.a};
@@ -1795,6 +1828,7 @@ async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;(Q.giv
  document.querySelectorAll("#ans button,#ans input,#ans textarea").forEach(e=>e.disabled=true);
  const fb=$("#fb");let res;
  if(dunno)res={ok:false};else if(it.kind==="open"||it.kind==="defi"){fb.innerHTML='<div class="fb"><span class="spin"></span> Le Professeur lit ta réponse…</div>';res=await check(it,val,mic)}else res=await check(it,val,mic);
+ if(it.kind==="fields"){document.querySelectorAll("#ans .fd").forEach(e=>{const k=+e.dataset.k;e.classList.add(res.bad&&res.bad.includes(k)?"ko":"ok")})}
  if(it.kind==="qcm"){const bs=document.querySelectorAll(".opt");bs[it.a]&&bs[it.a].classList.add("good");if(!res.ok&&!dunno&&bs[+val])bs[+val].classList.add("bad")}
  Q.res[Q.i]=res.ok;(Q.rr=Q.rr||[])[Q.i]=res;try{svAnswer(it,dunno?"":val,res)}catch(e){}errRecord(it,res.ok);const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});
  if(!Q.retry){st.n++;if(res.ok)st.ok++;st.h=(st.h+(res.ok?"1":"0")).slice(-20)}st.last=today();
@@ -1812,7 +1846,7 @@ async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;(Q.giv
   const est=ST.voice&&canSpeak()?Math.min(7000,1400+speechText(sayTxt).length*70/(ST.rate||1)):1700;clearTimeout(Q.autoT);Q.autoT=setTimeout(adv,est)}
  speak(sayTxt,false,adv?()=>setTimeout(adv,500):null);
  const nb=$("#nbtn");try{nb.scrollIntoView({behavior:"smooth",block:"nearest"});nb.focus({preventScroll:true})}catch(e){}}
-function validate(){const inp=$("#ain");if(!inp)return;const v=inp.value;if(!v.trim()){toast("Écris ou dis ta réponse, ou touche « Je ne sais pas ».");return}answer(v,false,inp.dataset.mic==="1")}
+function validate(){const it0=Q&&Q.items[Q.i];if(it0&&it0.kind==="fields"){const v=[];document.querySelectorAll("#ans .fd").forEach(e=>v[+e.dataset.k]=e.value);if(!v.some(x=>String(x||"").trim())){toast("Remplis les cases, ou touche « Je ne sais pas ».");return}answer(JSON.stringify(v),false,false);return}const inp=$("#ain");if(!inp)return;const v=inp.value;if(!v.trim()){toast("Écris ou dis ta réponse, ou touche « Je ne sais pas ».");return}answer(v,false,inp.dataset.mic==="1")}
 function finishQuiz(){const lv0=level().name;const n=Q.items.length,ok=Q.res.filter(Boolean).length;let bonus=0;if(!Q.retry&&n>=6&&ok===n)bonus=3;Q.bonus=bonus;
  ST.stars+=Q.stars+bonus;const td=today();if(ST.day.d!==td)ST.day={d:td,stars:0};ST.day.stars+=Q.stars+bonus;
  if(ST.lastDay!==td){ST.streak=ST.lastDay&&dayNum(td)-dayNum(ST.lastDay)===1?ST.streak+1:1;ST.lastDay=td}
@@ -1889,6 +1923,7 @@ const ACT={
  mix:()=>{mixQuiz(LESSONS,"Interroge-moi",{v:VIEW.v==="revision"?"revision":"home"});if(Q)Q.again=["mix"]},
  mixs:p=>mixQuiz(LESSONS.filter(l=>l.s===p),SUBJ[p].n,{v:"subj",s:p}),
  recent:()=>{const lat=Math.max(...LESSONS.map(l=>dayNum(l.d)));const pool=LESSONS.filter(l=>lat-dayNum(l.d)<=7);mixQuiz(pool.length?pool:LESSONS,"Leçons de la semaine",{v:"revision"});if(Q)Q.again=["recent"]},
+ opmode:p=>{const[id,m]=String(p).split("|");const l=byId(id);if(!l)return;let it=itemsFor(l,10).map(x=>m==="rep"?toRep(x):toPose(x)).filter(Boolean);for(let t=0;t<30&&it.length<10;t++){const x=itemsFor(l,1).map(y=>m==="rep"?toRep(y):toPose(y)).filter(Boolean)[0];if(x)it.push(x)}startQuiz(it,l.t+(m==="rep"?" · résultat écrit":" · opération posée"),{v:"lesson",id})},
  practice:p=>{const l=byId(p);if(!l)return;const it=itemsFor(l,10);if(l.defi)it.push(defiItem(l));startQuiz(it,l.t,{v:"lesson",id:p})},
  deep:p=>{const l=byId(p);if(!l)return;startQuiz(itemsFor(l,10,true),l.t,{v:"lesson",id:p},true)},
  defi:p=>{const l=byId(p);l&&startQuiz([defiItem(l)],l.t,{v:"lesson",id:p})},

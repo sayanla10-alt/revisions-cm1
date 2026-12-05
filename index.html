@@ -899,26 +899,18 @@ async function save(){ST.updated=Date.now();persistLocal();if(!CAP.db)return;if(
 /* ============ VOIX ============ */
 function speechText(s){return String(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(m,a,b)=>(a==="?"?"combien":a)+" sur "+(b==="?"?"combien":b)).replace(/(\d)[\u00a0\u202f ](?=\d{3}\b)/g,"$1").replace(/(\d)\s*:\s*(\d)/g,"$1 divisé par $2").replace(/×/g," fois ").replace(/−/g," moins ").replace(/\+/g," plus ").replace(/ > /g," est plus grand que ").replace(/ < /g," est plus petit que ").replace(/ = /g," est égal à ").replace(/km²/g,"kilomètres carrés").replace(/___/g,"…").replace(/[«»]/g,"")}
 let synthVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();synthVoice=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
+/* choix de la voix : les voix « naturelles » (réseau de neurones) passent en premier */
+function vScore(v){const n=v.name+" "+v.voiceURI;let s=0;if(/natural|neural|online/i.test(n))s+=50;if(/premium/i.test(n))s+=45;if(/enhanced|amélior|amelior/i.test(n))s+=40;if(/google/i.test(n))s+=30;if(!v.localService)s+=8;if(/^fr[-_]FR/i.test(v.lang))s+=5;if(/compact|espeak/i.test(n))s-=20;return s}
+function frVoices(){try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){return[]}}
+function pickVoice(){const vs=frVoices();const want=(typeof ST!=="undefined"&&ST&&ST.vname)||"";synthVoice=(want&&vs.find(v=>v.name===want))||vs[0]||null}
+try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pvname"){ST.vname=e.target.value;save();pickVoice();speak("Bonjour Ketty ! Prête pour réviser ? Écoute bien : je lis la question, puis tu réponds.",true)}});
 const canSpeak=()=>!!(CAP.tts||("speechSynthesis" in window));
 function stopSpeak(){SPG++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function speak(text,force,onEnd){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,1900);if(!t.trim())return;
  if(CAP.tts){const pr=CAP.tts.speak([{text:t,language:"fr"}],{language:"fr",rate:ST.rate});if(onEnd&&pr&&pr.then)pr.then(()=>onEnd(),()=>onEnd());pr.catch(e=>{if(e&&e.code==="not_granted"){CAP.tts=null;speak(text,force)}});return}
- try{if(!window.speechSynthesis)return;const g=++SPG;clearTimeout(SPT);speechSynthesis.cancel();const segs=speechSegs(t);let i=0;
-  const next=()=>{if(g!==SPG)return;if(i>=segs.length){onEnd&&onEnd();return}const sg=segs[i++];const u=new SpeechSynthesisUtterance(sg.t);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=ST.rate;u.pitch=sg.p;
-   let done=false;const fin=()=>{if(done)return;done=true;if(g!==SPG)return;SPT=setTimeout(next,Math.round(sg.w/Math.max(.5,ST.rate||1)))};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)};
-  setTimeout(next,30)}catch(e){}}
-/* lecture avec ponctuation : petite pause après une virgule, pause plus longue après un point, intonation montante pour une question */
+ try{if(!window.speechSynthesis)return;SPG++;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=ST.rate;if(onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)}catch(e){}}
 var SPG=0,SPT=0;
-function speechSegs(t){const out=[];const re=/([^.!?…;:,\n]+(?:[.!?…]+|[;:,]|\n+|$))/g;let m;
- while((m=re.exec(t))){let x=m[1];if(!x.trim())continue;
-  /* ne pas couper un nombre décimal (3,5) ni une heure */
-  if(/[,:]$/.test(x)&&/^\d/.test(t.slice(re.lastIndex))&&/\d[,:]$/.test(x)){const n=re.exec(t);if(n)x+=n[1]}
-  const e=x.trim().slice(-1);const w=/[.…]/.test(e)?520:/[!?]/.test(e)?560:/[;:]/.test(e)?340:e===","?200:/\n/.test(x)?600:120;
-  const pch=e==="?"?1.12:e==="!"?1.08:1;const tx=x.replace(/\n+/g," ").trim();if(tx)out.push({t:tx,w,p:pch})}
- if(!out.length)out.push({t,w:0,p:1});
- /* regrouper les morceaux très courts pour garder une lecture fluide */
- const res=[];for(const sg of out){const L=res[res.length-1];if(L&&L.t.length<4&&L.w<=200){L.t+=" "+sg.t;L.w=sg.w;L.p=sg.p}else res.push({...sg})}return res}
 function sayItem(it){let s=it.say||it.q;if(it.kind==="qcm")s+=" . "+it.o.map((o,i)=>"Réponse "+"ABCD"[i]+" : "+o).join(" . ");kSay(s)}
 
 /* ============ ICÔNES ============ */
@@ -2220,7 +2212,7 @@ function parentV(){const td=today();const rows=LESSONS.map(l=>[l,mastery(l.id),S
  return '<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><h1 class="cur">Espace parent</h1>'+
  '<div class="card stack" style="margin-top:14px"><h3><b>Réglages</b></h3><label>Prénom de l\'élève<input id="pname" class="inp" value="'+esc(ST.name)+'" maxlength="30" style="margin-top:6px"></label>'+
  '<label class="sw"><input type="checkbox" id="pvoice" '+(ST.voice?"checked":"")+'> Lire les questions à voix haute</label>'+'<label class="sw"><input type="checkbox" id="psound" '+(ST.sound!==false?"checked":"")+'> Petits sons de jeu (bonne réponse, erreur, fin)</label>'+
- '<div class="row"><span>Vitesse de la voix</span><div class="seg">'+[[.85,"Lente"],[1,"Normale"],[1.15,"Rapide"]].map(([r,n])=>'<button data-a="rate" data-p="'+r+'" class="'+(ST.rate===r?"on":"")+'">'+n+"</button>").join("")+'</div><button class="btn gh sm" data-a="testvoice">Tester</button></div>'+
+ '<div class="row"><span>Vitesse de la voix</span><div class="seg">'+[[.85,"Lente"],[1,"Normale"],[1.15,"Rapide"]].map(([r,n])=>'<button data-a="rate" data-p="'+r+'" class="'+(ST.rate===r?"on":"")+'">'+n+"</button>").join("")+'</div><button class="btn gh sm" data-a="testvoice">Tester</button></div>'+(CAP.tts?"":(()=>{const vs=frVoices();if(!vs.length)return"";const cur=synthVoice?synthVoice.name:"";return'<div class="row" style="flex-wrap:wrap"><span>Voix</span><select id="pvname" class="inp" style="max-width:360px;flex:1">'+vs.map(v=>'<option value="'+esc(v.name)+'"'+(v.name===cur?" selected":"")+'>'+esc(v.name.replace(/^Microsoft /,""))+(vScore(v)>=40?" ★ naturelle":"")+"</option>").join("")+'</select></div>'+(vScore(vs[0])<40?'<p class="note small">Cet appareil n\'a pas de voix naturelle en français. Pour en avoir une : sur ordinateur Windows, ouvre l\'app dans <b>Microsoft Edge</b> (voix « Denise » ou « Henri », naturelles) ; sur iPad ou iPhone, Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « améliorée » ; sur Android, mets à jour l\'appli « Services de synthèse vocale Google ».</p>':"")})())+
  '<div class="row"><span>Affichage</span><div class="seg">'+[["auto","Automatique"],["light","Jour"],["dark","Nuit"]].map(([t,n])=>'<button data-a="theme" data-p="'+t+'" class="'+((ST.theme||"auto")===t?"on":"")+'">'+n+"</button>").join("")+'</div></div>'+
  '<div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="savename">Enregistrer</button>'+(PIN_ON?'<button class="btn gh sm" data-a="pinchange">Changer le code parent</button>':"")+'</div><p class="note">'+esc(voiceNote)+(CAP.db?"":" Les progrès sont enregistrés sur ce téléphone.")+'</p></div>'+
  (()=>{try{return svParentCard()}catch(e){console.error(e);return""}})()+'<div class="card stack" style="margin-top:16px"><h3><b>Progrès</b></h3><p>'+((ST.compos||[]).length?"Compositions blanches : "+ST.compos.length+", moyenne "+String(Math.round(ST.compos.reduce((a,c)=>a+c.note,0)/ST.compos.length*10)/10).replace(".",",")+" / 20 (dernière : "+String(ST.compos[0].note).replace(".",",")+" / 20). ":"")+"Carnet d'erreurs : "+Object.keys(ST.err||{}).length+" question(s) à maîtriser.</p><p>"+tripN()+" ville(s) visitée(s) sur "+NCITY+" · "+tot+" réponses · "+rows.length+" leçons travaillées · "+never+' jamais travaillées</p>'+

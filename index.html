@@ -280,11 +280,12 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .legend i.k{border-radius:3px;background:color-mix(in srgb,#b8860b 30%,transparent);border:2px solid #b8860b}
 :root[data-theme=dark] .kalou{filter:drop-shadow(0 0 5px rgba(255,255,255,.22))}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kalou{filter:drop-shadow(0 0 5px rgba(255,255,255,.22))}}
-.ptab{overflow-x:auto;margin:10px 0 4px}.ptab table{border-collapse:collapse;margin:0 auto;font-size:19px}.ptab th,.ptab td{border:2px solid var(--line,#c8cfe6);padding:7px 10px;text-align:center;min-width:42px}.ptab th{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap}.ptab tr:first-child td{background:light-dark(#eef2ff,#1f2c3a)}.ptab td.pq{background:light-dark(#fff4cc,#3a3214);color:#c92a42;font-weight:800}
+ .ptab table{border-collapse:collapse;margin:0 auto;font-size:19px}.ptab th,.ptab td{border:2px solid var(--line,#c8cfe6);padding:7px 10px;text-align:center;min-width:42px}.ptab th{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap}.ptab tr:first-child td{background:light-dark(#eef2ff,#1f2c3a)}.ptab td.pq{background:light-dark(#fff4cc,#3a3214);color:#c92a42;font-weight:800}
 .errbox{border:2px solid #f0b4bd;background:light-dark(#fff5f6,#3a2226)}.errbox .errh{display:flex;align-items:center;gap:8px;color:#c92a42;font-size:17px}.errbox ul{margin:8px 0 10px;padding-left:20px}.errbox li{margin:4px 0}.errbox a{color:inherit;font-weight:700}.corr.flash{animation:flashc 1.4s}@keyframes flashc{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #ffb400}}
 .stack table.rtab td{display:table-cell;padding:8px 6px;border-bottom:1px solid var(--edge)}.stack table.rtab td::before{content:none}.stack table.rtab tr{display:table-row;padding:0}
 .dtext{font:20px/1.7 Andika,sans-serif;background:light-dark(#fffdf3,#2a2f24);border:2px dashed light-dark(#e3d9b8,#566358);border-radius:14px;padding:12px 14px;margin:10px 0}
 .wdiff{line-height:2;margin:6px 0;font-size:18px}.wdiff .w{display:inline-block;padding:0 3px;border-radius:6px}.wdiff .ko{background:light-dark(#ffe3e7,#4a2229)}.wdiff .ko s{color:#c92a42}.wdiff .ko b,.wdiff .miss b{color:#11784a}.wdiff .miss{background:light-dark(#e3f7ea,#1f3a2a)}.wdiff small{color:var(--soft)}.hist .chip{margin-left:auto}
+.ptab{margin:10px auto 4px;max-width:520px;width:100%;align-self:center}.ptsvg{width:100%;height:auto;display:block;font-family:Andika,sans-serif}.ptsvg .grid{fill:none;stroke:#3b5bdb;stroke-width:2}.ptsvg .t1{fill:#1d3fa0;font-size:23px;font-weight:700}.ptsvg .t2{fill:#c92a42;font-size:23px;font-weight:700}.ptsvg .tq{fill:#c92a42;font-size:25px;font-weight:800}.ptsvg rect.pq{fill:light-dark(#fff4cc,#3a3214)}.ptsvg .lab{fill:#c92a42;font-size:15px;font-style:italic}.ptsvg .arr{fill:none;stroke:#3b5bdb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ptsvg .opc{fill:light-dark(#fff,#1f2a24);stroke:#3b5bdb;stroke-width:2}.ptsvg .opt{fill:#1d3fa0;font-size:16px;font-weight:800}.ptsvg .ops{fill:#1d3fa0;font-size:14px;font-weight:800}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1050,7 +1051,7 @@ Object.assign(GEN,{
  opSub:L=>{let a=rndOp(lvlRange(L,4,R(4,5),5)),b=rndOp(lvlRange(L,R(3,4),R(3,5),R(4,5)));if(b>a)[a,b]=[b,a];if(a===b)a+=R(11,99);const r=a-b;
   return opItem(fmt(a)+" − "+fmt(b),a+" moins "+b,fmt(r),wrongs(r,[noBorrow(a,b),r+10**R(1,Math.max(1,ndig(r)-1)),r-10**R(1,Math.max(1,ndig(r)-1)),swapAdj(r)],fmt),"Le plus grand nombre en haut, unités sous unités. Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(a)+" − "+fmt(b)+" = "+fmt(r)+". Vérification : "+fmt(r)+" + "+fmt(b)+" = "+fmt(a)+".",pose(a,b,"−",r),"retiens 1")},
  opSubD:L=>{let da=R(1,2),db=L===1?da:pick([0,1,2].filter(x=>x!==da||L>=3));const D=Math.max(da,db);let a=rawD(lvlRange(L,R(3,4),R(4,5),5),da),b=rawD(lvlRange(L,R(2,3),R(3,4),R(3,5)),db);
-  let A=a*10**(D-da),B=b*10**(D-db);if(B>=A){[a,b]=[b,a];[da,db]=[db,da];A=a*10**(D-da);B=b*10**(D-db)}if(B>=A)return null;const r=A-B;const sh=v=>dispD(v,D);
+  let A=a*10**(D-da),B=b*10**(D-db);if(B>=A){[a,b]=[b,a];[da,db]=[db,da];A=a*10**(D-da);B=b*10**(D-db)}if(B>=A)return GEN.opSubD(L);const r=A-B;const sh=v=>dispD(v,D);
   return opItem(dispD(a,da)+" − "+dispD(b,db),dispD(a,da)+" moins "+dispD(b,db),sh(r),wrongs(r,[da!==db?Math.abs(a-b):noBorrow(A,B),noBorrow(A,B),r*10,r+10**R(0,1)],sh),"J'aligne les virgules et je complète avec des zéros : "+fmtF(A,D)+" − "+fmtF(B,D)+" = "+fmtF(r,D)+".",poseF(A,B,"−",r,D),"virgules")},
  opMul:L=>{const[a,b]=mulPair(lvlRange(L,5,R(5,6),6),lvlRange(L,3,R(3,4),4));const r=a*b;
   return opItem(fmt(a)+" × "+fmt(b),a+" fois "+b,fmt(r),wrongs(r,[shiftErr(a,b),r+a*10**R(0,ndig(b)-1),r-a,swapAdj(r)],fmt),"Je multiplie "+fmt(a)+" par chaque chiffre de "+fmt(b)+" en décalant d'un rang à chaque ligne, puis j'additionne : "+fmt(r)+".",pose(a,b,"×",r),"décale")},
@@ -1064,7 +1065,7 @@ Object.assign(GEN,{
   return Object.assign(mkQ(OPQ+fmt(n)+" : "+fmt(d),good,w,"Le reste est toujours plus petit que le diviseur. Vérification : "+fmt(d)+" × "+fmt(q)+" + "+fmt(r)+" = "+fmt(n)+".","Pose et effectue sur ton cahier : "+n+" divisé par "+d+". Puis choisis le bon quotient et le bon reste."),{hint:"reste est toujours",big:1})},
  opDivD:L=>{let d,qr,qd,nr,ok=false;for(let t=0;t<200&&!ok;t++){d=L===1?R(2,9):L===2?pick([R(2,9),R(11,25)]):L===3?pick([R(2,9),R(11,99)]):pick([R(11,99),R(101,250)]);qd=R(1,2);qr=rndOp(R(2,4));if(qr%10===0)continue;nr=qr*d;
    const intDiv=Math.random()<.35;if(intDiv){if(nr%10**qd)continue;nr=nr/10**qd;if(ndig(nr)>4||ndig(nr)<2)continue;ok="i"}else{if(ndig(nr)>4||ndig(nr)<3||nr%10===0)continue;ok="d"}}
-  if(!ok)return null;const nShow=ok==="i"?fmt(nr):dispD(nr,qd);const sh=v=>dispD(v,qd);const good=sh(qr);
+  if(!ok)return GEN.opDiv(L);const nShow=ok==="i"?fmt(nr):dispD(nr,qd);const sh=v=>dispD(v,qd);const good=sh(qr);
   const w=[dispD(qr,qd+1),dispD(qr*10,qd),dispD(qr+1,qd),dispD(qr+10,qd)];const ip=Math.floor(qr/10**qd),rem=ok==="i"?nr-ip*d:0;if(ok==="i"&&rem>0)w.unshift(fmt(ip)+" reste "+fmt(rem));
   return Object.assign(mkQ(OPQ+nShow+" : "+d,good,w.filter(x=>x!==good),(ok==="i"?"Quand il reste quelque chose, je mets une virgule au quotient et un zéro au dividende, puis je continue. ":"Je place la virgule au quotient quand j'abaisse le premier chiffre après la virgule. ")+"Vérification : "+d+" × "+good+" = "+nShow+".","Pose et effectue sur ton cahier : "+nShow+" divisé par "+d+". Puis choisis le bon résultat."),{hint:ok==="i"?"zéro au dividende":"virgule au quotient",big:1})},
  opTables:L=>{let a=tabNext(2,L===1?5:L===2?9:10),b=tabB();const p=a*b;const v=R(0,L>=2?3:2);
@@ -1099,20 +1100,31 @@ const MAMS=[["la vache","H"],["la chèvre","H"],["le mouton","H"],["le cheval","
  ["le lion","C"],["la panthère","C"],["le léopard","C"],["le chat","C"],["la hyène","C"],["le loup","C"],["le guépard","C"],
  ["l'homme","O"],["le porc","O"],["le chimpanzé","O"],["le rat","O"],["l'ours","O"],["le phacochère","O"]];
 const REG={H:["herbivore","mange des plantes"],C:["carnivore","mange de la viande"],O:["omnivore","mange de tout : des plantes et de la viande"]};
-function ptab(top,bot){const c=v=>'<td'+(v==="?"?' class="pq"':"")+">"+v+"</td>";return'<div class="ptab"><table><tr><th>1re liste</th>'+top.map(c).join("")+'</tr><tr><th>2e liste</th>'+bot.map(c).join("")+"</tr></table></div>"}
+function ptab(top,bot,o){o=o||{};const n=top.length,cw=60,ch=46,lw=o.nolab?0:72,x0=lw+4,lin=o.lin,yt=lin?40:10,yb=yt+ch,hasOp=o.op!=null,W=x0+n*cw+(hasOp?74:12),H=yb+ch+(lin?40:10);
+ const cx=i=>x0+i*cw+cw/2;const cell=(v,i,y,col)=>(v==="?"?'<rect x="'+(x0+i*cw+2)+'" y="'+(y+2)+'" width="'+(cw-4)+'" height="'+(ch-4)+'" rx="6" class="pq"/>':"")+'<text x="'+cx(i)+'" y="'+(y+ch/2+7)+'" text-anchor="middle" class="'+(v==="?"?"tq":col)+'">'+v+"</text>";
+ let s='<svg class="ptsvg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Tableau de proportionnalité">';
+ if(lw)s+='<text x="'+(lw-2)+'" y="'+(yt+ch/2+5)+'" text-anchor="end" class="lab">suite 1</text><text x="'+(lw-2)+'" y="'+(yb+ch/2+5)+'" text-anchor="end" class="lab">suite 2</text>';
+ s+='<rect x="'+x0+'" y="'+yt+'" width="'+n*cw+'" height="'+2*ch+'" class="grid"/><line x1="'+x0+'" y1="'+yb+'" x2="'+(x0+n*cw)+'" y2="'+yb+'" class="grid"/>';
+ for(let i=1;i<n;i++)s+='<line x1="'+(x0+i*cw)+'" y1="'+yt+'" x2="'+(x0+i*cw)+'" y2="'+(yb+ch)+'" class="grid"/>';
+ top.forEach((v,i)=>s+=cell(v,i,yt,"t1"));bot.forEach((v,i)=>s+=cell(v,i,yb,"t2"));
+ if(hasOp){const xe=x0+n*cw,xr=xe+40,ym=yb;s+='<path d="M'+xe+" "+(yt+ch/2)+"H"+xr+"V"+(ym-17)+'M'+xr+" "+(ym+17)+"V"+(yb+ch/2)+"H"+(xe+3)+'" class="arr"/><path d="M'+(xe+11)+" "+(yb+ch/2-6)+"L"+(xe+3)+" "+(yb+ch/2)+"L"+(xe+11)+" "+(yb+ch/2+6)+'" class="arr"/><circle cx="'+xr+'" cy="'+ym+'" r="18" class="opc"/><text x="'+xr+'" y="'+(ym+6)+'" text-anchor="middle" class="opt">'+o.op+"</text>"}
+ if(lin){const br=(yRow,dir)=>{const y0=dir<0?yRow:yRow+ch,yl=y0+dir*24;const xs=lin.f.map(cx),xk=cx(lin.k);const xa=Math.min(...xs,xk),xb=Math.max(...xs,xk);let p="";xs.forEach(x=>p+="M"+x+" "+y0+"V"+yl);p+="M"+xa+" "+yl+"H"+xb+"M"+xk+" "+yl+"V"+(y0+dir*3);
+   const xc=lin.f.length>1?(Math.min(...xs)+Math.max(...xs))/2:(xs[0]+xk)/2;return'<path d="'+p+'" class="arr"/><path d="M'+(xk-5)+" "+(y0+dir*10)+"L"+xk+" "+(y0+dir*2)+"L"+(xk+5)+" "+(y0+dir*10)+'" class="arr"/><circle cx="'+xc+'" cy="'+yl+'" r="15" class="opc"/><text x="'+xc+'" y="'+(yl+5)+'" text-anchor="middle" class="ops">'+lin.s+"</text>"};
+  s+=br(yt,-1)+br(yb,1)}
+ return'<div class="ptab" style="max-width:'+Math.round(W*1.25)+'px">'+s+"</svg></div>"}
 Object.assign(GEN,{
  mamRegime:L=>{const[n,r]=pick(MAMS);const nm=n.charAt(0).toUpperCase()+n.slice(1);return mkQ(nm+" est un mammifère…",REG[r][0],["herbivore","carnivore","omnivore"].filter(x=>x!==REG[r][0]),nm+" "+REG[r][1]+" : c'est un "+REG[r][0]+".",nm+" est un mammifère herbivore, carnivore ou omnivore ?")},
  proportion:L=>{const a=R(2,L===1?5:L===2?9:10);const n=L===1?4:5;const xs=[];while(xs.length<n){const v=R(1,L>=3?25:12);if(!xs.includes(v))xs.push(v)}const ys=xs.map(v=>v*a);const k=R(0,n-1);const v=R(0,L>=2?3:2);
   const SAY="Regarde bien le tableau. ";
-  if(v===0){const bot=ys.map((y,i)=>i===k?"?":y);return{kind:"num",q:"Ce tableau est un tableau de proportionnalité. Quel nombre manque dans la 2e liste ?",vis:ptab(xs,bot),say:SAY+"C'est un tableau de proportionnalité. Quel nombre manque dans la deuxième liste ?",a:ys[k],at:String(ys[k]),x:"L'opérateur est ×"+a+" ("+xs[(k+1)%n]+" × "+a+" = "+ys[(k+1)%n]+"). Donc "+xs[k]+" × "+a+" = "+ys[k]+".",hint:"opérateur"}}
-  if(v===1){const good="× "+a;const w=["× "+(a+1),"+ "+(ys[0]-xs[0]),"× "+(a>2?a-1:a+2),": "+a];return Object.assign(mkQ("Quel est l'opérateur de ce tableau de proportionnalité ?",good,w.filter(x=>x!==good),"Je passe de la 1re liste à la 2e en multipliant par "+a+" : "+xs[0]+" × "+a+" = "+ys[0]+", "+xs[1]+" × "+a+" = "+ys[1]+". L'opérateur est ×"+a+".",SAY+"Quel est l'opérateur de ce tableau ?"),{vis:ptab(xs,ys),hint:"opérateur pour ce tableau"})}
-  if(v===2){const top=xs.map((x,i)=>i===k?"?":x);return{kind:"num",q:"Ce tableau est un tableau de proportionnalité. Quel nombre manque dans la 1re liste ?",vis:ptab(top,ys),say:SAY+"C'est un tableau de proportionnalité. Quel nombre manque dans la première liste ?",a:xs[k],at:String(xs[k]),x:"L'opérateur est ×"+a+". Pour revenir en arrière, je divise par "+a+" : "+ys[k]+" : "+a+" = "+xs[k]+".",hint:"divisé"}}
+  if(v===0){const bot=ys.map((y,i)=>i===k?"?":y);return{kind:"num",q:"Ce tableau est un tableau de proportionnalité. Quel nombre manque dans la 2e suite de nombres ?",vis:ptab(xs,bot,{op:L>=3?"?":"×"+a}),say:SAY+"C'est un tableau de proportionnalité. Quel nombre manque dans la deuxième suite de nombres ?",a:ys[k],at:String(ys[k]),x:"L'opérateur est ×"+a+" ("+xs[(k+1)%n]+" × "+a+" = "+ys[(k+1)%n]+"). Donc "+xs[k]+" × "+a+" = "+ys[k]+".",hint:"opérateur"}}
+  if(v===1){const good="× "+a;const w=["× "+(a+1),"+ "+(ys[0]-xs[0]),"× "+(a>2?a-1:a+2),": "+a];return Object.assign(mkQ("Quel est l'opérateur de ce tableau ?",good,w.filter(x=>x!==good),"Je passe de la 1re suite de nombres à la 2e en multipliant par "+a+" : "+xs[0]+" × "+a+" = "+ys[0]+", "+xs[1]+" × "+a+" = "+ys[1]+". L'opérateur est ×"+a+".",SAY+"Quel est l'opérateur de ce tableau ?"),{vis:ptab(xs,ys,{op:"?"}),hint:"opérateur"})}
+  if(v===2){const top=xs.map((x,i)=>i===k?"?":x);return{kind:"num",q:"Ce tableau est un tableau de proportionnalité. Quel nombre manque dans la 1re suite de nombres ?",vis:ptab(top,ys,{op:"×"+a}),say:SAY+"C'est un tableau de proportionnalité. Quel nombre manque dans la première suite de nombres ?",a:xs[k],at:String(xs[k]),x:"L'opérateur est ×"+a+". Pour revenir en arrière, je divise par "+a+" : "+ys[k]+" : "+a+" = "+xs[k]+".",hint:"divisé"}}
   const kind=R(0,2);let bot=ys.slice();let ok=true;let why;
   if(kind===1){bot[k]=ys[k]+pick([1,2,a]);ok=false;why=xs[k]+" × "+a+" = "+ys[k]+", et pas "+bot[k]+". Le même opérateur ne marche pas pour tous les nombres."}
   else if(kind===2){const c=R(2,9);bot=xs.map(x=>x+c);ok=false;why="On ajoute "+c+" à chaque nombre : ce n'est pas un opérateur « multiplier par » ou « diviser par ». Ce n'est pas un tableau de proportionnalité."}
   else why="Tous les nombres sont multipliés par "+a+" : l'opérateur est ×"+a+".";
   const good=ok?"Oui, c'est un tableau de proportionnalité":"Non, ce n'est pas un tableau de proportionnalité";
-  return Object.assign(mkQ("Ce tableau est-il un tableau de proportionnalité ?",good,[ok?"Non, ce n'est pas un tableau de proportionnalité":"Oui, c'est un tableau de proportionnalité"],why,SAY+"Est-ce un tableau de proportionnalité ?"),{vis:ptab(xs,bot),hint:"situation de proportionnalité"})}
+  return Object.assign(mkQ("Ce tableau est-il un tableau de proportionnalité ?",good,[ok?"Non, ce n'est pas un tableau de proportionnalité":"Oui, c'est un tableau de proportionnalité"],why,SAY+"Est-ce un tableau de proportionnalité ?"),{vis:ptab(xs,bot,{op:"?"}),hint:"situation de proportionnalité"})}
 });
 BASE.push({id:"m-proportion",s:"maths",dom:"Proportionnalité",d:"2026-11-26",t:"La proportionnalité",
 r:"On dit qu'il y a une situation de proportionnalité quand on passe d'une première liste de nombres à une deuxième par un opérateur.\nL'opérateur peut être « multiplier par a » ou « diviser par a ». a est un nombre entier non nul.\nExemple :\n1re liste : 1 ; 2 ; 8 ; 5 ; 7 ; 12 ; 15 ; 20\n2e liste : 3 ; 6 ; 24 ; 15 ; 21 ; 36 ; 45 ; 60\nL'opérateur pour ce tableau est ×3 : multiplié par trois (×3). Pour revenir de la 2e liste à la 1re, on divise par trois (:3).",
@@ -1183,15 +1195,13 @@ const LEURB={ds:["Les enfants rangent ___ chambre.","Les paysans cultivent ___ c
  dp:["Les enfants rangent ___ jouets.","Les fidèles pratiquent ___ croyances.","Les élèves ouvrent ___ cahiers.","Mes cousins lavent ___ habits.","Les mamans appellent ___ enfants.","Les paysans vendent ___ ignames.","Les joueurs mettent ___ chaussures."],
  pr:["Le maître ___ parle de tolérance.","Je ___ donne des bonbons.","Nous ___ avons écrit une lettre.","Papa ___ raconte une histoire.","Tu ___ montres le chemin.","La directrice ___ explique la règle.","Maman ___ prépare un bon repas."]};
 Object.assign(GEN,{
- linearite:L=>{if(Math.random()<.3)return GEN.proportion(L);let d,n;do{d=pick([2,3,4,5]);n=R(d+1,3*d)}while(gcd(n,d)!==1);
-  const x1=d*R(1,L===1?5:9);let x2=d*R(1,L===1?6:12);if(x2===x1)x2+=d;const y=x=>x*n/d;const op=R(0,L===1?1:3);let x3,why;
-  if(op===0){x3=x1+x2;why=x1+" + "+x2+" = "+x3+", donc "+y(x1)+" + "+y(x2)+" = "+y(x3)+"."}
-  else if(op===1){const a=Math.max(x1,x2),b=Math.min(x1,x2);x3=a-b;if(!x3)return GEN.proportion(L);why=a+" − "+b+" = "+x3+", donc "+y(a)+" − "+y(b)+" = "+y(x3)+"."}
-  else if(op===2){const k=R(2,5);x3=x1*k;why=x1+" × "+k+" = "+x3+", donc "+y(x1)+" × "+k+" = "+y(x3)+"."}
-  else{const k=pick([2,3,4,5].filter(k=>x1%(k*d)===0));if(!k)return GEN.proportion(L);x3=x1/k;why=x1+" : "+k+" = "+x3+", donc "+y(x1)+" : "+k+" = "+y(x3)+"."}
-  const top=op===1?[Math.min(x1,x2),Math.max(x1,x2),x3]:[x1,x2,x3];if(op>=2)top.splice(1,1);
-  const bot=top.map((x,i)=>i===top.length-1?"?":y(x));const nm=["l'addition","la soustraction","la multiplication","la division"][op];
-  return{kind:"num",q:"Complète ce tableau de proportionnalité. Ici, l'opérateur n'est pas un nombre entier : utilise une propriété de linéarité.",vis:ptab(top,bot),say:"Regarde bien le tableau. Complète-le avec une propriété de linéarité.",a:y(x3),at:String(y(x3)),x:"Propriété de linéarité ("+nm+") : "+why,hint:"linéarité"}},
+ linearite:L=>{if(Math.random()<.3)return GEN.proportion(L);const a=R(2,L===1?5:9);const op=R(0,L===1?1:3);let x1=R(2,L===1?9:15),x2=R(2,L===1?9:15);if(x2===x1)x2+=3;let top,why,LS,k;
+  if(op===0){top=[x1,x2,x1+x2];LS={f:[0,1],k:2,s:"+"};why="Avec l'addition : "+x1+" + "+x2+" = "+(x1+x2)+", donc "+x1*a+" + "+x2*a+" = "+(x1+x2)*a+"."}
+  else if(op===1){const b=Math.max(x1,x2),c=Math.min(x1,x2);top=[c,b,b-c];LS={f:[1,0],k:2,s:"−"};why="Avec la soustraction : "+b+" − "+c+" = "+(b-c)+", donc "+b*a+" − "+c*a+" = "+(b-c)*a+"."}
+  else if(op===2){k=R(2,5);top=[x1,x1*k];LS={f:[0],k:1,s:"×"+k};why="Avec la multiplication : "+x1+" × "+k+" = "+x1*k+", donc "+x1*a+" × "+k+" = "+x1*k*a+"."}
+  else{k=R(2,5);top=[x1*k,x1];LS={f:[0],k:1,s:":"+k};why="Avec la division : "+x1*k+" : "+k+" = "+x1+", donc "+x1*k*a+" : "+k+" = "+x1*a+"."}
+  const last=top[top.length-1],ans=last*a;const bot=top.map((x,i)=>i===top.length-1?"?":x*a);const showOp=L===1||Math.random()<.5;
+  return{kind:"num",q:"Complète ce tableau de proportionnalité. Tu peux utiliser l'opérateur, ou l'addition, la soustraction, la multiplication ou la division, comme dans ta leçon.",vis:ptab(top,bot,{op:showOp?"×"+a:null,lin:LS}),say:"Regarde bien le tableau. Complète-le avec l'opérateur, ou comme le montrent les flèches.",a:ans,at:String(ans),x:why+" Avec l'opérateur ×"+a+", on trouve aussi : "+last+" × "+a+" = "+ans+".",hint:"addition"}},
  demonstratif:L=>{const[n,g]=pick(DEMO);const good=DEMOD[g];
   if(Math.random()<.25){const s=pick(DEMOV)+" "+good+" "+n+".";return mkQ("Dans la phrase « "+s+" », quel est l'adjectif démonstratif ?",good,shuffle(s.replace(/\.$/,"").split(" ").filter(w=>w!==good)).slice(0,3),"« "+good+" » est l'adjectif démonstratif : il est placé devant le nom « "+n+" » et désigne ce dont on parle.")}
   return Object.assign(mkQ("Complète avec le bon adjectif démonstratif : "+pick(DEMOV)+" ___ "+n+".",good,["ce","cet","cette","ces"].filter(x=>x!==good),"« "+n+" » "+DEMOX[g]+"."),{hint:g==="mv"?"s'écrit cet":g==="p"?"pluriel":g==="f"?"féminin":"masculin"})},
@@ -1209,9 +1219,9 @@ q:[["Pour représenter une situation de proportionnalité, on utilise…",["un t
  ["Dans l'exemple (1 → 3, 2 → 6, 3 → 9, 4 → 12, 5 → 15), quel est l'opérateur ?",["×3","+2","×2"]],
  ["Dans l'exemple de la leçon, 4 donne…",["12","8","7"]]]});
 BASE.push({id:"m-prop-completer",s:"maths",dom:"Proportionnalité",d:"2026-12-01",t:"Compléter un tableau de proportionnalité avec un opérateur entier",g:"linearite",
-r:"Pour compléter un tableau de proportionnalité, on peut utiliser l'opérateur (nombre entier) ou des propriétés de linéarité (l'addition, la soustraction, la multiplication ou la division).\nExemple 1, avec l'opérateur ×3 :\n2 ; 5 ; 7 → 6 ; 15 ; 21\nExemple 2, avec une propriété de linéarité :\n2 ; 28 ; 30 → 3 ; 42 ; 45\nComme 2 + 28 = 30, alors 3 + 42 = 45.",
-q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'opérateur ou des propriétés de linéarité","seulement l'addition","un dictionnaire"]],
- ["Quelles sont les propriétés de linéarité ?",["l'addition, la soustraction, la multiplication ou la division","seulement la multiplication","ranger et comparer"]],
+r:"Pour compléter un tableau de proportionnalité, on peut utiliser l'opérateur (nombre entier) ou des propriétés de linéarité (l'addition, la soustraction, la multiplication ou la division).\nExemple 1, avec l'opérateur ×3 :\n2 ; 5 ; 7 → 6 ; 15 ; 21\nExemple 2, avec l'addition :\n2 ; 28 ; 30 → 3 ; 42 ; 45\nComme 2 + 28 = 30, alors 3 + 42 = 45.",
+q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'opérateur, ou l'addition, la soustraction, la multiplication ou la division","seulement l'addition","un dictionnaire"]],
+ ["Pour compléter un tableau, en plus de l'opérateur, on peut utiliser…",["l'addition, la soustraction, la multiplication ou la division","seulement la multiplication","ranger et comparer"]],
  ["Dans le tableau 2 ; 5 ; 7 → 6 ; 15 ; 21, quel est l'opérateur ?",["×3","+4","×2"]],
  ["Dans l'exemple 2 → 3 et 28 → 42, comme 2 + 28 = 30, alors 30 donne…",["45","31","60"]],
  ["Avec l'opérateur ×3, que donne 7 ?",["21","10","14"]]]});
@@ -1234,6 +1244,9 @@ q:[["Quand « leur » accompagne un nom, c'est…",["un déterminant (adjectif p
  ["« leur croyance » au pluriel donne…",["leurs croyances","leur croyances","leurs croyance"]],
  ["« Il lui parle de tolérance » au pluriel donne…",["Il leur parle de tolérance","Il leurs parle de tolérance","Il eux parle de tolérance"]]]});
 Object.assign(DEEP,{"m-prop-completer":"linearite","m-prop-tableau":"proportion"});
+BASE.find(x=>x.id==="m-proportion").fig=()=>ptab([1,2,8,5,7,12,15,20],[3,6,24,15,21,36,45,60],{op:"×3",nolab:true});
+BASE.find(x=>x.id==="m-prop-tableau").fig=()=>ptab([1,2,3,4,5],[3,6,9,12,15],{op:"×3"});
+BASE.find(x=>x.id==="m-prop-completer").fig=()=>ptab([2,5,7],[6,15,21],{op:"×3",nolab:true})+ptab([2,28,30],[3,42,45],{nolab:true,lin:{f:[0,1],k:2,s:"+"}});
 /* ---- Sciences : le poisson, l'oiseau ---- */
 const BIRDS=[["l'aigle","carnivore","mange d'autres animaux"],["l'épervier","carnivore","mange d'autres animaux"],["le hibou","carnivore","chasse les souris et les petits animaux"],["le vautour","carnivore","mange de la viande"],["l'hirondelle","insectivore","mange des insectes"],["le pic","insectivore","mange des insectes"],["le tisserand","granivore","mange des graines"],["le moineau","granivore","mange des graines"],["le pigeon","granivore","mange des graines"],["l'oie","herbivore","mange de l'herbe et des plantes"]];
 Object.assign(GEN,{
@@ -1564,7 +1577,7 @@ function subjV(s){const S=SUBJ[s];const ls=LESSONS.filter(l=>l.s===s).sort((a,b)
 function lessonV(id){const l=byId(id);if(!l)return homeV();const S=SUBJ[l.s]||SUBJ.gram;
  return '<div class="top"><button class="btn gh sm" data-a="subj" data-p="'+l.s+'">'+IC.back+" "+esc(S.n)+'</button><span class="sp"></span>'+chip(id)+'</div>'+
  '<span class="tag" style="--c:'+S.c+'">'+esc(l.dom)+" · "+fmtDate(l.d)+'</span><h1 class="cur" style="margin:8px 0 12px">'+esc(l.t)+'</h1>'+
- '<div class="card rule">'+ruleHtml(l.r)+(canSpeak()?'<button class="btn gh sm" data-a="readrule" data-p="'+esc(id)+'">'+IC.spk+" Écouter la leçon</button>":"")+'</div>'+
+ '<div class="card rule">'+ruleHtml(l.r)+(l.fig?l.fig():"")+(canSpeak()?'<button class="btn gh sm" data-a="readrule" data-p="'+esc(id)+'">'+IC.spk+" Écouter la leçon</button>":"")+'</div>'+
  '<div class="stack" style="margin-top:16px"><button class="btn big" data-a="practice" data-p="'+esc(id)+'">Je m\'entraîne (10 questions)</button>'+(gensFor(l,true).length?'<button class="btn big deep" data-a="deep" data-p="'+esc(id)+'">'+IC.star(24)+' Pour aller plus loin</button>':"")+
  (l.defi?'<button class="btn big g" data-a="defi" data-p="'+esc(id)+'">Défi d\'écriture</button>':"")+
  (CAP.sample?'<button class="btn big gh" data-a="invent" data-p="'+esc(id)+'">Le Professeur invente de nouvelles questions</button>':"")+'</div>'}

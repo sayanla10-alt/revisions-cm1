@@ -302,7 +302,7 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .ftitle,.shep{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:12px 0 4px;flex-wrap:wrap}.ftitle .cur{font-size:30px;text-decoration:underline}.shep{margin-top:26px;border-top:2px dashed light-dark(#d6dbec,#3a4256);padding-top:14px}.shep .cur{font-size:26px;text-decoration:underline}.fnote{color:#c92a42;font-weight:700;font-size:20px}
 .shsec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:18px}.shsec span:first-child{text-decoration:underline;text-underline-offset:4px}.shpts{flex-shrink:0;color:#c92a42;border:2px solid #c92a42;border-radius:999px;padding:1px 10px;font-size:14px;white-space:nowrap}
 .shq{margin:10px 0 14px}.shqt{font-size:18px;line-height:1.5;margin-bottom:6px}.shp{color:#8a94a8;font-size:14px;white-space:nowrap}.shq .inp{max-width:420px}.shq textarea.inp{max-width:none}.shtxt p{margin:6px 0}
-.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}</style>
+.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -880,7 +880,7 @@ let ST={name:"",stars:0,streak:0,lastDay:"",day:{d:"",stars:0},les:{},voice:true
 let EXTRA=[];let LESSONS=BASE.slice();
 let VIEW={v:"home"};let Q=null;let MIC_ON=false;let micTarget=null,micBase="";let gateAns=0;let PENDING=null;
 const LS="revisions-cm1-v1";
-function rebuild(){EXTRA.forEach(l=>{l.s=mapSubj(l.s,l.dom)});const ids=new Set(BASE.map(l=>l.id));LESSONS=BASE.concat(EXTRA.filter(l=>!ids.has(l.id)))}
+function rebuild(){BASE.forEach(l=>{if(!SUBJ[l.s])l.s=mapSubj(l.s,l.dom)});EXTRA.forEach(l=>{l.s=mapSubj(l.s,l.dom)});const ids=new Set(BASE.map(l=>l.id));LESSONS=BASE.concat(EXTRA.filter(l=>!ids.has(l.id)))}
 const byId=id=>LESSONS.find(l=>l.id===id);
 function mastery(id){const s=ST.les[id];if(!s||!s.h)return null;const h=s.h.slice(-12);return h.split("").filter(c=>c==="1").length/h.length}
 function levelFor(id){const m=mastery(id);return m==null||m<.5?1:m<.85?2:3}
@@ -1188,7 +1188,7 @@ Object.assign(GEN,{
   const q="Conjugue « "+inf+" » au passé simple avec « "+p+" ».";const x="Passé simple de "+inf+" : "+fs.map((f,j)=>pform(PD[j],j,f)).join(", ")+".";const hint=["","1er groupe","2e groupe","3e groupe"][gr];
   const wl=shuffle([...w].filter(z=>z!==full));if(L>=2&&Math.random()<.5)return{kind:"text",q,a:full,alts:[full.replace(/^\S+ /,"")],at:full,x,hint};return Object.assign(mkQ(q,full,wl,x),{hint})}
 });
-BASE.push({id:"f-gram-poss",s:"francais",dom:"Grammaire",d:"2026-11-27",t:"J'utilise les adjectifs possessifs",g:"possessif",
+BASE.push({id:"f-gram-poss",s:"gram",dom:"Grammaire",d:"2026-11-27",t:"J'utilise les adjectifs possessifs",g:"possessif",
 r:"L'adjectif possessif est un déterminant du nom. Il indique celui ou celle à qui appartient l'être ou l'objet qu'il détermine.\nExemple : Ali prend son sac. Il prend ses sacs.\nLes adjectifs possessifs sont :\n• ma, ta, sa (féminin singulier) ;\n• mon, ton, son (masculin singulier) ;\n• mes, tes, ses (masculin, féminin pluriel) ;\n• nos, vos, leurs (masculin, féminin pluriel) ;\n• notre, votre, leur (masculin, féminin singulier).",
 q:[["L'adjectif possessif est…",["un déterminant du nom","un verbe","un adverbe"]],
  ["Qu'indique l'adjectif possessif ?",["À qui appartient l'être ou l'objet","Où se trouve l'objet","Quand se passe l'action"]],
@@ -1198,7 +1198,7 @@ q:[["L'adjectif possessif est…",["un déterminant du nom","un verbe","un adver
  ["« mes, tes, ses » et « nos, vos, leurs » s'emploient devant un nom…",["pluriel","singulier","féminin seulement"]],
  ["« notre, votre, leur » s'emploient devant un nom…",["singulier, masculin ou féminin","pluriel","masculin seulement"]],
  ["Ali prend son sac. Il prend ___ sacs.",["ses","son","sa"]]]});
-BASE.push({id:"f-conj-pronom-ps",s:"francais",dom:"Conjugaison",d:"2026-11-27",t:"Les verbes pronominaux au passé simple",g:"conj_pronom_ps",
+BASE.push({id:"f-conj-pronom-ps",s:"conj",dom:"Conjugaison",d:"2026-11-27",t:"Les verbes pronominaux au passé simple",g:"conj_pronom_ps",
 r:"Au passé simple, les verbes pronominaux se conjuguent de la manière suivante :\n1er groupe (s'engager) : je m'engageai, tu t'engageas, il/elle s'engagea, nous nous engageâmes, vous vous engageâtes, ils/elles s'engagèrent.\n2e groupe (se saisir) : je me saisis, tu te saisis, il/elle se saisit, nous nous saisîmes, vous vous saisîtes, ils/elles se saisirent.\n3e groupe (se prendre) : je me pris, tu te pris, il/elle se prit, nous nous prîmes, vous vous prîtes, ils/elles se prirent.\nLes verbes pronominaux se conjuguent normalement à tous les temps : on ajoute seulement le pronom personnel (me, te, se, nous, vous, se).",
 q:[["Avec « nous », « s'engager » au passé simple donne…",["nous nous engageâmes","nous nous engagâmes","nous engageâmes"]],
  ["Avec « ils », « se saisir » au passé simple donne…",["ils se saisirent","ils se saisissent","ils saisirent"]],
@@ -1246,7 +1246,7 @@ q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'o
  ["Dans le tableau 2 ; 5 ; 7 → 6 ; 15 ; 21, quel est l'opérateur ?",["×3","+4","×2"]],
  ["Dans l'exemple 2 → 3 et 28 → 42, comme 2 + 28 = 30, alors 30 donne…",["45","31","60"]],
  ["Avec l'opérateur ×3, que donne 7 ?",["21","10","14"]]]});
-BASE.push({id:"f-gram-demonstr",s:"francais",dom:"Grammaire",d:"2026-12-01",t:"Les adjectifs démonstratifs",g:"demonstratif",
+BASE.push({id:"f-gram-demonstr",s:"gram",dom:"Grammaire",d:"2026-12-01",t:"Les adjectifs démonstratifs",g:"demonstratif",
 r:"Les adjectifs démonstratifs sont des déterminants. Ils se placent toujours devant un nom et désignent la personne, l'animal ou la chose dont on parle.\nExemple : ce nettoyage, ces hommes, cette semaine, cet ouvrier.\n• Masculin singulier : ce / cet. Masculin pluriel : ces.\n• Féminin singulier : cette. Féminin pluriel : ces.\nDevant une voyelle ou un h muet, ce s'écrit cet : ce chef → cet ancien chef ; cet endroit ; cet homme.",
 q:[["Les adjectifs démonstratifs sont…",["des déterminants","des verbes","des adverbes"]],
  ["Où se place l'adjectif démonstratif ?",["Toujours devant un nom","Après le verbe","À la fin de la phrase"]],
@@ -1256,7 +1256,7 @@ q:[["Les adjectifs démonstratifs sont…",["des déterminants","des verbes","de
  ["On écrit « ___ ouvrier ».",["cet","ce","cette"]],
  ["On écrit « ___ semaine ».",["cette","ce","cet"]],
  ["« ce chef » devient « ___ ancien chef ».",["cet","ce","cette"]]]});
-BASE.push({id:"f-ortho-leur",s:"francais",dom:"Orthographe",d:"2026-12-01",t:"J'utilise leur / leurs",g:"leurOrtho",
+BASE.push({id:"f-ortho-leur",s:"ortho",dom:"Orthographe",d:"2026-12-01",t:"J'utilise leur / leurs",g:"leurOrtho",
 r:"Quand leur accompagne un nom, c'est un déterminant (adjectif possessif). Il prend s si le nom qu'il accompagne est au pluriel.\nExemple : leur croyance → leurs croyances.\nQuand leur accompagne un verbe, c'est un pronom personnel. C'est le pluriel de lui. Il est invariable.\nExemple : Il lui parle de tolérance → Il leur parle de tolérance.",
 q:[["Quand « leur » accompagne un nom, c'est…",["un déterminant (adjectif possessif)","un pronom personnel","un verbe"]],
  ["Quand « leur » accompagne un verbe, c'est…",["un pronom personnel","un adjectif possessif","un nom"]],
@@ -1485,19 +1485,19 @@ const ECPB=[
  ()=>{const q=R(12,35),p=R(6,15)*25,o=R(4,12)*100;const t1=p*q,t2=t1+o;return{t:"Le directeur achète "+q+" cahiers à "+fmt(p)+" F l'un et une boîte de craie à "+fmt(o)+" F.",a:["le prix des "+q+" cahiers",t1,fmt(p)+" × "+q+" = "+fmt(t1),pose(p,q,"×",t1)],b:["la dépense totale du directeur",t2,fmt(t1)+" + "+fmt(o)+" = "+fmt(t2),pose(t1,o,"+",t2)]}},
  ()=>{const q=R(3,8),p=R(18,26)*250,n=Math.ceil(p*q/10000)+R(0,1);const t1=p*q,giv=n*10000;return{t:"Un commerçant achète "+q+" sacs de ciment à "+fmt(p)+" F le sac. Il paie avec "+n+" billets de 10 000 F.",a:["le prix des "+q+" sacs de ciment",t1,fmt(p)+" × "+q+" = "+fmt(t1),pose(p,q,"×",t1)],b:["la monnaie qu'on rend au commerçant",giv-t1,fmt(giv)+" − "+fmt(t1)+" = "+fmt(giv-t1),pose(giv,t1,"−",giv-t1)]}}];
 function ecMaths(pre,pz){const S=(t)=>(pre?"Mathématiques · ":"")+t;const items=[];const E1=S("Exercice 1 : Effectue les opérations"),E2=S("Exercice 2 : Écris en chiffres ou en lettres"),E3=S("Exercice 3 : Mets le signe <, > ou ="),E4=S("Problème");
- const a=R(100,999),b=R(1000,4999);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(a)+" + "+fmt(b),a:a+b,at:fmt(a+b),x:"Unités sous unités, dizaines sous dizaines… et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(a+b)+".",pose:pose(a,b,"+",a+b),raw:{op:"+",a,b,d:0,r:a+b},lid:"m-addition",intOnly:true,nomic:true},E1,3,"maths"));
- const c=R(2,9)*1000+(Math.random()<.6?R(1,9):R(10,99)*10),d=R(300,c-50>999?999:c-50);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(c)+" − "+fmt(d),a:c-d,at:fmt(c-d),x:"Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(c)+" − "+fmt(d)+" = "+fmt(c-d)+". Vérification : "+fmt(c-d)+" + "+fmt(d)+" = "+fmt(c)+".",pose:pose(c,d,"−",c-d),raw:{op:"−",a:c,b:d,d:0,r:c-d},lid:"m-soustraction",intOnly:true,nomic:true},E1,3,"maths"));
- const e=R(1000,4999),f=R(12,98);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(e)+" × "+f,a:e*f,at:fmt(e*f),x:"Je multiplie par les unités, puis par les dizaines en décalant d'un rang (je mets un zéro), puis j'additionne : "+fmt(e)+" × "+f+" = "+fmt(e*f)+".",pose:pose(e,f,"×",e*f),raw:{op:"×",a:e,b:f,da:0,db:0,r:e*f},lid:"m-multiplication",intOnly:true,nomic:true},E1,3,"maths"));
- for(let z=0;z<2;z++){const dv=R(3,9),n=z?R(1000,9999):R(300,999);const qq=Math.floor(n/dv),rr=n%dv;const ver="Vérification : "+dv+" × "+fmt(qq)+" + "+rr+" = "+fmt(n)+".";
-  items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(n)+" : "+dv+". Quel est le quotient ?",a:qq,at:fmt(qq),x:"Je pose la division avec la potence et je cherche combien de fois "+dv+" est contenu à chaque étape. "+ver,raw:{op:":",n,d:dv,q:qq,rest:rr},dq:fmt(n)+" : "+dv,lid:"m-division",intOnly:true,nomic:true},E1,2,"maths"));
+ const a=R(100,999),b=R(1000,4999);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(a)+" + "+fmt(b),a:a+b,at:fmt(a+b),x:"Unités sous unités, dizaines sous dizaines… et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(a+b)+".",pose:pose(a,b,"+",a+b),raw:{op:"+",a,b,d:0,r:a+b},lid:"m-addition",intOnly:true,nomic:true},E1,5,"maths"));
+ const c=R(2,9)*1000+(Math.random()<.6?R(1,9):R(10,99)*10),d=R(300,c-50>999?999:c-50);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(c)+" − "+fmt(d),a:c-d,at:fmt(c-d),x:"Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(c)+" − "+fmt(d)+" = "+fmt(c-d)+". Vérification : "+fmt(c-d)+" + "+fmt(d)+" = "+fmt(c)+".",pose:pose(c,d,"−",c-d),raw:{op:"−",a:c,b:d,d:0,r:c-d},lid:"m-soustraction",intOnly:true,nomic:true},E1,5,"maths"));
+ const e=R(1000,4999),f=R(12,98);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(e)+" × "+f,a:e*f,at:fmt(e*f),x:"Je multiplie par les unités, puis par les dizaines en décalant d'un rang (je mets un zéro), puis j'additionne : "+fmt(e)+" × "+f+" = "+fmt(e*f)+".",pose:pose(e,f,"×",e*f),raw:{op:"×",a:e,b:f,da:0,db:0,r:e*f},lid:"m-multiplication",intOnly:true,nomic:true},E1,5,"maths"));
+ for(let z=0;z<1;z++){const dv=R(3,9);let n=0;for(let t=0;t<50;t++){n=Math.random()<.5?R(1000,9999):R(300,999);if(!String(Math.floor(n/dv)).includes("0"))break}const qq=Math.floor(n/dv),rr=n%dv;const ver="Vérification : "+dv+" × "+fmt(qq)+" + "+rr+" = "+fmt(n)+".";
+  items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(n)+" : "+dv+". Quel est le quotient ?",a:qq,at:fmt(qq),x:"Je pose la division avec la potence et je cherche combien de fois "+dv+" est contenu à chaque étape. "+ver,raw:{op:":",n,d:dv,q:qq,rest:rr},dq:fmt(n)+" : "+dv,lid:"m-division",intOnly:true,nomic:true},E1,4,"maths"));
   items.push(ecSet({kind:"num",q:"Dans la même division "+fmt(n)+" : "+dv+", quel est le reste ?",a:rr,at:String(rr),x:"Le reste est toujours plus petit que le diviseur. "+ver,drop:1,lid:"m-division",intOnly:true,nomic:true},E1,1,"maths"))}
- for(let z=0;z<2;z++){const n=ecNombre();items.push(ecSet({kind:"num",q:"Écris en chiffres : "+toWords(n),a:n,at:fmt(n),x:toWords(n)+" s'écrit "+fmt(n)+". Je découpe en classes de 3 chiffres : millions, mille, unités simples.",lid:"m-nombres",intOnly:true,nomic:true},E2,3,"maths"))}
- for(let z=0;z<2;z++){const n=ecNombre();const w=toWords(n);items.push(ecSet({kind:"text",q:"Écris en lettres : "+fmt(n),a:w,alts:[],at:w,x:fmt(n)+" s'écrit : "+w+". Attention : « mille » ne prend jamais de s, « cent » et « vingt » prennent un s seulement s'ils sont multipliés et terminent le nombre.",lid:"m-nombres",loose:true,nomic:true},E2,3,"maths"))}
- for(let z=0;z<4;z++){const s=ecSigne();items.push(ecSet(Object.assign(s.it,{lid:s.lid}),E3,2,"maths"))}
+ for(let z=0;z<2;z++){const n=ecNombre();items.push(ecSet({kind:"num",q:"Écris en chiffres : "+toWords(n),a:n,at:fmt(n),x:toWords(n)+" s'écrit "+fmt(n)+". Je découpe en classes de 3 chiffres : millions, mille, unités simples.",lid:"m-nombres",intOnly:true,nomic:true},E2,4,"maths"))}
+ for(let z=0;z<2;z++){const n=ecNombre();const w=toWords(n);items.push(ecSet({kind:"text",q:"Écris en lettres : "+fmt(n),a:w,alts:[],at:w,x:fmt(n)+" s'écrit : "+w+". Attention : « mille » ne prend jamais de s, « cent » et « vingt » prennent un s seulement s'ils sont multipliés et terminent le nombre.",lid:"m-nombres",loose:true,nomic:true},E2,4,"maths"))}
+ for(let z=0;z<4;z++){const s=ecSigne();items.push(ecSet(Object.assign(s.it,{lid:s.lid}),E3,1,"maths"))}
  const P=pick(ECPB)();const cons="Présente ta solution comme en classe, dans le tableau Solution / Opération / Résultat de ton brouillon. Écris ici seulement le résultat, en F.";const box='<div class="dtext">'+esc(P.t)+'</div><p class="small muted" style="margin:4px 0">'+cons+"</p>";
- items.push(ecSet({kind:"num",q:"a) Calcule "+P.a[0]+".",vis:box,a:P.a[1],at:fmt(P.a[1])+" F",x:"Solution : "+P.a[0]+" = "+P.a[2]+" F.",pose:P.a[3],lid:"m-pb-multiplication",intOnly:true,nomic:true,say:P.t+" Calcule "+P.a[0]+"."},E4,7,"maths"));
- items.push(ecSet({kind:"num",q:"b) Calcule "+P.b[0]+".",vis:box,a:P.b[1],at:fmt(P.b[1])+" F",x:"Solution : "+P.b[0]+" = "+P.b[2]+" F.",pose:P.b[3],lid:"m-pb-soustraction",intOnly:true,nomic:true,say:P.t+" Calcule "+P.b[0]+"."},E4,8,"maths"));
- if(pz){const out=[];items.forEach(it=>{if(it.sec!==E1){out.push(it);return}if(it.drop)return;const op=it.dq||shStrip(it.q);const P=toPose(it);if(!P){out.push(it);return}out.push(Object.assign(P,{q:op,say:"Complète l'opération posée : "+op.replace(/\u202f/g,""),pts:it.raw.op===":"?3:it.pts,nomic:true,intOnly:false}))});return out}
+ items.push(ecSet({kind:"num",q:"a) Calcule "+P.a[0]+".",vis:box,a:P.a[1],at:fmt(P.a[1])+" F",x:"Solution : "+P.a[0]+" = "+P.a[2]+" F.",pose:P.a[3],lid:"m-pb-multiplication",intOnly:true,nomic:true,say:P.t+" Calcule "+P.a[0]+"."},E4,5,"maths"));
+ items.push(ecSet({kind:"num",q:"b) Calcule "+P.b[0]+".",vis:box,a:P.b[1],at:fmt(P.b[1])+" F",x:"Solution : "+P.b[0]+" = "+P.b[2]+" F.",pose:P.b[3],lid:"m-pb-soustraction",intOnly:true,nomic:true,say:P.t+" Calcule "+P.b[0]+"."},E4,5,"maths"));
+ if(pz){const out=[];items.forEach(it=>{if(it.sec!==E1){out.push(it);return}if(it.drop)return;const op=it.dq||shStrip(it.q);const P=it.raw.op===":"?(poseDivFull(it)||toPose(it)):toPose(it);if(!P){out.push(it);return}out.push(Object.assign(P,{q:op,say:"Complète l'opération posée : "+op.replace(/\u202f/g,""),pts:it.raw.op===":"?5:it.pts,nomic:true,intOnly:false}))});return out}
  return items}
 /* ====== 2. EXPLOITATION DE TEXTE /50 ====== */
 const ECTXT=[
@@ -1597,22 +1597,22 @@ function ecEveil(pre){const S=t=>(pre?"Éveil au milieu · ":"")+t;const H=S("Hi
 /* ====== composition complète et inscription ====== */
 const ECBAR={maths:50,texte:50,dictee:10,eveil:50};const ECNOM={maths:"Mathématiques",texte:"Exploitation de texte",dictee:"Dictée",eveil:"Éveil au milieu"};
 Object.assign(COMPO,{
- ecm:{n:"Mathématiques",sub:"Opérations, nombres, problème",school:1,bar:50,min:45,c:"#2343c4",ic:"maths",sec:[],build:(d,o)=>ecMaths(0,o==="pose")},
+ ecm:{n:"Mathématiques",sub:"Opérations, nombres, problème",school:1,bar:50,min:45,c:"#2343c4",ic:"maths",sec:[],build:(d,o)=>ecMaths(0,o!=="res")},
  ect:{n:"Exploitation de texte",sub:"Compréhension, maniement de la langue, expression écrite",school:1,bar:50,min:45,c:"#c92a42",ic:"ortho",sec:[],build:()=>ecTexte()},
  ecd:{n:"Dictée",sub:"Un texte entier, comme en classe",school:1,bar:10,min:20,c:"#d6336c",ic:"ortho",sec:[],build:()=>ecDictee()},
  ece:{n:"Éveil au milieu",sub:"Histoire, géographie, EDHC, sciences",school:1,bar:50,min:40,c:"#11784a",ic:"sciences",sec:[],build:()=>ecEveil()},
- eca:{n:"Toute la composition",sub:"Les 4 épreuves à la suite",school:1,bar:160,min:150,c:"#6a34a8",ic:"edhc",sec:[],build:(d,o)=>[...ecMaths(1,o==="pose"),...ecTexte(1),...ecDictee(1),...ecEveil(1)]}});
+ eca:{n:"Toute la composition",sub:"Les 4 épreuves à la suite",school:1,bar:160,min:150,c:"#6a34a8",ic:"edhc",sec:[],build:(d,o)=>[...ecMaths(1,o!=="res"),...ecTexte(1),...ecDictee(1),...ecEveil(1)]}});
 function ecSecs(){const order=[];const by={};EX.items.forEach((it,k)=>{if(!by[it.sec]){by[it.sec]={g:0,p:0,ep:it.ep};order.push(it.sec)}const r=EX.res[k]||{};by[it.sec].g+=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);by[it.sec].p+=(it.pts||1)});
  const eps={};EX.items.forEach((it,k)=>{const r=EX.res[k]||{};const e=eps[it.ep]||(eps[it.ep]={g:0,p:0});e.g+=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);e.p+=(it.pts||1)});
  let h="",lastEp=null;const multi=Object.keys(eps).length>1;order.forEach(s=>{const b=by[s];if(multi&&b.ep!==lastEp){lastEp=b.ep;const e=eps[b.ep];h+='<tr class="ept"><td><b>'+esc(ECNOM[b.ep]||b.ep)+'</b></td><td class="n"><b>'+frn(e.g)+" / "+e.p+"</b></td></tr>"}h+='<tr><td>'+esc(multi?s.replace(/^[^·]*· /,""):s)+'</td><td class="n">'+frn(b.g)+" / "+b.p+"</td></tr>"});return h}
 function ecNoteHtml(){return'<div class="note20 burst">'+frn(EX.got)+'<small> / '+EX.tp+'</small></div><p class="muted" style="margin:-4px 0 0;font-weight:700">soit '+String(EX.note).replace(".",",")+" / 20</p>"}
 
-let CSEL={k:"fr",p:"all"},EX=null,EXT=null;
+let CSEL={k:"fr",p:"all",op:"pose"},EX=null,EXT=null;
 const cnt=k=>COMPO[k].sec.reduce((a,s)=>a+s[2],0);
 function mention(n){return n>=16?"Très bien":n>=14?"Bien":n>=12?"Assez bien":n>=10?"Passable":"Insuffisant"}
 function compoV(){const hist=(ST.compos||[]).slice(0,8);
  return'<h1 class="cur center">Composition blanche</h1><p class="center muted" style="margin-top:0">Comme le jour de la composition : un temps limité, pas de correction avant la fin, puis ta note sur 20 et le corrigé du Professeur.</p>'+
- '<h3 class="step">Feuilles de composition, comme à l\'école</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>c.school).map(([k,c])=>modeCard("csel",c.n,c.sub+" · sur "+c.bar+" · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+(CSEL.k==="ecm"||CSEL.k==="eca"?'<h3 class="step">Les opérations de l\'exercice 1</h3><div class="seg wrap"><button data-a="cop" data-p="res" class="'+(CSEL.op!=="pose"?"on":"")+'">Je pose au brouillon et j\'écris le résultat</button><button data-a="cop" data-p="pose" class="'+(CSEL.op==="pose"?"on":"")+'">Opérations déjà posées, je remplis les cases</button></div>':"")+
+ '<h3 class="step">Feuilles de composition, comme à l\'école</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>c.school).map(([k,c])=>modeCard("csel",c.n,c.sub+" · sur "+c.bar+" · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+(CSEL.k==="ecm"||CSEL.k==="eca"?'<h3 class="step">Les opérations de l\'exercice 1</h3><div class="seg wrap"><button data-a="cop" data-p="pose" class="'+(CSEL.op!=="res"?"on":"")+'">Opérations déjà posées, je remplis les cases</button><button data-a="cop" data-p="res" class="'+(CSEL.op==="res"?"on":"")+'">Je pose au brouillon et j\'écris le résultat</button></div>':"")+
  '<h3 class="step">Ou bien : par matière, sur mes leçons</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>!c.school).map(([k,c])=>modeCard("csel",c.n,(c.sub?c.sub+" · ":"")+cnt(k)+" questions · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
  
  ((COMPO[CSEL.k]||{}).school?'':'<h3 class="step">2. Quelles leçons ?</h3><div class="seg wrap">'+PERIODS.map(([k,t])=>'<button data-a="cper" data-p="'+k+'" class="'+(CSEL.p===k?"on":"")+'">'+t+'</button>').join("")+'</div>')+
@@ -1664,6 +1664,21 @@ function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep
  '<div class="card feuille"><div class="fh"><span class="fname">'+esc(ST.name||"Mon nom")+'</span><span class="fdate">'+shDate()+'</span></div><div class="ftitle"><span class="cur">'+esc(C.n)+'</span><span class="fnote">… / '+C.bar+"</span></div>"+h+
  '<button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:18px">Rendre ma copie</button></div>'}
 function shFieldsHtml(it,a,r){let v=[];try{v=JSON.parse(a)||[]}catch(e){}const bad=new Set((r&&r.bad)||[]);return'<div class="fwrap">'+it.lay.replace(/<input class="fd[^"]*" data-k="(\d+)"[^>]*>/g,(m,n)=>'<span class="fd fdv '+(bad.has(+n)?"ko":"ok")+'">'+esc(v[+n]||"")+"</span>")+"</div>"}
+/* division posée complète, à trous (étapes, quotient, reste) */
+function poseDivFull(it){const R0=it.raw;const N=String(R0.n).split("").map(Number),L=N.length,d=R0.d;FK=0;const fa=[];
+ let i=0,p=N[0];while(p<d&&i<L-1){i++;p=p*10+N[i]}const rows=[],qd=[];let step=0;
+ while(true){const q=Math.floor(p/d);qd.push(q);
+  if(q>0||!rows.length){const prod=q*d,rem=p-prod,rs=String(rem).padStart(String(p).length,"0");rows.push({s:String(prod),end:i,sign:1,st:step});if(i===L-1){rows.push({s:rs,end:i,st:step});break}i++;rows.push({s:rs+N[i],end:i,st:step});p=rem*10+N[i]}
+  else{if(i===L-1)break;i++;const r=rows[rows.length-1];r.s+=N[i];r.end=i;p=p*10+N[i]}
+  step++}
+ if(qd.join("").replace(/^0+(?=\d)/,"")!==String(R0.q))return null;
+ const W=L+1;const qcells=[];const rowH=rows.map(()=>null);
+ for(let j=0;j<qd.length;j++){const c=iCell(String(qd[j]),null);fa.push(String(qd[j]));qcells.push(c.h);
+  rows.forEach((r,ri)=>{if(r.st!==j)return;const cells=new Array(W).fill(fCell(" "));const start=r.end+1-r.s.length+1;
+   if(r.sign)cells[start-1]='<span class="pc sg">−</span>';for(let c=r.s.length-1;c>=0;c--){const ic=iCell(r.s[c],null);fa.push(r.s[c]);cells[start+c]=ic.h}rowH[ri]=cells.join("")})}
+ const div='<div class="dvr" style="--w:'+W+'">'+fCell(" ")+N.map(x=>fCell(String(x))).join("")+"</div>"+rows.map((r,ri)=>'<div class="dvr" style="--w:'+W+'">'+rowH[ri]+"</div>").join("");
+ const lay='<div class="potence pfull"><div class="pg">'+div+'</div><div class="pd"><div class="pr pdv">'+fCell(String(d))+'</div><div class="pr pq">'+qcells.join("")+"</div></div></div>";
+ return Object.assign({},it,{kind:"fields",lay,fa,o:undefined,at:it.at})}
 function shMark(k){const q=document.getElementById("shcount");if(q)q.textContent=shCount()+" / "+EX.items.length}
 function examV(){if(COMPO[EX.k].school)return sheetV();const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===EX.items.length-1;const a=EX.ans[EX.i];let ans;
  if(it.kind==="multi"||it.kind==="match")ans=ecAnsHtml(it,a);
@@ -2112,7 +2127,7 @@ function parentV(){const td=today();const rows=LESSONS.map(l=>[l,mastery(l.id),S
  '<div class="row" style="flex-wrap:wrap"><button class="btn sm" data-a="savename">Enregistrer</button>'+(PIN_ON?'<button class="btn gh sm" data-a="pinchange">Changer le code parent</button>':"")+'</div><p class="note">'+esc(voiceNote)+(CAP.db?"":" Les progrès sont enregistrés sur ce téléphone.")+'</p></div>'+
  (()=>{try{return svParentCard()}catch(e){console.error(e);return""}})()+'<div class="card stack" style="margin-top:16px"><h3><b>Progrès</b></h3><p>'+((ST.compos||[]).length?"Compositions blanches : "+ST.compos.length+", moyenne "+String(Math.round(ST.compos.reduce((a,c)=>a+c.note,0)/ST.compos.length*10)/10).replace(".",",")+" / 20 (dernière : "+String(ST.compos[0].note).replace(".",",")+" / 20). ":"")+"Carnet d'erreurs : "+Object.keys(ST.err||{}).length+" question(s) à maîtriser.</p><p>"+tripN()+" ville(s) visitée(s) sur "+NCITY+" · "+tot+" réponses · "+rows.length+" leçons travaillées · "+never+' jamais travaillées</p>'+
  SORDER.map(s=>{const m=subjMastery(s);return'<div><div class="row"><span style="flex:1">'+SUBJ[s].n+'</span><span class="small muted">'+(m.done?Math.round(m.avg*100)+" %":"pas encore")+'</span></div><div class="bar" style="--c:'+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></div>'}).join("")+
- (rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Leçon (les plus faibles en premier)</th><th>Matière</th><th>Réussite</th><th>Réponses</th></tr></thead><tbody>'+rows.map(([l,m,s])=>"<tr><td>"+esc(l.t)+"</td><td>"+esc(SUBJ[l.s].n)+'</td><td class="n">'+Math.round(m*100)+' %</td><td class="n">'+s.n+"</td></tr>").join("")+"</tbody></table></div>":'<p class="muted">Aucune leçon travaillée pour l\'instant.</p>')+'</div>'+
+ (rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Leçon (les plus faibles en premier)</th><th>Matière</th><th>Réussite</th><th>Réponses</th></tr></thead><tbody>'+rows.map(([l,m,s])=>"<tr><td>"+esc(l.t)+"</td><td>"+esc((SUBJ[l.s]||{}).n||"")+'</td><td class="n">'+Math.round(m*100)+' %</td><td class="n">'+s.n+"</td></tr>").join("")+"</tbody></table></div>":'<p class="muted">Aucune leçon travaillée pour l\'instant.</p>')+'</div>'+
  '<div class="card stack" style="margin-top:16px"><h3><b>Ajouter de nouvelles leçons</b></h3>'+
  (CAP.sample?'<p>Prends en photo les nouvelles pages du cahier (ou colle le texte). Claude lit les leçons, corrige les fautes recopiées et prépare les questions.</p><input id="pfile" type="file" accept="image/*" multiple class="inp" style="font-size:16px"><textarea id="ptext" class="inp" placeholder="Ou tape / colle le texte de la leçon ici (facultatif)"></textarea><button class="btn" data-a="analyze" id="abtn">Analyser les leçons</button><div id="pstat"></div>':'<p class="note">Pour ajouter les nouvelles leçons, envoie les photos des pages à Claude dans la conversation : il mettra l\'application à jour. Elle se met à jour toute seule à la prochaine ouverture (avec internet).</p>')+
  (PENDING?pendingV():"")+'</div>'+
@@ -2169,7 +2184,7 @@ const ACT={
  carnetgo:()=>{startQuiz(shuffle(errItems(true)).slice(0,12),"Carnet d'erreurs",{v:"carnet"});if(Q)Q.again=["carnetgo"]},
  dictee:()=>{const it=[];const seen=new Set();for(let k=0;k<40&&it.length<12;k++){const c=k%3===1?GEN.dicteePhrase(2):k%3===2?GEN.texteCorriger(2):GEN.dictee(3);if(seen.has(c.q))continue;seen.add(c.q);const l=byId(c._lid);it.push(l?tagItem(c,l):c)}startQuiz(it,"Dictée",{v:"revision"});if(Q)Q.again=["dictee"]},
  cop:p=>{CSEL.op=p;render();setTimeout(()=>{const b=document.querySelector('[data-a="cstart"]');b&&b.scrollIntoView({behavior:"smooth",block:"center"})},60)},
- csel:p=>{CSEL.k=p;render();setTimeout(()=>{const b=document.querySelector('[data-a="cstart"]');b&&b.scrollIntoView({behavior:"smooth",block:"center"})},60)},cper:p=>{CSEL.p=p;render()},
+ csel:p=>{CSEL.k=p;render();setTimeout(()=>{const b=document.querySelector('[data-a="cop"]')||document.querySelector('[data-a="cstart"]');b&&b.scrollIntoView({behavior:"smooth",block:"center"})},60)},cper:p=>{CSEL.p=p;render()},
  cstart:()=>{EX=buildExam(CSEL.k,CSEL.p);if(!EX.items.length){toast("Pas assez de leçons pour cette composition.");return}go({v:"exam"});speak("La composition commence. Tu as "+COMPO[EX.k].min+" minutes. Bon courage !")},
  exmulti:p=>{const i=+p;let a=ecArr(EX.ans[EX.i]).filter(x=>x!=null);a=a.includes(i)?a.filter(x=>x!==i):a.concat(i);EX.ans[EX.i]=a.length?a:null;document.querySelectorAll('[data-a="exmulti"]').forEach(b=>b.classList.toggle('sel',a.includes(+b.dataset.p)));const q=document.querySelectorAll('.qn')[EX.i];q&&q.classList.toggle('done',a.length>0);tone([[520,0,.06,'sine',.06]])},
  exmatch:p=>{const[i,j]=String(p).split(':').map(Number);const it=EX.items[EX.i];const a=ecArr(EX.ans[EX.i]);while(a.length<it.l.length)a.push(null);a[i]=a[i]===j?null:j;EX.ans[EX.i]=a.some(x=>x!=null)?a:null;document.querySelectorAll('[data-a="exmatch"]').forEach(b=>{const[x,y]=b.dataset.p.split(':').map(Number);b.classList.toggle('sel',a[x]===y)});const q=document.querySelectorAll('.qn')[EX.i];q&&q.classList.toggle('done',a.some(x=>x!=null));tone([[520,0,.06,'sine',.06]])},

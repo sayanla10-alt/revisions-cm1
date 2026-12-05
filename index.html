@@ -1925,13 +1925,13 @@ const SVACT={
 /* ---- Écran en direct : miroir de l'application (WebRTC pair à pair, signalisation chiffrée via ntfy) ----
    Robuste : messages découpés en morceaux, envoi des seules différences, battement de cœur,
    reconnexion automatique côté parent, signal « je suis de retour » côté élève. */
-const SC={pc:null,dc:null,cpc:null,cdc:null,ces:null,les:null,live:false,st:"",w:0,h:0,html:"",vals:{},sy:0,th:"",
+const SC={dg:null,pc:null,dc:null,cpc:null,cdc:null,ces:null,les:null,live:false,st:"",w:0,h:0,html:"",vals:{},sy:0,th:"",
  last:"",lver:0,ver:0,rx:{},want:false,tries:0,att:0,lastMsg:0,away:false,id:"",retryT:0,seen:new Set(),hiAt:0,pair:""};
 const SCICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
 const SCCH=12000;
 const scTopic=(pair,suf)=>pair.split(".")[0]+"-"+suf;
 async function scPost(pair,suf,obj){const k=await svKey(pair);const body=await svEnc(obj,k);await fetch("https://ntfy.sh/"+scTopic(pair,suf),{method:"POST",body,mode:"no-cors"})}
-function scWaitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,3000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
+function scWaitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,5000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
 /* envoi découpé (les gros écrans dépassaient la taille maximale d'un message) */
 function scTx(dc,obj){if(!dc||dc.readyState!=="open")return false;const s=JSON.stringify(obj);try{if(s.length<=SCCH){dc.send(s);return true}
  const id=Math.random().toString(36).slice(2,9),n=Math.ceil(s.length/SCCH);for(let i=0;i<n;i++)dc.send(JSON.stringify({k:"c",id,i,n,d:s.slice(i*SCCH,(i+1)*SCCH)}));return true}catch(e){return false}}
@@ -1983,14 +1983,14 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
 function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.close()}catch(e){}let key=null;
  const es=new EventSource("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s");SC.les=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(pair);const o=await svDec(d.message,key);if(!o)return;
-  if(o.k==="answer"&&o.id===SC.id&&SC.pc&&SC.pc.signalingState==="have-local-offer"){await SC.pc.setRemoteDescription(o.sdp)}
+  if(o.k==="answer"&&o.id===SC.id&&SC.pc&&SC.pc.signalingState==="have-local-offer"){SC.dg.answer=1;SC.dg.rem=scCand(o.sdp&&o.sdp.sdp||"");await SC.pc.setRemoteDescription(o.sdp);scPaint()}
   else if(o.k==="hi"&&Date.now()-o.t<60000&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
  es.onerror=()=>{}}
 function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}
  if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
 function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null}
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
- SC.st=SC.html?"Reconnexion à l'écran…":"Connexion à l'écran…";scPaint();
+ SC.st=SC.html?"Reconnexion à l'écran…":"Connexion à l'écran…";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
  const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);SC.id=id;
  dc.onopen=()=>{if(SC.pc!==pc)return;SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()};
  dc.onclose=()=>{if(SC.pc===pc)scLost("Connexion interrompue, reconnexion…")};
@@ -1999,11 +1999,12 @@ async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(documen
    SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
   else if(m.k==="bye"){SC.away=true;scLost("L'application est en arrière-plan sur l'appareil de l'élève. L'écran revient tout seul dès qu'elle la rouvre.")}})};
+ pc.oniceconnectionstatechange=()=>{if(SC.pc===pc){SC.dg.ice=pc.iceConnectionState;scPaint()}};
  pc.onconnectionstatechange=()=>{if(SC.pc!==pc)return;const s=pc.connectionState;
   if(s==="failed"){SC.icef=(SC.icef||0)+1;scLost("Connexion directe impossible, nouvel essai…")}
   else if(s==="disconnected")setTimeout(()=>{if(SC.pc===pc&&pc.connectionState==="disconnected")scLost("Connexion instable, reconnexion…")},4000)};
  try{const of=await pc.createOffer();await pc.setLocalDescription(of);await scWaitIce(pc);if(SC.pc!==pc)return;
-  await scPost(SC.pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now()})}catch(e){if(SC.pc===pc)scLost("Pas de connexion internet, nouvel essai…");return}
+  SC.dg.loc=scCand(pc.localDescription.sdp);await scPost(SC.pair,"ctl",{k:"offer",id,sdp:pc.localDescription,t:Date.now()});SC.dg.offer=1;scPaint()}catch(e){if(SC.pc===pc){SC.dg.offer=-1;SC.dg.err=String(e&&e.message||e);scLost("Pas de connexion internet, nouvel essai…")}return}
  setTimeout(()=>{if(SC.pc===pc&&!SC.live)scLost("Pas de réponse de l'appareil de l'élève…")},15000)}
 const SCDELAY=[2,4,8,15,30,60];
 function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(SC.retryT);
@@ -2012,11 +2013,14 @@ function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(S
  if(SC.tries>=8){SC.st="L'appareil de l'élève ne répond pas. L'écran reviendra tout seul dès que l'application s'ouvrira sur sa tablette (avec le suivi activé), ou touche Reconnecter.";scPaint();return}
  const d=SCDELAY[Math.min(SC.tries,SCDELAY.length-1)];SC.st=msg+" (nouvel essai dans "+d+" s)";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
 function scStop(silent){clearTimeout(SC.retryT);SC.want=false;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
+function scCand(sdp){const c={host:0,srflx:0,relay:0,mdns:0};String(sdp||"").split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ \d+ (\w+) \d+ (\S+) \d+ typ (\w+)/i);if(m){c[m[3]]=(c[m[3]]||0)+1;if(/\.local$/.test(m[2]))c.mdns++}});return c.host+" local"+(c.mdns?" (masqué)":"")+", "+c.srflx+" public"+(c.relay?", "+c.relay+" relais":"")}
+function scDiag(){const d=SC.dg;if(!d)return"";const ice={new:"en attente",checking:"recherche d'un chemin…",connected:"établie ✓",completed:"établie ✓",disconnected:"coupée",failed:"impossible ✗",closed:"fermée"}[d.ice]||"pas commencée";
+ return"Essai n° "+d.n+"<br>1. Demande envoyée à la tablette : "+(d.offer===1?"oui ✓":d.offer===-1?"échec ✗ ("+esc(d.err)+")":"en cours…")+"<br>2. Réponse de la tablette : "+(d.answer?"reçue ✓":"pas encore")+"<br>3. Adresses de cet appareil : "+(d.loc||"…")+"<br>4. Adresses de la tablette : "+(d.rem||"…")+"<br>5. Liaison directe : "+ice}
 function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Reconnexion…":"○ Pas connecté"}
 function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><button class="btn gh sm" data-a="scwatch">Reconnecter</button></div>'+
- '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
+ '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<details class="small" style="margin:6px 0"><summary>Détails techniques</summary><p id="scdg" class="small muted" style="margin:6px 0">'+scDiag()+"</p></details>"+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
 function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
- const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}
+ const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
  const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;const s=Math.min(1,(f.clientWidth||360)/W);
  const hv=SC.ver+"|"+SC.html.length;if(inn.dataset.h!==hv){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=hv}
  Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});

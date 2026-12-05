@@ -1955,7 +1955,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
  const es=new EventSource("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s");SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
-  if(!o||o.k!=="offer"||Date.now()-o.t>90000||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+  if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
 function scUnlisten(){try{SC.ces&&SC.ces.close()}catch(e){}SC.ces=null}
 async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await scUnmask(!!o.lan);const pc=new RTCPeerConnection({iceServers:SCICE});SC.cpc=pc;
@@ -1996,7 +1996,7 @@ function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.
  const es=new EventSource("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s");SC.les=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(pair);const o=await svDec(d.message,key);if(!o)return;
   if(o.k==="answer"&&o.id===SC.id&&SC.pc&&SC.pc.signalingState==="have-local-offer"){SC.dg.answer=1;SC.dg.rem=scCand(o.sdp&&o.sdp.sdp||"");await SC.pc.setRemoteDescription(o.sdp);scPaint()}
-  else if(o.k==="hi"&&Date.now()-o.t<60000&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
+  else if(o.k==="hi"&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
  es.onerror=()=>{}}
 function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}
  if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}

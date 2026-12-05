@@ -1907,16 +1907,18 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
+const APPV=55;
+function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;
  return'<div class="card stack" style="margin-top:16px"><h3><b>Suivi en direct</b></h3><p class="svrole">Cet appareil : <b>'+(pub?"appareil de l'élève":view?"appareil du parent":"pas encore relié")+'</b>'+(pub?" (il envoie l'activité et l'écran de l'application)":view?" (il reçoit seulement, il n'envoie jamais rien)":"")+'</p>'+
- (pub?'<p style="margin:0">Le suivi est <b>actif</b> sur cet appareil.</p>'+
+ (pub?'<p style="margin:0">Le suivi est <b>actif</b> sur cet appareil.</p><p style="margin:0">Partage de l\'écran : <b id="scready">'+scReady()+'</b></p>'+
    (C?'<div class="svcode"><span class="small muted">Code de suivi à entrer sur ton téléphone ou ton ordinateur</span><b>'+C.c.split("").join(" ")+'</b><span class="small muted">'+(C.st==="ko"?"Envoi impossible : vérifie la connexion internet.":"Valable encore <span id='svcleft'>"+fmtLeft(C.exp-Date.now())+"</span>")+'</span></div>':
     '<button class="btn sm" data-a="svcode">Afficher un code à 4 chiffres</button>')+
    '<details><summary class="small">Autres options</summary><div class="stack" style="margin-top:8px"><input class="inp" readonly value="'+esc(link)+'" onclick="this.select()"><div class="row" style="flex-wrap:wrap"><button class="btn gh sm" data-a="svshare">Envoyer le lien</button><button class="btn gh sm" data-a="svcopy">Copier le lien</button><button class="btn gh sm" data-a="svoff">Désactiver le suivi</button></div></div></details>':
   '<p style="margin:0"><b>Sur l\'appareil de l\'élève</b> (sa tablette) : active le suivi, un code à 4 chiffres s\'affiche.</p><button class="btn sm" data-a="svcode">Activer le suivi et afficher le code</button>')+
  '<div class="svjoin"><p style="margin:0"><b>Sur ton téléphone ou ton ordinateur</b> : entre le code affiché sur l\'appareil de l\'élève.</p><div class="row" style="flex-wrap:wrap"><input id="svcodein" class="inp" inputmode="numeric" maxlength="4" placeholder="Code" style="max-width:120px;font-size:22px;letter-spacing:6px;text-align:center"><button class="btn sm" data-a="svjcode" data-p="view">Suivre</button><button class="btn gh sm" data-a="svjcode" data-p="pub">C\'est un autre appareil de l\'élève</button></div></div>'+
  (view?'<button class="btn g sm" data-a="suivi">Ouvrir le suivi en direct</button>':"")+
- '<p class="note" style="margin:0">Le code est valable 10 minutes. Les messages sont chiffrés : seul un appareil relié peut les lire. Ils transitent par le service gratuit ntfy.sh et y restent au plus 12 heures.</p></div>'}
+ '<p class="small muted" style="margin:0">Version de l\'application : '+APPV+'</p><p class="note" style="margin:0">Le code est valable 10 minutes. Les messages sont chiffrés : seul un appareil relié peut les lire. Ils transitent par le service gratuit ntfy.sh et y restent au plus 12 heures.</p></div>'}
 const SVACT={
  ecran:()=>{go({v:"ecran"});scWatch()},
  sclan:(p,b)=>{SC.lan=!SC.lan;setTimeout(()=>{b.checked=SC.lan},0);try{localStorage.setItem("revisions-cm1-sclan",SC.lan?"1":"0")}catch(e){}SC.away=false;scWatch()},scwatch:()=>{SC.away=false;scWatch()},
@@ -1986,6 +1988,8 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
   /* élève : écoute toujours active, battement de cœur */
   if(SV.pub&&document.visibilityState==="visible"){scListen();pjChild()}if(!SV.pub){if(SC.ces)scUnlisten();if(SC.pj)pjChildStop()}
   if(SV.pub&&SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"p"});
+  {const r=document.getElementById("scready");if(r)r.textContent=scReady()}
+  {const h=document.getElementById("schint");if(h)h.hidden=!(SC.want&&!SC.live&&Date.now()-SC.wantAt>25000)}
   /* parent : surveillance de la connexion */
   if(SC.want&&VIEW.v!=="ecran"){SC.want=false;scStop(true);return}
   if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("");
@@ -2033,7 +2037,7 @@ function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.
   else if(o.k==="hi"&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
  es.onerror=()=>{}}
 function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}
- if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
+ if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.wantAt=Date.now();SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
 function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null}
 function scOpen(){SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
 function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
@@ -2074,7 +2078,7 @@ function scRelease(st){try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}}
 function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Connexion…":"○ En attente"}
 function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><button class="btn gh sm" data-a="scwatch">Réessayer</button></div>'+
  
- '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
+ '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<p class="note" id="schint" hidden style="margin:10px 0">Sur la tablette : l\'application doit être ouverte, et dans son Espace parent, « Partage de l\'écran » doit indiquer « prêt ». Les deux appareils doivent afficher la même version de l\'application ('+APPV+').</p><div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
 function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
  const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
  const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;const s=Math.min(1,(f.clientWidth||360)/W);

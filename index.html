@@ -901,10 +901,24 @@ function speechText(s){return String(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(m,a,b
 let synthVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();synthVoice=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
 const canSpeak=()=>!!(CAP.tts||("speechSynthesis" in window));
-function stopSpeak(){try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopSpeak(){SPG++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function speak(text,force,onEnd){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,1900);if(!t.trim())return;
  if(CAP.tts){const pr=CAP.tts.speak([{text:t,language:"fr"}],{language:"fr",rate:ST.rate});if(onEnd&&pr&&pr.then)pr.then(()=>onEnd(),()=>onEnd());pr.catch(e=>{if(e&&e.code==="not_granted"){CAP.tts=null;speak(text,force)}});return}
- try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=ST.rate;if(onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)}catch(e){}}
+ try{if(!window.speechSynthesis)return;const g=++SPG;clearTimeout(SPT);speechSynthesis.cancel();const segs=speechSegs(t);let i=0;
+  const next=()=>{if(g!==SPG)return;if(i>=segs.length){onEnd&&onEnd();return}const sg=segs[i++];const u=new SpeechSynthesisUtterance(sg.t);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=ST.rate;u.pitch=sg.p;
+   let done=false;const fin=()=>{if(done)return;done=true;if(g!==SPG)return;SPT=setTimeout(next,Math.round(sg.w/Math.max(.5,ST.rate||1)))};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)};
+  setTimeout(next,30)}catch(e){}}
+/* lecture avec ponctuation : petite pause après une virgule, pause plus longue après un point, intonation montante pour une question */
+var SPG=0,SPT=0;
+function speechSegs(t){const out=[];const re=/([^.!?…;:,\n]+(?:[.!?…]+|[;:,]|\n+|$))/g;let m;
+ while((m=re.exec(t))){let x=m[1];if(!x.trim())continue;
+  /* ne pas couper un nombre décimal (3,5) ni une heure */
+  if(/[,:]$/.test(x)&&/^\d/.test(t.slice(re.lastIndex))&&/\d[,:]$/.test(x)){const n=re.exec(t);if(n)x+=n[1]}
+  const e=x.trim().slice(-1);const w=/[.…]/.test(e)?520:/[!?]/.test(e)?560:/[;:]/.test(e)?340:e===","?200:/\n/.test(x)?600:120;
+  const pch=e==="?"?1.12:e==="!"?1.08:1;const tx=x.replace(/\n+/g," ").trim();if(tx)out.push({t:tx,w,p:pch})}
+ if(!out.length)out.push({t,w:0,p:1});
+ /* regrouper les morceaux très courts pour garder une lecture fluide */
+ const res=[];for(const sg of out){const L=res[res.length-1];if(L&&L.t.length<4&&L.w<=200){L.t+=" "+sg.t;L.w=sg.w;L.p=sg.p}else res.push({...sg})}return res}
 function sayItem(it){let s=it.say||it.q;if(it.kind==="qcm")s+=" . "+it.o.map((o,i)=>"Réponse "+"ABCD"[i]+" : "+o).join(" . ");kSay(s)}
 
 /* ============ ICÔNES ============ */

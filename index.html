@@ -298,6 +298,10 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .grid-c{margin:6px 0;padding-left:4px;list-style:none}.grid-c li{margin:3px 0}.grid-c .ok{color:#2f9e44}.grid-c .ko{color:#c92a42}.rtab tr.ept td{background:light-dark(#f1f3fb,#1f2633)}
 #ain.big,textarea#ain{min-height:120px}
 .gok{color:#2f9e44}.gko{color:#c92a42}
+.feuille{background:light-dark(#fff,#1d222c);padding:16px 16px 20px}.fh{display:flex;justify-content:space-between;align-items:center;gap:10px}.fname{border:2px solid #1d3fa0;padding:4px 10px;font-weight:700;color:#1d3fa0}.fdate{font-weight:700;color:#1d3fa0}
+.ftitle,.shep{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:12px 0 4px;flex-wrap:wrap}.ftitle .cur{font-size:30px;text-decoration:underline}.shep{margin-top:26px;border-top:2px dashed light-dark(#d6dbec,#3a4256);padding-top:14px}.shep .cur{font-size:26px;text-decoration:underline}.fnote{color:#c92a42;font-weight:700;font-size:20px}
+.shsec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:18px}.shsec span:first-child{text-decoration:underline;text-underline-offset:4px}.shpts{color:#c92a42;border:2px solid #c92a42;border-radius:999px;padding:1px 10px;font-size:14px;white-space:nowrap}
+.shq{margin:10px 0 14px}.shqt{font-size:18px;line-height:1.5;margin-bottom:6px}.shp{color:#8a94a8;font-size:14px;white-space:nowrap}.shq .inp{max-width:420px}.shq textarea.inp{max-width:none}.shtxt p{margin:6px 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1607,7 +1611,7 @@ const cnt=k=>COMPO[k].sec.reduce((a,s)=>a+s[2],0);
 function mention(n){return n>=16?"Très bien":n>=14?"Bien":n>=12?"Assez bien":n>=10?"Passable":"Insuffisant"}
 function compoV(){const hist=(ST.compos||[]).slice(0,8);
  return'<h1 class="cur center">Composition blanche</h1><p class="center muted" style="margin-top:0">Comme le jour de la composition : un temps limité, pas de correction avant la fin, puis ta note sur 20 et le corrigé du Professeur.</p>'+
- '<h3 class="step">Comme à l\'école</h3><p class="small muted" style="margin:0 0 8px">Les mêmes épreuves qu\'en classe, avec la note sur 50 (ou sur 10 pour la dictée) : opérations, nombres, problème ; texte à lire avec ses questions ; dictée d\'un texte entier ; éveil au milieu.</p><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>c.school).map(([k,c])=>modeCard("csel",c.n,c.sub+" · noté sur "+c.bar+" · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
+ '<h3 class="step">Feuilles de composition, comme à l\'école</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>c.school).map(([k,c])=>modeCard("csel",c.n,c.sub+" · sur "+c.bar+" · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
  '<h3 class="step">Ou bien : par matière, sur mes leçons</h3><div class="modes">'+Object.entries(COMPO).filter(([k,c])=>!c.school).map(([k,c])=>modeCard("csel",c.n,(c.sub?c.sub+" · ":"")+cnt(k)+" questions · "+c.min+" min",c.c,SIC[c.ic],k,CSEL.k===k)).join("")+'</div>'+
  
  ((COMPO[CSEL.k]||{}).school?'':'<h3 class="step">2. Quelles leçons ?</h3><div class="seg wrap">'+PERIODS.map(([k,t])=>'<button data-a="cper" data-p="'+k+'" class="'+(CSEL.p===k?"on":"")+'">'+t+'</button>').join("")+'</div>')+
@@ -1626,7 +1630,7 @@ function buildExam(k,per){const C=COMPO[k];const days=(PERIODS.find(x=>x[0]===pe
     if(c&&c.kind!=="defi"&&!seen.has(c.q+"|"+c.at)){it=l?tagItem(c,l):c}}
    if(it){seen.add(it.q+"|"+it.at);it.sec=name;it.si=si+1;items.push(it)}}});
  return{k,per,items,ans:items.map(()=>null),i:0,end:Date.now()+C.min*60000,done:false,warned:false,quit:false}}
-function exSave(){if(!EX)return;const inp=$("#ain");if(inp&&inp.type!=="hidden")EX.ans[EX.i]=inp.value}
+function exSave(){if(!EX||COMPO[EX.k].school)return;const inp=$("#ain");if(inp&&inp.type!=="hidden")EX.ans[EX.i]=inp.value}
 function fmtLeft(ms){const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)}
 function minTxt(m){return m===1?"une minute":m+" minutes"}
 function timeMarks(left){const C=COMPO[EX.k];const tot=C.min*60000;EX.marks=EX.marks||{};const m=Math.ceil(left/60000);
@@ -1638,7 +1642,27 @@ function timeMarks(left){const C=COMPO[EX.k];const tot=C.min*60000;EX.marks=EX.m
   toast((k<=5?"⏰ ":"")+txt,5000);const sayIt=(tries)=>{try{if(window.speechSynthesis&&speechSynthesis.speaking&&tries<25)return setTimeout(()=>sayIt(tries+1),1000)}catch(e){}speak(txt)};sayIt(0);break}}}
 function tick(){if(!EX||EX.done){clearInterval(EXT);EXT=null;return}const left=EX.end-Date.now();const t=$("#timer");if(t){t.lastChild.textContent=fmtLeft(left);t.classList.toggle("warn",left<300000)}
  timeMarks(left);if(left<=0){exSave();submitExam(true)}}
-function examV(){const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===EX.items.length-1;const a=EX.ans[EX.i];let ans;
+/* ====== FEUILLE DE COMPOSITION (comme à l'école) ====== */
+function shStrip(q){return String(q).replace(/^Pose et effectue : /,"").replace(/^Mets le signe <, > ou = : /,"")}
+function shDate(){const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
+function shCount(){return EX.ans.filter(a=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!=="").length}
+function shAns(it,k){const a=EX.ans[k];
+ if(it.kind==="qcm")return'<div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(a===i?" sel":"")+'" data-a="shopt" data-p="'+k+":"+i+'">'+rt(o)+"</button>").join("")+"</div>";
+ if(it.kind==="multi"){const s=new Set(ecArr(a));return'<div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(s.has(i)?" sel":"")+'" data-a="shmulti" data-p="'+k+":"+i+'">'+rt(o)+"</button>").join("")+"</div>"}
+ if(it.kind==="match"){const s=ecArr(a);return'<div class="mtab">'+it.l.map((l,i)=>'<div class="mrow"><span class="ml">'+rt(l)+'</span><span class="marr">→</span><div class="mopts">'+it.r.map((r,j)=>'<button class="mo'+(s[i]===j?" sel":"")+'" data-a="shmatch" data-p="'+k+":"+i+":"+j+'">'+rt(r)+"</button>").join("")+"</div></div>").join("")+"</div>"}
+ if(it.kind==="dict"||it.kind==="redac"||it.kind==="open")return(it.kind==="dict"?'<button class="btn gh sm" data-a="shsay" data-p="'+k+'">'+IC.spk+' Écouter la dictée</button>':"")+'<textarea '+(it.kind==="dict"?'id="ain" ':"")+'class="inp shin big" data-sk="'+k+'" lang="fr" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Écris ici…")+'">'+esc(a||"")+"</textarea>";
+ return'<input class="inp shin" data-sk="'+k+'" lang="fr" '+(it.kind==="num"?'inputmode="decimal" ':"")+'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">'}
+function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep)).size>1;let h="",ep=null,sec=null,txt=null,n=0;
+ EX.items.forEach((it,k)=>{
+  if(multi&&it.ep!==ep){ep=it.ep;sec=null;txt=null;h+='<div class="shep"><span class="cur">'+esc(ECNOM[ep]||ep)+'</span><span class="fnote small">… / '+ECBAR[ep]+"</span></div>"}
+  if(it.text&&it.text.t!==txt){txt=it.text.t;h+='<div class="dtext shtxt"><b>Texte : '+esc(it.text.t)+"</b>"+it.text.b.split("\n").map(p=>"<p>"+esc(p)+"</p>").join("")+"</div>"}
+  if(it.sec!==sec){sec=it.sec;n=0;const pts=EX.items.filter(x=>x.sec===sec).reduce((s,x)=>s+(x.pts||1),0);h+='<h4 class="shsec"><span>'+esc(sec.replace(/^[^·]*· /,""))+'</span><span class="shpts">'+frn(pts)+" pts</span></h4>"}
+  n++;const lt=/^[a-z]\) /.test(it.q);h+='<div class="shq" id="shq'+k+'"><div class="shqt">'+(lt?"":"<b>"+n+")</b> ")+rt(shStrip(it.q))+(it.pts?' <span class="shp">('+frn(it.pts)+" pt"+(it.pts>1?"s":"")+")</span>":"")+"</div>"+(it.vis&&(EX.items[k-1]||{}).vis!==it.vis?it.vis:"")+shAns(it,k)+"</div>"});
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Arrêter</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
+ '<div class="card feuille"><div class="fh"><span class="fname">'+esc(ST.name||"Mon nom")+'</span><span class="fdate">'+shDate()+'</span></div><div class="ftitle"><span class="cur">'+esc(C.n)+'</span><span class="fnote">… / '+C.bar+"</span></div>"+h+
+ '<button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:18px">Rendre ma copie</button></div>'}
+function shMark(k){const q=document.getElementById("shcount");if(q)q.textContent=shCount()+" / "+EX.items.length}
+function examV(){if(COMPO[EX.k].school)return sheetV();const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===EX.items.length-1;const a=EX.ans[EX.i];let ans;
  if(it.kind==="multi"||it.kind==="match")ans=ecAnsHtml(it,a);
  else if(it.kind==="qcm")ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt'+(a===i?" sel":"")+'" data-a="exopt" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>";
  else{const ta=it.kind==="open"||it.kind==="dict"||it.kind==="redac";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp'+(it.kind!=="open"?" big":"")+'" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Ta réponse…")+'">'+esc(a||"")+'</textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">')+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
@@ -1647,7 +1671,7 @@ function examV(){const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===E
  '<div class="row exnav"><button class="btn gh" data-a="exprev"'+(EX.i?"":" disabled")+'>Précédent</button>'+(last?"":'<button class="btn" data-a="exnext">Suivant</button>')+'</div>'+
  '<div class="grid-q">'+EX.items.map((x,k)=>'<button class="qn'+(EX.ans[k]!=null&&String(EX.ans[k]).trim()!==""?" done":"")+(k===EX.i?" cur":"")+'" data-a="exgo" data-p="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+"</button>").join("")+'</div>'+
  '<button class="btn big g" data-a="exsubmit" id="exsub">Rendre ma copie</button>'}
-function afterExam(){const inp=$("#ain");if(inp&&inp.type!=="hidden")setTimeout(()=>inp.focus({preventScroll:true}),60);sayItem(EX.items[EX.i]);startReread(EX.items[EX.i],()=>VIEW.v+":"+(EX&&EX.i));if(!EXT)EXT=setInterval(tick,1000)}
+function afterExam(){if(COMPO[EX.k].school){if(!EXT)EXT=setInterval(tick,1000);const it=EX.items[0];if(EX.items.length===1&&it.kind==="dict"&&!EX.said){EX.said=1;sayItem(it);startReread(it,()=>VIEW.v)}return}const inp=$("#ain");if(inp&&inp.type!=="hidden")setTimeout(()=>inp.focus({preventScroll:true}),60);sayItem(EX.items[EX.i]);startReread(EX.items[EX.i],()=>VIEW.v+":"+(EX&&EX.i));if(!EXT)EXT=setInterval(tick,1000)}
 function exGo(k){exSave();stopMic();stopSpeak();EX.i=Math.max(0,Math.min(EX.items.length-1,k));render();window.scrollTo(0,0)}
 async function submitExam(auto){if(!EX||EX.done)return;EX.done=true;clearInterval(EXT);EXT=null;stopMic();stopSpeak();
  VIEW={v:"grading"};render();if(auto)speak("Le temps est écoulé. Le Professeur ramasse ta copie.");
@@ -2170,9 +2194,17 @@ const ACT={
  dellesson:async(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer ?";return}if(CAP.db){try{await CAP.db.collection("lessons").doc(p).delete()}catch(e){toast("Suppression impossible.")}}else{EXTRA=EXTRA.filter(l=>l.id!==p);try{localStorage.setItem(LS+"-extra",JSON.stringify(EXTRA))}catch(e){}rebuild();render()}},
  reset:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer l'effacement";return}const keep={name:ST.name,voice:ST.voice,rate:ST.rate};ST=Object.assign({stars:0,streak:0,lastDay:"",day:{d:"",stars:0},les:{},trip:[],flown:0,err:{},compos:[],updated:0},keep);save();toast("Progrès effacés.");render()}
 };
+Object.assign(ACT,{
+ shopt:p=>{const[k,i]=String(p).split(":").map(Number);EX.ans[k]=EX.ans[k]===i?null:i;document.querySelectorAll('#shq'+k+' [data-a="shopt"]').forEach(b=>b.classList.toggle("sel",+b.dataset.p.split(":")[1]===EX.ans[k]));shMark(k);tone([[520,0,.06,"sine",.06]])},
+ shmulti:p=>{const[k,i]=String(p).split(":").map(Number);let a=ecArr(EX.ans[k]).filter(x=>x!=null);a=a.includes(i)?a.filter(x=>x!==i):a.concat(i);EX.ans[k]=a.length?a:null;document.querySelectorAll('#shq'+k+' [data-a="shmulti"]').forEach(b=>b.classList.toggle("sel",a.includes(+b.dataset.p.split(":")[1])));shMark(k);tone([[520,0,.06,"sine",.06]])},
+ shmatch:p=>{const[k,i,j]=String(p).split(":").map(Number);const it=EX.items[k];const a=ecArr(EX.ans[k]);while(a.length<it.l.length)a.push(null);a[i]=a[i]===j?null:j;EX.ans[k]=a.some(x=>x!=null)?a:null;document.querySelectorAll('#shq'+k+' [data-a="shmatch"]').forEach(b=>{const[,x,y]=b.dataset.p.split(":").map(Number);b.classList.toggle("sel",a[x]===y)});shMark(k);tone([[520,0,.06,"sine",.06]])},
+ shsay:p=>{const it=EX.items[+p];sayItem(it);startReread(it,()=>VIEW.v)}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("shin")&&EX){const k=+t.dataset.sk;EX.ans[k]=t.value.trim()===""?null:t.value;shMark(k)}});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.classList&&t.classList.contains("shin")&&t.tagName==="INPUT"){e.preventDefault();const all=[...document.querySelectorAll(".shin")];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}});
+
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
-document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});
+document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});
 
 /* ============ DÉMARRAGE ============ */
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&typeof s==="object")ST=Object.assign(ST,s)}catch(e){}

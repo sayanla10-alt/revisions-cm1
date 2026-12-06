@@ -1658,12 +1658,12 @@ function exSave(){if(!EX||COMPO[EX.k].school)return;const inp=$("#ain");if(inp&&
 function fmtLeft(ms){const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)}
 function minTxt(m){return m===1?"une minute":m+" minutes"}
 function timeMarks(left){const C=COMPO[EX.k];const tot=C.min*60000;EX.marks=EX.marks||{};const m=Math.ceil(left/60000);
- const marks=[...new Set([Math.round(C.min/2),20,15,10,5,2,1].filter(x=>x<C.min))].sort((a,b)=>b-a);
+ const marks=[];for(let e=10;e<C.min;e+=10){const r=C.min-e;if(r>5)marks.push(r)}if(C.min>5)marks.push(5);
  const due=marks.filter(k=>left<=k*60000&&!EX.marks[k]);due.forEach(k=>EX.marks[k]=1);if(due.some(k=>k<=5))EX.warned=true;
  for(const k0 of due.slice(-1)){const k=Math.max(1,Math.ceil(left/60000));{
   const done=EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length,n=EX.items.length;
-  const txt=k<=5?"Attention, il te reste "+minTxt(k)+"."+(done<n?" Pense aux questions sans réponse.":" Relis bien ta copie."):"Il te reste "+minTxt(k)+". Tu as répondu à "+done+" question"+(done>1?"s":"")+" sur "+n+".";
-  toast((k<=5?"⏰ ":"")+txt,5000);const sayIt=(tries)=>{try{if(window.speechSynthesis&&speechSynthesis.speaking&&tries<25)return setTimeout(()=>sayIt(tries+1),1000)}catch(e){}speak(txt)};sayIt(0);break}}}
+  const txt=k<=5?"Plus que "+minTxt(k)+" ! Prends le temps de te relire : vérifie tes calculs, tes accords et ta ponctuation"+(done<n?", et réponds aux questions oubliées.":". Tu peux encore corriger."):"Il te reste "+minTxt(k)+". Tu as répondu à "+done+" question"+(done>1?"s":"")+" sur "+n+". Continue, tu as le temps.";
+  toast((k<=5?"⏰ ":"🕒 ")+txt,k<=5?9000:6000);const sayIt=(tries)=>{try{if(window.speechSynthesis&&speechSynthesis.speaking&&tries<25)return setTimeout(()=>sayIt(tries+1),1000)}catch(e){}speak(txt)};sayIt(0);break}}}
 function tick(){if(!EX||EX.done){clearInterval(EXT);EXT=null;return}const left=EX.end-Date.now();const t=$("#timer");if(t){t.lastChild.textContent=fmtLeft(left);t.classList.toggle("warn",left<300000)}
  timeMarks(left);if(left<=0){exSave();submitExam(true)}}
 /* ====== FEUILLE DE COMPOSITION (comme à l'école) ====== */
@@ -1672,7 +1672,7 @@ function shDate(){const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth(
 function shCount(){return EX.ans.filter(a=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!=="").length}
 function shAns(it,k){const a=EX.ans[k];
  if(it.kind==="qcm")return'<div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(a===i?" sel":"")+'" data-a="shopt" data-p="'+k+":"+i+'">'+rt(o)+"</button>").join("")+"</div>";
- if(it.kind==="fields"){let v=[];try{v=JSON.parse(a)||[]}catch(e){}return'<div class="fwrap">'+it.lay.replace(/<input class="fd/g,'<input data-sk="'+k+'" class="fd').replace(/(data-k="(\d+)"[^>]*?)>/g,(m,x,n)=>x+(v[+n]?' value="'+esc(v[+n])+'"':"")+">")+"</div>"}
+ if(it.kind==="fields"){let v=[];try{v=JSON.parse(a)||[]}catch(e){}return'<div class="fwrap">'+it.lay.replace(/<input class="fd/g,'<input data-sk="'+k+'" class="fd').replace(/(data-k="(\d+)"[^>]*?)>/g,(m,x,n)=>x+(v[+n]?' value="'+esc(v[+n])+'"':"")+">")+'</div><button class="btn gh sm" data-a="shclr" data-p="'+k+'" style="margin-top:6px">Effacer et recommencer cette opération</button>'}
  if(it.kind==="multi"){const s=new Set(ecArr(a));return'<div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(s.has(i)?" sel":"")+'" data-a="shmulti" data-p="'+k+":"+i+'">'+rt(o)+"</button>").join("")+"</div>"}
  if(it.kind==="match"){const s=ecArr(a);return'<div class="mtab">'+it.l.map((l,i)=>'<div class="mrow"><span class="ml">'+rt(l)+'</span><span class="marr">→</span><div class="mopts">'+it.r.map((r,j)=>'<button class="mo'+(s[i]===j?" sel":"")+'" data-a="shmatch" data-p="'+k+":"+i+":"+j+'">'+rt(r)+"</button>").join("")+"</div></div>").join("")+"</div>"}
  if(it.kind==="dict"||it.kind==="redac"||it.kind==="open")return(it.kind==="dict"?'<button class="btn gh sm" data-a="shsay" data-p="'+k+'">'+IC.spk+' Écouter la dictée</button>':"")+'<textarea '+(it.kind==="dict"?'id="ain" ':"")+'class="inp shin big" data-sk="'+k+'" lang="fr" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Écris ici…")+'">'+esc(a||"")+"</textarea>";
@@ -1685,20 +1685,20 @@ function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep
   n++;const lt=/^[a-z]\) /.test(it.q);h+='<div class="shq" id="shq'+k+'"><div class="shqt">'+(lt?"":"<b>"+n+")</b> ")+rt(shStrip(it.q))+(it.pts?' <span class="shp">('+frn(it.pts)+" pt"+(it.pts>1?"s":"")+")</span>":"")+"</div>"+(it.vis&&(EX.items[k-1]||{}).vis!==it.vis?it.vis:"")+shAns(it,k)+"</div>"});
  return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
  '<div class="card feuille"><div class="fh"><span class="fname">'+esc(ST.name||"Mon nom")+'</span><span class="fdate">'+shDate()+'</span></div><div class="ftitle"><span class="cur">'+esc(C.n)+'</span><span class="fnote">… / '+C.bar+"</span></div>"+h+
- '<button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:18px">Rendre ma copie</button></div>'}
+ '<button class="btn gh sm" data-a="shclrall" style="margin-top:18px">Tout effacer et recommencer</button><button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:12px">Rendre ma copie</button></div>'}
 function shFieldsHtml(it,a,r){let v=[];try{v=JSON.parse(a)||[]}catch(e){}const bad=new Set((r&&r.bad)||[]);return'<div class="fwrap">'+it.lay.replace(/<input class="fd[^"]*" data-k="(\d+)"[^>]*>/g,(m,n)=>'<span class="fd fdv '+(bad.has(+n)?"ko":"ok")+'">'+esc(v[+n]||"")+"</span>")+"</div>"}
 /* division posée complète, à trous (étapes, quotient, reste) */
 function poseDivFull(it){const R0=it.raw;const N=String(R0.n).split("").map(Number),L=N.length,d=R0.d;FK=0;const fa=[];
  let i=0,p=N[0];while(p<d&&i<L-1){i++;p=p*10+N[i]}const rows=[],qd=[];let step=0;
  while(true){const q=Math.floor(p/d);qd.push(q);
-  if(q>0||!rows.length){const prod=q*d,rem=p-prod,rs=String(rem).padStart(String(p).length,"0");rows.push({s:String(prod),end:i,sign:1,st:step});if(i===L-1){rows.push({s:rs,end:i,st:step});break}i++;rows.push({s:rs+N[i],end:i,st:step});p=rem*10+N[i]}
-  else{if(i===L-1)break;i++;const r=rows[rows.length-1];r.s+=N[i];r.end=i;p=p*10+N[i]}
+  if(q>0||!rows.length){const prod=q*d,rem=p-prod,rs=String(rem).padStart(String(p).length,"0");rows.push({s:String(prod),end:i,sign:1,st:step});if(i===L-1){rows.push({s:rs,end:i,st:step});break}i++;rows.push({s:rs+N[i],end:i,st:step,bd:1});p=rem*10+N[i]}
+  else{if(i===L-1)break;i++;const r=rows[rows.length-1];r.s+=N[i];r.end=i;r.bd=(r.bd||0)+1;p=p*10+N[i]}
   step++}
  if(qd.join("").replace(/^0+(?=\d)/,"")!==String(R0.q))return null;
  const W=L+1;const qcells=[];const rowH=rows.map(()=>null);
  for(let j=0;j<qd.length;j++){const c=iCell(String(qd[j]),null);fa.push(String(qd[j]));qcells.push(c.h);
   rows.forEach((r,ri)=>{if(r.st!==j)return;const cells=new Array(W).fill(fCell(" "));const start=r.end+1-r.s.length+1;
-   if(r.sign)cells[start-1]='<span class="pc sg">−</span>';for(let c=r.s.length-1;c>=0;c--){const ic=iCell(r.s[c],null);fa.push(r.s[c]);cells[start+c]=ic.h}rowH[ri]=cells.join("")})}
+   if(r.sign)cells[start-1]='<span class="pc sg">−</span>';const L2=r.s.length,nb=r.bd||0,ord=[];for(let c=L2-nb-1;c>=0;c--)ord.push(c);for(let c=L2-nb;c<L2;c++)ord.push(c);for(const c of ord){const ic=iCell(r.s[c],null);fa.push(r.s[c]);cells[start+c]=ic.h}rowH[ri]=cells.join("")})}
  const div='<div class="dvr" style="--w:'+W+'">'+fCell(" ")+N.map(x=>fCell(String(x))).join("")+"</div>"+rows.map((r,ri)=>'<div class="dvr" style="--w:'+W+'">'+rowH[ri]+"</div>").join("");
  const lay='<div class="potence pfull"><div class="pg">'+div+'</div><div class="pd"><div class="pr pdv">'+fCell(String(d))+'</div><div class="pr pq">'+qcells.join("")+"</div></div></div>";
  return Object.assign({},it,{kind:"fields",lay,fa,o:undefined,at:it.at})}
@@ -1913,11 +1913,11 @@ async function svShowCode(){if(!SV.pub)svStartPub(svNew());const c=String(crypto
  try{const body=await svEnc({pair:SV.pub,nm:ST.name||"",exp},await svCodeKey(c));await fetch("https://ntfy.sh/rcm1-appairage-"+c,{method:"POST",body,mode:"no-cors"});SV.code.st="ok"}catch(e){SV.code.st="ko"}if(VIEW.v==="parent")render()}
 function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.length!==4){toast("Entre les 4 chiffres du code.");return}toast("Recherche du code…");
  let done=false;const es=nSub("https://ntfy.sh/rcm1-appairage-"+code+"/sse?since=10m",4000);const fin=msg=>{if(done)return;done=true;try{es.close()}catch(e){}if(msg)toast(msg)};
- const to=setTimeout(()=>fin("Code introuvable ou expiré. Affiche un nouveau code sur l'appareil de l'élève."),9000);
+ const to=setTimeout(()=>fin("Code introuvable ou expiré. Affiche un nouveau code sur l'appareil de l'élève."),22000);
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=56;
+const APPV=57;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;
  return'<div class="card stack" style="margin-top:16px"><h3><b>Suivi en direct</b></h3><p class="svrole">Cet appareil : <b>'+(pub?"appareil de l'élève":view?"appareil du parent":"pas encore relié")+'</b>'+(pub?" (il envoie l'activité et l'écran de l'application)":view?" (il reçoit seulement, il n'envoie jamais rien)":"")+'</p>'+
@@ -2110,7 +2110,8 @@ function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const v
  const n=$("#nav");if(n)n.innerHTML=navV();
  if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}}
 
-function homeV(){const lv=level();const nm=esc(ST.name||"championne");const td=ST.day.d===today()?ST.day.stars:0;
+function homeV(){return resumeCard()+homeV0()}
+function homeV0(){const lv=level();const nm=esc(ST.name||"championne");const td=ST.day.d===today()?ST.day.stars:0;
  const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":"Prête pour réviser ? Je te pose des questions sur tes leçons !";
  return (!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>')+'<section class="hero"><div><h1 class="cur">Bonjour '+nm+' !</h1><div class="bubble">'+esc(msg)+'</div><span class="pill hstars">'+IC.star(22)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+'</span></div><div class="kal" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div></section>'+
  '<h2 class="cur" style="margin:22px 0 10px">Mes matières</h2><div class="subjs">'+
@@ -2147,14 +2148,14 @@ function defiItem(l){return tagItem({kind:"defi",q:l.defi,at:"",x:"",rule:l.r},l
 function weighted(pool,n){const latest=Math.max(...pool.map(l=>dayNum(l.d||today())));const td=today();
  let arr=pool.map(l=>{const m=mastery(l.id);const st=ST.les[l.id];let w=1+(1-(m??.4))*2;if(!st)w+=1;if(latest-dayNum(l.d||td)<=14)w+=1.5;if(st&&st.last===td)w*=.4;return[l,w]});const res=[];
  while(res.length<n&&arr.length){const tot=arr.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;let i=0;while(i<arr.length-1&&(r-=arr[i][1])>0)i++;res.push(arr[i][0]);arr.splice(i,1)}return res}
-function startQuiz(items,title,back,deep){if(!items.length){toast("Pas encore de questions pour cette leçon.");return}Q={items,i:0,res:[],stars:0,run:0,title,back,wrong:[],answered:false,retry:false,deep:!!deep};go({v:"quiz"})}
+function startQuiz(items,title,back,deep){qSaveClear();if(!items.length){toast("Pas encore de questions pour cette leçon.");return}Q={items,i:0,res:[],stars:0,run:0,title,back,wrong:[],answered:false,retry:false,deep:!!deep};go({v:"quiz"})}
 function mixQuiz(pool,title,back){const ls=weighted(pool,Math.min(5,pool.length));let items=[];for(const l of ls)items=items.concat(itemsFor(l,2));let k=0;while(items.length<10&&k++<10){const l=pick(pool);items=items.concat(itemsFor(l,1))}startQuiz(shuffle(items).slice(0,10),title,back)}
 
 /* ---- écran question ---- */
 function quizV(){const it=Q.items[Q.i];const S=SUBJ[it.s]||SUBJ.gram;
  const dots=Q.items.map((x,k)=>'<i class="'+(k<Q.i?(Q.res[k]?"g":"r"):k===Q.i?"c":"")+'"></i>').join("");
  let ans="";
- if(it.kind==="fields"){ans='<div class="fwrap">'+it.lay+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
+ if(it.kind==="fields"){ans='<div class="fwrap">'+it.lay+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="btn gh sm" data-a="fclr">Effacer</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
  else if(it.kind==="qcm"){ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt" data-a="choose" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>"+(CAP.dict?'<div class="row" style="margin-top:12px"><button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+'</button><span class="muted small">Tu peux aussi dire ta réponse</span></div><input id="ain" type="hidden"><div class="heard" id="heard"></div>':"")}
  else{const ta=it.kind==="open"||it.kind==="defi";const im=it.kind==="num"?'inputmode="decimal"':"";
   ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp" placeholder="'+(it.kind==="defi"?"Écris ton texte ici…":"Ta réponse…")+'"></textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">')+
@@ -2221,7 +2222,7 @@ async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;(Q.giv
  const nb=$("#nbtn");try{nb.scrollIntoView({behavior:"smooth",block:"nearest"});nb.focus({preventScroll:true})}catch(e){}}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||(e.target&&e.target.tagName==="TEXTAREA"))return;if(VIEW.v==="quiz"&&Q){e.preventDefault();e.stopPropagation();if(!Q.answered){const it=Q.items[Q.i];if(it.kind==="qcm")return;validate()}else{const nb=$("#nbtn");if(nb)nb.click()}}else if(VIEW.v==="exam"&&EX&&e.target&&e.target.id==="ain"){e.preventDefault();e.stopPropagation();const nx=document.querySelector('[data-a="exnext"]');if(nx)nx.click()}},true);
 function validate(){const it0=Q&&Q.items[Q.i];if(it0&&it0.kind==="fields"){const v=[];document.querySelectorAll("#ans .fd").forEach(e=>v[+e.dataset.k]=e.value);if(!v.some(x=>String(x||"").trim())){toast("Remplis les cases, ou touche « Je ne sais pas ».");return}answer(JSON.stringify(v),false,false);return}const inp=$("#ain");if(!inp)return;const v=inp.value;if(!v.trim()){toast("Écris ou dis ta réponse, ou touche « Je ne sais pas ».");return}answer(v,false,inp.dataset.mic==="1")}
-function finishQuiz(){const lv0=level().name;const n=Q.items.length,ok=Q.res.filter(Boolean).length;let bonus=0;if(!Q.retry&&n>=6&&ok===n)bonus=3;Q.bonus=bonus;
+function finishQuiz(){qSaveClear();const lv0=level().name;const n=Q.items.length,ok=Q.res.filter(Boolean).length;let bonus=0;if(!Q.retry&&n>=6&&ok===n)bonus=3;Q.bonus=bonus;
  ST.stars+=Q.stars+bonus;const td=today();if(ST.day.d!==td)ST.day={d:td,stars:0};ST.day.stars+=Q.stars+bonus;
  if(ST.lastDay!==td){ST.streak=ST.lastDay&&dayNum(td)-dayNum(ST.lastDay)===1?ST.streak+1:1;ST.lastDay=td}
  Q.lvlup="";Q.newCities=updateTrip();if(!Q.noHist)try{hSave(Q.title||"Quiz","quiz",Q.items.map((it,k)=>Q.res[k]===undefined?null:hItem(it,(Q.given||[])[k],(Q.rr||[])[k])).filter(Boolean))}catch(e){}save();go({v:"end"})}
@@ -2390,6 +2391,35 @@ function exPausedCard(){const o=exPaused();if(!o||!COMPO[o.k])return"";const n=(
  return'<div class="card stack" style="margin:12px 0;border:2px solid #f59f00"><b>Composition en cours : '+esc(COMPO[o.k].n)+'</b><span class="small muted">'+n+" réponse"+(n>1?"s":"")+" sur "+o.items.length+" · il reste "+minTxt(Math.ceil(o.left/60000))+'</span><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g" data-a="exback">Reprendre</button><button class="btn gh sm" data-a="exforget">Abandonner</button></div></div>'}
 /* pas de menu contextuel (clic droit, appui long) sauf dans les zones de saisie */
 document.addEventListener("contextmenu",e=>{if(!(e.target&&e.target.closest&&e.target.closest("input,textarea,select")))e.preventDefault()},true);
+/* ---- reprendre ce qu'on faisait après une sortie par erreur (appli fermée, retour arrière…) ---- */
+const QK="revisions-cm1-quiz";
+function qSaved(){try{const o=JSON.parse(localStorage.getItem(QK)||"null");if(o&&o.Q&&Date.now()-o.t<3*864e5)return o}catch(e){}return null}
+function qSaveClear(){try{localStorage.removeItem(QK)}catch(e){}}
+function qSave(){try{if(VIEW.v==="quiz"&&Q&&!Q.retry&&Q.items&&Q.items.length&&(Q.i>0||Q.res.some(x=>x!==undefined))){const c=Object.assign({},Q);delete c.autoT;localStorage.setItem(QK,JSON.stringify({Q:c,t:Date.now()}))}}catch(e){}}
+function exAuto(){try{if(VIEW.v==="exam"&&EX&&!EX.done){exSave();localStorage.setItem(EXK,JSON.stringify({k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,EX.end-Date.now()),marks:EX.marks||{},at:Date.now(),auto:1}))}}catch(e){}}
+function autoSaveAll(){qSave();exAuto()}
+setInterval(autoSaveAll,4000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSaveAll()});
+addEventListener("pagehide",autoSaveAll);
+function resumeCard(){const e=exPausedCard();if(e)return e;const o=qSaved();if(!o)return"";const q=o.Q;const n=q.items.length,i=Math.min(n,q.i+(q.answered?1:0));if(i>=n)return"";
+ return'<div class="card stack" style="margin:0 0 14px;border:2px solid #f59f00"><b>Tu étais en train de faire : '+esc(q.title||"un exercice")+'</b><span class="small muted">Question '+(i+1)+" sur "+n+'</span><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g" data-a="qresume">Reprendre</button><button class="btn gh sm" data-a="qforget">Non merci</button></div></div>'}
+Object.assign(ACT,{
+ qresume:()=>{const o=qSaved();if(!o){render();return}Q=o.Q;if(Q.answered){Q.answered=false;Q.i++}if(Q.i>=Q.items.length){finishQuiz();return}go({v:"quiz"})},
+ qforget:()=>{qSaveClear();render()},
+ /* composition : effacer une opération posée, ou toute la copie, pour recommencer */
+ shclr:p=>{const k=+p;if(!EX)return;EX.ans[k]=null;const box=document.getElementById("shq"+k);if(box){box.querySelectorAll(".fd,.shin").forEach(x=>{x.value=""});box.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));const f=box.querySelector('.fd[data-k="0"]')||box.querySelector(".shin");f&&f.focus()}shMark(k)},
+ shclrall:(p,b)=>{if(!EX)return;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Oui, tout effacer et recommencer";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="Tout effacer et recommencer"}},5000);return}EX.ans=EX.ans.map(()=>null);render();scrollTo(0,0);toast("Ta copie est vide : tu peux recommencer.")},
+ fclr:()=>{if(!Q||Q.answered)return;document.querySelectorAll("#ans .fd").forEach(x=>{x.value=""});const f=document.querySelector('#ans .fd[data-k="0"]');f&&f.focus()}});
+/* parent : retour direct sur l'écran ou le suivi de l'élève, sans rien refaire */
+const PVK="revisions-cm1-pview";const PV0=(()=>{try{return JSON.parse(localStorage.getItem(PVK)||"null")}catch(e){return null}})();
+setInterval(()=>{try{if(document.visibilityState!=="visible")return;if(VIEW.v==="ecran"||VIEW.v==="suivi")localStorage.setItem(PVK,JSON.stringify({v:VIEW.v,t:Date.now()}));else localStorage.removeItem(PVK)}catch(e){}},2000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
+ if(VIEW.v==="ecran"&&SC.want&&SC.live&&Date.now()-SC.lastMsg>4000){SC.tries=0;scLost("")}
+ if(VIEW.v==="ecran"&&!SC.want)scWatch()});
+/* bouton « retour » du téléphone pendant un exercice : on ne quitte pas l'application par erreur */
+function guardBack(){try{if((VIEW.v==="quiz"||VIEW.v==="exam")&&!(history.state&&history.state.rcm1))history.pushState({rcm1:1},"")}catch(e){}}
+addEventListener("popstate",()=>{if(VIEW.v==="exam"&&EX&&!EX.done){guardBack();ACT.exquit()}else if(VIEW.v==="quiz"&&Q){guardBack();toast("Pour quitter l'exercice, touche « Quitter » en haut. Ce que tu as fait est gardé.")}});
+setInterval(guardBack,1500);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});
@@ -2399,6 +2429,7 @@ try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&typeof s==="objec
 try{const x=JSON.parse(localStorage.getItem(LS+"-extra")||"null");if(Array.isArray(x)){EXTRA=x;rebuild()}}catch(e){}
 try{pickVoice();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 render();
+try{if(PV0&&Date.now()-PV0.t<6*3600e3&&svLS(SVK.view)&&!SV.pub)setTimeout(()=>{if(VIEW.v!=="home")return;if(PV0.v==="ecran")ACT.ecran();else ACT.suivi()},400)}catch(e){}
 function nativeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,hp=()=>{},hf=()=>{},hs=()=>{};
  return{start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onstart=()=>{hs({state:"listening"});res()};

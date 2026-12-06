@@ -302,7 +302,12 @@ h3.step{margin:22px 0 10px;font-size:18px}
 .ftitle,.shep{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:12px 0 4px;flex-wrap:wrap}.ftitle .cur{font-size:30px;text-decoration:underline}.shep{margin-top:26px;border-top:2px dashed light-dark(#d6dbec,#3a4256);padding-top:14px}.shep .cur{font-size:26px;text-decoration:underline}.fnote{color:#c92a42;font-weight:700;font-size:20px}
 .shsec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:18px}.shsec span:first-child{text-decoration:underline;text-underline-offset:4px}.shpts{flex-shrink:0;color:#c92a42;border:2px solid #c92a42;border-radius:999px;padding:1px 10px;font-size:14px;white-space:nowrap}
 .shq{margin:10px 0 14px}.shqt{font-size:18px;line-height:1.5;margin-bottom:6px}.shp{color:#8a94a8;font-size:14px;white-space:nowrap}.shq .inp{max-width:420px}.shq textarea.inp{max-width:none}.shtxt p{margin:6px 0}
-.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}.exmodal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.exmodal .card{max-width:440px;width:100%;margin:0}.exmodal .btn{width:100%}button,.btn,.card,img,svg{-webkit-touch-callout:none}button,.btn{-webkit-user-select:none;user-select:none}</style>
+.fdv{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.fdv.ok{border-color:#2f9e44}.fdv.ko{border-color:#c92a42;background:light-dark(#ffe3e3,#3a1f24)}.shq .fwrap{overflow-x:auto}.dvr{display:grid;grid-template-columns:repeat(var(--w),30px);gap:3px;justify-items:center;align-items:center}.pfull .pg{gap:3px}.pfull .pq .fd{margin:0}.exmodal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.exmodal .card{max-width:440px;width:100%;margin:0}.exmodal .btn{width:100%}button,.btn,.card,img,svg{-webkit-touch-callout:none}button,.btn{-webkit-user-select:none;user-select:none}body.ecf #nav{display:none}body.ecf #app{max-width:none;padding:6px 8px 6px}body.ecf .ecw{max-width:none}
+.ectop{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-height:40px}.ectop .btn.sm{padding:6px 10px;min-height:36px;white-space:nowrap}@media(max-width:420px){.ectop .btn.sm{padding:6px 8px;font-size:14px}.ectop .chip{font-size:12px}}.ectop .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ecf #scframe{max-width:none;margin:6px auto 0;border-width:2px;border-radius:12px;min-height:0}
+#scframe.reflow{overflow-y:auto;-webkit-overflow-scrolling:touch}#scframe.reflow .scin{padding:8px 10px}
+.scmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:17px;background:light-dark(rgba(255,255,255,.9),rgba(20,24,32,.9));z-index:3}.scmsg.bar{inset:auto 0 0 0;padding:8px 12px;font-size:14px}.scmsg[hidden]{display:none}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1917,7 +1922,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=57;
+const APPV=58;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;
  return'<div class="card stack" style="margin-top:16px"><h3><b>Suivi en direct</b></h3><p class="svrole">Cet appareil : <b>'+(pub?"appareil de l'élève":view?"appareil du parent":"pas encore relié")+'</b>'+(pub?" (il envoie l'activité et l'écran de l'application)":view?" (il reçoit seulement, il n'envoie jamais rien)":"")+'</p>'+
@@ -1931,6 +1936,8 @@ function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVUR
  '<p class="small muted" style="margin:0">Version de l\'application : '+APPV+'</p><p class="note" style="margin:0">Le code est valable 10 minutes. Les messages sont chiffrés : seul un appareil relié peut les lire. Ils transitent par le service gratuit ntfy.sh et y restent au plus 12 heures.</p></div>'}
 const SVACT={
  ecran:()=>{go({v:"ecran"});scWatch()},
+ scmode:()=>{SC.vmode=SC.vmode==="read"?"exact":"read";try{localStorage.setItem("revisions-cm1-scmode",SC.vmode)}catch(e){}const f=document.getElementById("scframe");if(f)f.scrollTop=0;scPaint()},
+ scfull:()=>{try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(e){}setTimeout(scPaint,400)},
  sclan:(p,b)=>{SC.lan=!SC.lan;setTimeout(()=>{b.checked=SC.lan},0);try{localStorage.setItem("revisions-cm1-sclan",SC.lan?"1":"0")}catch(e){}SC.away=false;scWatch()},scwatch:()=>{SC.away=false;scWatch()},
  svcode:()=>{if(svLS(SVK.view)&&!confirm("Cet appareil est ton appareil de parent (il reçoit seulement). Le transformer en appareil de l'élève, qui envoie son activité et son écran ?"))return;if(svLS(SVK.view)){try{SV.es&&SV.es.close()}catch(e){}SV.es=null;SV.view=null;svLS(SVK.view,null);svLS(SVK.auto,null)}svShowCode()},svjcode:p=>svJoinCode(($("#svcodein")||{}).value,p),
  suivi:()=>{scStop();const p=svLS(SVK.view);if(!p){toast("Aucun suivi sur cet appareil.");return}if(PIN_ON&&ST.pinh&&!window.__unlocked){go({v:"gate",next:"suivi"});return}if(!SV.es||SV.view!==p)svOpenView(p);go({v:"suivi"})},
@@ -1981,7 +1988,7 @@ function scHi(){if(!SV.pub||document.visibilityState!=="visible"||Date.now()-SC.
 function scVals(){const v={};document.querySelectorAll("#app input,#app textarea").forEach((e,i)=>{v[e.id||("i"+i)]=e.type==="checkbox"?(e.checked?"1":""):e.value});return v}
 let scTimer=0;
 function scSend(force){const dc=SC.cdc;if(!dc||dc.readyState!=="open")return;if(dc.bufferedAmount>600000){clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(force),400);return}
- const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,th:document.documentElement.dataset.theme||"",vals:scVals()};
+ const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals:scVals()};
  if(force||!SC.last){msg.html=html;msg.v=++SC.lver}
  else if(html!==SC.last){const A=SC.last,B=html;let p=0;const mx=Math.min(A.length,B.length);while(p<mx&&A.charCodeAt(p)===B.charCodeAt(p))p++;let s=0;while(s<mx-p&&A.charCodeAt(A.length-1-s)===B.charCodeAt(B.length-1-s))s++;
   const mid=B.slice(p,B.length-s);if(mid.length>B.length*.6){msg.html=html;msg.v=++SC.lver}else{msg.d={b:SC.lver,p,s,m:mid};msg.v=++SC.lver}}
@@ -2052,7 +2059,7 @@ function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()
 function scOpen(){SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
 function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
   if(m.k==="s"){if(m.html!=null){SC.html=m.html;SC.ver=m.v}else if(m.d){if(m.d.b===SC.ver&&SC.html){SC.html=SC.html.slice(0,m.d.p)+m.d.m+SC.html.slice(SC.html.length-m.d.s);SC.ver=m.v}else{scTx(dc,{k:"full"});return}}
-   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
+   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.sh=m.sh||0;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
   else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})}
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
@@ -2086,16 +2093,27 @@ async function scUnmask(force){try{if(!navigator.mediaDevices||!navigator.mediaD
  if(!ok)return null;return await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return null}}
 function scRelease(st){try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}}
 function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Connexion…":"○ En attente"}
-function ecranV(){return'<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn gh sm" data-a="suivi">'+IC.back+' Suivi</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><button class="btn gh sm" data-a="scwatch">Réessayer</button></div>'+
- 
- '<p class="note" id="scst" style="margin:10px 0"'+(SC.st?"":" hidden")+'>'+esc(SC.st)+"</p>"+'<p class="note" id="schint" hidden style="margin:10px 0">Sur la tablette : l\'application doit être ouverte, et dans son Espace parent, « Partage de l\'écran » doit indiquer « prêt ». Les deux appareils doivent afficher la même version de l\'application ('+APPV+').</p><div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div></div><p class="small muted center">Tu vois l\'écran de l\'application sur l\'appareil de l\'élève, en direct. Les points jaunes montrent où elle touche. Tu ne peux pas agir à sa place.</p>'}
+function ecranV(){const fs=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+ return'<div class="ectop"><button class="btn gh sm" data-a="suivi" aria-label="Retour au suivi">'+IC.back+'</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><span style="flex:1"></span><button class="btn gh sm" data-a="scmode" id="scmodeb">'+scModeLbl()+'</button>'+(fs?'<button class="btn gh sm" data-a="scfull" aria-label="Plein écran">⛶</button>':"")+'<button class="btn gh sm" data-a="scwatch" aria-label="Réessayer">↻</button></div>'+
+ '<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div><div id="scmsg" class="scmsg" hidden></div></div>'}
+function scModeLbl(){return SC.vmode==="read"?"Vue exacte":"Vue lisible"}
 function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
  const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
- const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;const s=Math.min(1,(f.clientWidth||360)/W);
+ const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;
+ /* place disponible sur l'écran du parent */
+ const top=Math.max(0,f.getBoundingClientRect().top+scrollY);const aW=Math.max(200,(f.parentElement&&f.parentElement.clientWidth)||innerWidth);const aH=Math.max(220,innerHeight-top-8);
+ const sx=Math.min(aW/W,aH/H,3);
+ if(!SC.vmode&&SC.html&&SC.w){let m="";try{m=localStorage.getItem("revisions-cm1-scmode")||""}catch(e){}SC.vmode=m||(sx<0.6?"read":"exact")}
+ const mb=document.getElementById("scmodeb");if(mb)mb.textContent=scModeLbl();
+ const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.st||(Date.now()-(SC.wantAt||0)>25000?"La tablette ne répond pas encore. Vérifie que l'application est ouverte sur la tablette, avec le suivi activé.":"Connexion à l'écran de la tablette…")):(!SC.live&&SC.st?SC.st:"");msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
  const hv=SC.ver+"|"+SC.html.length;if(inn.dataset.h!==hv){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=hv}
  Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});
- inn.style.width=W+"px";inn.style.transform="scale("+s+") translateY("+(-SC.sy)+"px)";f.style.height=Math.round(H*s)+"px";f.dataset.s=s}
-function scTap(x,y){const f=document.getElementById("scframe");if(!f)return;const s=+f.dataset.s||1;const d=document.createElement("i");d.className="sctap";d.style.left=(x*s-14)+"px";d.style.top=((y-SC.sy)*s-14)+"px";f.appendChild(d);setTimeout(()=>d.remove(),900)}
+ if(SC.vmode==="read"){/* vue lisible : la page de l'élève est remise en forme pour cet écran, au même endroit */
+  f.classList.add("reflow");f.style.width="100%";f.style.height=aH+"px";inn.style.width="auto";inn.style.transform="none";f.dataset.s=0;
+  if(Date.now()-(SC.uscroll||0)>8000){const span=Math.max(1,(SC.sh||H)-H);const r=Math.min(1,Math.max(0,SC.sy/span));f.scrollTop=Math.round(r*Math.max(0,inn.scrollHeight-aH))}}
+ else{const s=sx;f.classList.remove("reflow");f.style.width=Math.round(W*s)+"px";f.style.height=Math.round(H*s)+"px";inn.style.width=W+"px";inn.style.transform="scale("+s+") translateY("+(-SC.sy)+"px)";f.dataset.s=s}
+ if(!f.dataset.ev){f.dataset.ev=1;["wheel","touchstart"].forEach(ev=>f.addEventListener(ev,()=>{SC.uscroll=Date.now()},{passive:true}))}}
+function scTap(x,y){const f=document.getElementById("scframe");if(!f)return;const s=+f.dataset.s;if(!s)return;const d=document.createElement("i");d.className="sctap";d.style.left=(x*s-14)+"px";d.style.top=((y-SC.sy)*s-14)+"px";f.appendChild(d);setTimeout(()=>d.remove(),900)}
 
 /* ============ RENDU ============ */
 function rt(s){return esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(m,a,b)=>'<span class="fr"><span>'+a+"</span><span>"+b+"</span></span>").replace(/___/g,'<span class="blank">?</span>')}
@@ -2106,7 +2124,7 @@ function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
- a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':'<div class="narrow">'+html+'</div>';
+ document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
  if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}}
 
@@ -2401,6 +2419,7 @@ function autoSaveAll(){qSave();exAuto()}
 setInterval(autoSaveAll,4000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSaveAll()});
 addEventListener("pagehide",autoSaveAll);
+addEventListener("resize",()=>{if(VIEW.v==="ecran")scPaint()});
 function resumeCard(){const e=exPausedCard();if(e)return e;const o=qSaved();if(!o)return"";const q=o.Q;const n=q.items.length,i=Math.min(n,q.i+(q.answered?1:0));if(i>=n)return"";
  return'<div class="card stack" style="margin:0 0 14px;border:2px solid #f59f00"><b>Tu étais en train de faire : '+esc(q.title||"un exercice")+'</b><span class="small muted">Question '+(i+1)+" sur "+n+'</span><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g" data-a="qresume">Reprendre</button><button class="btn gh sm" data-a="qforget">Non merci</button></div></div>'}
 Object.assign(ACT,{

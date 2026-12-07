@@ -2131,7 +2131,7 @@ function svEv(o){if(!SV.pub)return;o.t=Date.now();SV.q.push(o);if(SV.q.length>40
 function svWatched(){if(Date.now()<(SV.watchUntil||0))return true;try{return!!(SC.cdc&&SC.cdc.readyState==="open")}catch(e){return false}}
 async function svFlush(){SV.timer=0;if(!SV.pub||!SV.q.length)return;const c=svCount();if(!svWatched()){const lastOf=k=>{for(let i=SV.q.length-1;i>=0;i--)if(SV.q[i].e===k)return i;return-1};const keep=new Set(["q","view","hb"].map(lastOf));SV.q=SV.q.filter((x,i)=>!(x.e==="q"||x.e==="view"||x.e==="hb")||keep.has(i))}
  if(c.n>=150){SV.q=SV.q.filter(x=>x.e==="end");if(!SV.q.length)return}
- let batch=SV.q.splice(0,SV.q.length);try{SV.key=SV.key||await svKey(SV.pub);let body=await svEnc({nm:ST.name||"",ev:batch},SV.key);while(body.length>3900&&batch.length>1){SV.q=batch.splice(Math.ceil(batch.length/2)).concat(SV.q);body=await svEnc({nm:ST.name||"",ev:batch},SV.key)}
+ let batch=SV.q.splice(0,SV.q.length);try{SV.key=SV.key||await svKey(SV.pub);let body=await svEnc({nm:ST.name||"",ip:(typeof SC!=="undefined"&&SC.myIp)||"",ev:batch},SV.key);while(body.length>3900&&batch.length>1){SV.q=batch.splice(Math.ceil(batch.length/2)).concat(SV.q);body=await svEnc({nm:ST.name||"",ip:(typeof SC!=="undefined"&&SC.myIp)||"",ev:batch},SV.key)}
   const r=await fetch("https://ntfy.sh/"+SV.pub.split(".")[0],{method:"POST",body,mode:"no-cors",keepalive:true});if(r.type!=="opaque"&&!r.ok)throw new Error(r.status);c.n++;svLS(SVK.cnt,JSON.stringify(c))}
  catch(e){SV.q=batch.concat(SV.q).slice(-40);SV.timer=setTimeout(svFlush,30000)}
  if(SV.q.length&&!SV.timer)SV.timer=setTimeout(svFlush,svWatched()?6000:150000)}
@@ -2162,7 +2162,7 @@ function nSub(url,every){const o={onmessage:null,onopen:null,onerror:null,readyS
 async function svOpenView(pair){SV.view=pair;svLS(SVK.view,pair);SV.feed=[];SV.seen=new Set();try{SV.vkey=await svKey(pair)}catch(e){toast("Lien de suivi invalide.");return}
  try{if(SV.es)SV.es.close()}catch(e){}const es=nSub("https://ntfy.sh/"+pair.split(".")[0]+"/sse?since=12h",12000);SV.es=es;SV.conn="…";
  es.onopen=()=>{SV.conn="ok";if(VIEW.v==="suivi")svPaint()};es.onerror=()=>{SV.conn="ko";if(VIEW.v==="suivi")svPaint()};
- es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;(p.ev||[]).forEach(e=>SV.feed.push(e));SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>400)SV.feed=SV.feed.slice(-400);if(VIEW.v==="suivi")svPaint()}catch(e){}}}
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;if(p.ip)SV.cip=p.ip;(p.ev||[]).forEach(e=>SV.feed.push(e));SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>400)SV.feed=SV.feed.slice(-400);if(VIEW.v==="suivi")svPaint()}catch(e){}}}
 function hm(t){const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())}
 function svAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?"il y a "+m+" min":"à "+hm(t)}
 function svNow(){const f=SV.feed;if(!f.length)return null;const last=f[f.length-1];const cur=[...f].reverse().find(e=>e.e!=="hb"&&e.e!=="open");return{last,cur}}
@@ -2222,7 +2222,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=74;
+const APPV=75;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2279,7 +2279,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
  const es=nSub("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s",7000);SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
-  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb"});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb",ip:SC.myIp||""});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}if(o.ph){SV.phUntil=Date.now()+6*60000;SV.phAt=0;SV.phLast=""}else if(o.ph===0)SV.phUntil=0;return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
 function scUnlisten(){try{SC.ces&&SC.ces.close()}catch(e){}SC.ces=null}
 async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await scUnmask(!!o.lan);const pc=new RTCPeerConnection({iceServers:SCICE});SC.cpc=pc;
@@ -2288,8 +2288,8 @@ async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await 
   dc.onclose=()=>{if(SC.cdc===dc)SC.cdc=null}};
  pc.onconnectionstatechange=()=>{if((pc.connectionState==="failed"||pc.connectionState==="closed")&&SC.cpc===pc){SC.cdc=null}};
  await pc.setRemoteDescription(o.sdp);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await scWaitIce(pc);scRelease(mic);
- await scPost(SV.pub,"ctlp",{k:"answer",id:o.id,sdp:pc.localDescription,t:Date.now()})}
-function scHi(){if(!SV.pub||document.visibilityState!=="visible"||Date.now()-SC.hiAt<60000)return;SC.hiAt=Date.now();scPost(SV.pub,"ctlp",{k:"hi",t:Date.now()}).catch(()=>{})}
+ await scPost(SV.pub,"ctlp",{k:"answer",id:o.id,sdp:pc.localDescription,t:Date.now(),ip:SC.myIp||""})}
+function scHi(){if(!SV.pub||document.visibilityState!=="visible"||Date.now()-SC.hiAt<60000)return;SC.hiAt=Date.now();scPost(SV.pub,"ctlp",{k:"hi",t:Date.now(),ip:SC.myIp||""}).catch(()=>{})}
 function scVals(){const v={};document.querySelectorAll("#app input,#app textarea").forEach((e,i)=>{v[e.id||("i"+i)]=e.type==="checkbox"?(e.checked?"1":""):e.value});return v}
 let scTimer=0;
 function scSend(force){const dc=SC.cdc;if(!dc||dc.readyState!=="open")return;if(dc.bufferedAmount>600000){clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(force),400);return}
@@ -2305,19 +2305,23 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){scListen();pjChild();scHi();if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}}else{scUnlisten();if(SC.cdc)scTx(SC.cdc,{k:"bye"});setTimeout(()=>{if(document.visibilityState==="hidden")pjChildStop()},300)}});
  addEventListener("pagehide",()=>{if(SV.pub&&SC.cdc)scTx(SC.cdc,{k:"bye"})});
  addEventListener("online",()=>{if(SV.pub){SC.hiAt=0;scListen();pjChild();scHi()}if(SC.want&&!SC.live){SC.tries=0;SC.away=false;scAttempt()}});
- setTimeout(()=>{scListen();pjChild();scHi()},1500);
+ setTimeout(()=>{scListen();pjChild();if(SV.pub)scMyIp()},1500);setTimeout(scHi,4000);
  setInterval(()=>{
   /* élève : écoute toujours active, battement de cœur */
   if(SV.pub&&document.visibilityState==="visible"){scListen();pjChild()}if(!SV.pub){if(SC.ces)scUnlisten();if(SC.pj)pjChildStop()}
-  if(SV.pub&&SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"p"});
+  if(SV.pub&&SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"p"});if(SV.pub){phTick();if(document.visibilityState==="visible")scMyIp()}
   {const r=document.getElementById("scready");if(r)r.textContent=scReady()}
   {const h=document.getElementById("schint");if(h)h.hidden=!(SC.want&&!SC.live&&Date.now()-SC.wantAt>25000)}
   /* parent : prévenir la tablette qu'on regarde (elle envoie alors son activité sans attendre) */
-  {const pr=SV.view||svLS(SVK.view);if(pr&&!SV.pub&&(VIEW.v==="suivi"||VIEW.v==="ecran")&&document.visibilityState==="visible"&&Date.now()-(SV.watchSent||0)>5*60000){SV.watchSent=Date.now();scPost(pr,"ctl",{k:"watch",t:Date.now()}).catch(()=>{SV.watchSent=0})}}
+  {const pr=SV.view||svLS(SVK.view);if(pr&&!SV.pub&&document.visibilityState==="visible"){const ph=phWant();
+   if((VIEW.v==="suivi"||VIEW.v==="ecran")&&(Date.now()-(SV.watchSent||0)>5*60000||(ph&&Date.now()-(SV.phReq||0)>4*60000))){SV.watchSent=Date.now();if(ph)SV.phReq=Date.now();scPost(pr,"ctl",{k:"watch",ph:ph?1:0,t:Date.now()}).catch(()=>{SV.watchSent=0;if(ph)SV.phReq=0})}
+   else if(!ph&&SV.phReq){const r0=SV.phReq;SV.phReq=0;if(Date.now()-r0<6*60000)scPost(pr,"ctl",{k:"watch",ph:0,t:Date.now()}).catch(()=>{})}
+   if(ph)phSub(pr);else if(SC.phs&&!(SC.want&&VIEW.v==="ecran"&&!SC.live))phUnsub();
+   if(VIEW.v==="ecran"&&!SC.live)scPaint()}}
   /* parent : surveillance de la connexion */
   if(SC.want&&VIEW.v!=="ecran"){SC.want=false;scStop(true);return}
   if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("");
-  if(SC.want&&SC.les&&SC.les.readyState===2)scParentListen();
+  if(SC.want&&scBlocked()&&SC.les){try{SC.les.close()}catch(e){}SC.les=null}else if(SC.want&&!scBlocked()&&(!SC.les||SC.les.readyState===2))scParentListen();
  },2000)})();
 /* ---- Écran en direct, voie principale : PeerJS (serveur de mise en relation gratuit + relais TURN intégré).
    Les autres voies (ntfy, Wi-Fi local) prennent le relais en silence si celle-ci échoue. ---- */
@@ -2356,12 +2360,12 @@ async function pjAttempt(tag){let pp;try{await pjLoad();pp=await pjParent()}catc
 /* ===== côté parent ===== */
 function scParentListen(){const pair=SC.pair;if(!pair)return;try{SC.les&&SC.les.close()}catch(e){}let key=null;
  const es=nSub("https://ntfy.sh/"+scTopic(pair,"ctlp")+"/sse?since=30s",6000);SC.les=es;
- es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(pair);const o=await svDec(d.message,key);if(!o)return;
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(pair);const o=await svDec(d.message,key);if(!o)return;if(o.ip)SC.childIp=o.ip;
   if(o.k==="answer"&&o.id===SC.id&&SC.pc&&SC.pc.signalingState==="have-local-offer"){SC.dg.answer=1;SC.dg.rem=scCand(o.sdp&&o.sdp.sdp||"");await SC.pc.setRemoteDescription(o.sdp);scPaint()}
   else if(o.k==="hi"&&SC.want&&!SC.live){SC.tries=0;SC.away=false;if(!(SC.pc&&Date.now()-SC.att<40000))scAttempt()}}catch(e){}};
  es.onerror=()=>{}}
 function scWatch(){const pair=SV.view||svLS(SVK.view);if(!pair){toast("Relie d'abord cet appareil avec le code.");return}
- if(SC.pair!==pair){SC.html="";SC.ver=0}SC.pair=pair;SC.want=true;SC.wantAt=Date.now();SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
+ if(SC.pair!==pair){SC.html="";SC.ver=0;SC.photoT=0;SC.childIp=""}SC.pair=pair;SC.want=true;SC.wantAt=Date.now();scProbe();if(!SV.es&&!SV.pub)svOpenView(pair);SC.tries=0;SC.away=false;if(!SC.les||SC.les.readyState===2)scParentListen();scAttempt()}
 function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()}catch(e){}SC.pc=null;SC.dc=null}
 function scOpen(){try{localStorage.setItem(SCWK,SC.pc&&SC.pc.pj?"pj":"nt")}catch(e){}SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
 function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
@@ -2372,7 +2376,10 @@ function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
  SC.st=SC.away?SC.st:"";SC.dg={n:SC.tries,offer:0,answer:0,ice:"",loc:"",rem:"",err:""};scPaint();
  /* on alterne les voies : PeerJS (avec relais) d'abord, puis ntfy + Wi-Fi local ; PeerJS seul quand la tablette est fermée ou après 8 essais */
- const w=scWay(),way=SC.away?"pj":SC.tries>8?w:(SC.tries%2===1?w:(w==="pj"?"nt":"pj"));SC.way=way;
+ scProbe();const N=SC.net||{};const w=scWay();let way=SC.away?"pj":SC.tries>8?w:(SC.tries%2===1?w:(w==="pj"?"nt":"pj"));
+ if(N.ws===false&&N.udp===false||SC.away&&N.ws===false){scPaint();SC.retryT=setTimeout(scAttempt,60000);return}
+ if(scSameNet()&&N.udp!==false&&!SC.away)way=SC.tries%3===0&&N.ws!==false?"pj":"nt";
+ if(N.ws===false)way="nt";else if(N.udp===false)way="pj";SC.way=way;
  if(way==="pj"){const tag={pj:1,close(){}};SC.pc=tag;SC.id="";pjAttempt(tag);return}
  const mic=await scUnmask(SC.lan||SC.tries%2===0);if(!SC.want){scRelease(mic);return}
  const pc=new RTCPeerConnection({iceServers:SCICE});SC.pc=pc;const dc=pc.createDataChannel("ecran",{ordered:true});SC.dc=dc;const id=Math.random().toString(36).slice(2);SC.id=id;
@@ -2393,29 +2400,88 @@ function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(S
  if(SC.away){if(msg)SC.st=msg;scPaint();SC.retryT=setTimeout(scAttempt,scWay()==="pj"?10000:60000);return}
  if(SC.tries>=8){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();SC.retryT=setTimeout(scAttempt,scWay()==="pj"?20000:60000);return}
  const d=[1,2,3,5,8,12,15,20][Math.min(SC.tries,7)];SC.st="";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
-function scStop(silent){clearTimeout(SC.retryT);SC.want=false;try{SC.pp&&SC.pp.destroy()}catch(e){}SC.pp=null;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
+function scStop(silent){clearTimeout(SC.retryT);SC.want=false;phUnsub();try{SC.pp&&SC.pp.destroy()}catch(e){}SC.pp=null;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
 function scCand(sdp){const c={host:0,srflx:0,relay:0,mdns:0};String(sdp||"").split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ \d+ (\w+) \d+ (\S+) \d+ typ (\w+)/i);if(m){c[m[3]]=(c[m[3]]||0)+1;if(/\.local$/.test(m[2]))c.mdns++}});return c.host+" local"+(c.mdns?" (masqué)":"")+", "+c.srflx+" public"+(c.relay?", "+c.relay+" relais":"")}
 function scDiag(){const d=SC.dg;if(!d)return"";const ice={new:"en attente",checking:"recherche d'un chemin…",connected:"établie ✓",completed:"établie ✓",disconnected:"coupée",failed:"impossible ✗",closed:"fermée"}[d.ice]||"pas commencée";
  return"Essai n° "+d.n+"<br>1. Demande envoyée à la tablette : "+(d.offer===1?"oui ✓":d.offer===-1?"échec ✗ ("+esc(d.err)+")":"en cours…")+"<br>2. Réponse de la tablette : "+(d.answer?"reçue ✓":"pas encore")+"<br>3. Adresses de cet appareil : "+(d.loc||"…")+"<br>4. Adresses de la tablette : "+(d.rem||"…")+"<br>5. Liaison directe : "+ice}
 /* même Wi-Fi : avec l'accord du micro, le navigateur montre les vraies adresses locales au lieu d'adresses masquées */
+/* ---- Aperçu de secours : quand la liaison directe est impossible (réseau de bureau qui bloque, etc.),
+   la tablette envoie une image chiffrée de son écran toutes les 10 secondes par le relais ntfy. ---- */
+const PHEVERY=10000,PHKEEP=120000,PHCAP=200;
+async function phPack(obj,key){let b=new TextEncoder().encode(JSON.stringify(obj));let z=0;
+ try{if(window.CompressionStream){b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());z=1}}catch(e){b=new TextEncoder().encode(JSON.stringify(obj));z=0}
+ const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,b);return"p"+z+"."+b64u.enc(iv)+"."+b64u.enc(ct)}
+async function phUnpack(txt,key){const p=String(txt||"").trim().split(".");if(p.length!==3||(p[0]!=="p0"&&p[0]!=="p1"))return null;
+ let b=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u.dec(p[1])},key,b64u.dec(p[2])));
+ if(p[0]==="p1")b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+ return JSON.parse(new TextDecoder().decode(b))}
+/* côté élève */
+let phBusy=false;
+async function phTick(){if(!SV.pub||phBusy||document.visibilityState!=="visible"||!(SV.phUntil>Date.now()))return;
+ if(SC.cdc&&SC.cdc.readyState==="open")return;
+ const now=Date.now();if(now-(SV.phAt||0)<PHEVERY)return;
+ const a=$("#app");if(!a)return;const html=a.innerHTML,vals=scVals();const sig=html.length+"|"+JSON.stringify(vals)+"|"+html;
+ if(sig===SV.phLast&&now-(SV.phAt||0)<PHKEEP)return;
+ const c=svCount();if(c.n>=PHCAP)return;
+ phBusy=true;try{SV.key=SV.key||await svKey(SV.pub);
+  const body=await phPack({k:"s",html,w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals,t:now,ip:SC.myIp||""},SV.key);
+  await fetch("https://ntfy.sh/"+scTopic(SV.pub,"ph"),{method:"POST",body,mode:"no-cors"});c.n++;svLS(SVK.cnt,JSON.stringify(c));SV.phLast=sig;SV.phAt=now}
+ catch(e){SV.phAt=now}finally{phBusy=false}}
+/* côté parent : le réseau de ce téléphone laisse-t-il passer la liaison directe ? */
+function scProbe(){const N=SC.net;if(window.__SCNET){SC.net=Object.assign({at:Date.now()},window.__SCNET);return}
+ if(N&&(N.udp==null||N.ws==null||Date.now()-N.at<(N.udp===false&&N.ws===false?60000:600000)))return;
+ const net={at:Date.now(),udp:null,ws:null};SC.net=net;
+ (async()=>{let got=false;try{const pc=new RTCPeerConnection({iceServers:SCICE});pc.createDataChannel("p");pc.onicecandidate=e=>{if(e.candidate&&/ typ (srflx|relay)/.test(e.candidate.candidate))got=true;const m=e.candidate&&/ (\S+) \d+ typ srflx/.exec(e.candidate.candidate);if(m)net.ip=m[1]};
+  await pc.setLocalDescription(await pc.createOffer());await new Promise(r=>{const t=setTimeout(r,5000);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}}});try{pc.close()}catch(e){}}catch(e){}
+  net.udp=got;scPaint()})();
+ (async()=>{const o=pjOpt();const rnd=()=>Math.random().toString(36).slice(2,12);
+  const url=(o.secure===false?"ws":"wss")+"://"+(o.host||"0.peerjs.com")+":"+(o.port||443)+String(o.path||"/").replace(/\/$/,"")+"/peerjs?key="+(o.key||"peerjs")+"&id=rcm1p"+rnd()+"&token="+rnd();
+  let ok=false;try{await new Promise((res,rej)=>{const w=new WebSocket(url);const t=setTimeout(()=>{try{w.close()}catch(e){}rej()},7000);w.onopen=()=>{clearTimeout(t);try{w.close()}catch(e){}res()};w.onerror=()=>{clearTimeout(t);rej()}});ok=true}catch(e){}
+  net.ws=ok;scPaint()})()}
+/* même Wi-Fi : on compare l'adresse publique des deux appareils ; si c'est la même box, la liaison directe par le Wi-Fi passe en premier */
+function scMyIp(){if(window.__MYIP){SC.myIp=window.__MYIP;return}if(SC.ipAt&&Date.now()-SC.ipAt<600000)return;SC.ipAt=Date.now();
+ (async()=>{try{const pc=new RTCPeerConnection({iceServers:SCICE});pc.createDataChannel("p");pc.onicecandidate=e=>{const m=e.candidate&&/ (\S+) \d+ typ srflx/.exec(e.candidate.candidate);if(m)SC.myIp=m[1]};
+  await pc.setLocalDescription(await pc.createOffer());setTimeout(()=>{try{pc.close()}catch(e){}},6000)}catch(e){}})()}
+function scChildIp(){if(SC.childIp)return SC.childIp;if(SV.cip)return SV.cip;const f=SV.feed||[];for(let i=f.length-1;i>=0;i--)if(f[i].ip)return f[i].ip;return""}
+function scSameNet(){const n=SC.net,c=scChildIp();return!!(n&&n.ip&&c&&n.ip===c)}
+function scBlocked(){const n=SC.net;return!!(n&&n.udp===false&&n.ws===false)}
+function phWant(){return!!(SC.want&&VIEW.v==="ecran"&&!SC.live&&document.visibilityState==="visible"&&(scBlocked()||Date.now()-(SC.wantAt||0)>12000))}
+function phSub(pair){if(SC.phs&&SC.phs.readyState!==2&&SC.phPair===pair)return;phUnsub();SC.phPair=pair;let key=null;
+ const es=nSub("https://ntfy.sh/"+scTopic(pair,"ph")+"/sse?since=3m",10000);SC.phs=es;
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;key=key||await svKey(pair);
+  let txt=d.message;if(d.attachment&&d.attachment.url){const r=await fetch(d.attachment.url,{cache:"no-store"});if(!r.ok)return;txt=await r.text()}
+  const o=await phUnpack(txt,key);if(!o||o.k!=="s"||SC.live||SC.phs!==es)return;if(o.t<(SC.photoT||0))return;
+  SC.photoT=o.t;SC.photoRx=Date.now();if(o.ip)SC.childIp=o.ip;SC.html=o.html||"";SC.ver=-o.t;SC.w=o.w;SC.h=o.h;SC.sy=o.sy||0;SC.sh=o.sh||0;SC.vals=o.vals||{};SC.th=o.th;scPaint()}catch(e){}};
+ es.onerror=()=>{}}
+function phUnsub(){try{SC.phs&&SC.phs.close()}catch(e){}SC.phs=null}
+function phOn(){return!SC.live&&!!SC.html&&SC.photoT&&SC.ver===-SC.photoT}
+function phNote(){const old=Date.now()-(SC.photoRx||0)>PHKEEP+40000;
+ return old?"Image "+svAgo(SC.photoT)+" · la tablette ne répond plus":scBlocked()?"Aperçu toutes les 10 s · ce réseau bloque le direct":"Aperçu toutes les 10 s · direct en attente"}
+function svLastSeen(){const f=SV.feed||[];return f.length?f[f.length-1].t:0}
+function scWaitMsg(){const el=Date.now()-(SC.wantAt||0),bl=scBlocked(),ls=svLastSeen();
+ const net=bl?"Ce réseau bloque le direct (Wi-Fi du bureau ?). En 4G, l'écran passe en direct. ":"";
+ if(ls&&Date.now()-ls<4*60000)return net+"La tablette est ouverte : son écran arrive dans quelques secondes…";
+ if(el<25000&&!bl)return"Connexion à l'écran de la tablette…";
+ if(bl&&el<40000)return net+"L'aperçu de la tablette arrive…";
+ return net+(ls?"La tablette ne répond pas. Dernier signe "+svAgo(ls)+". Ouvre l'application sur la tablette.":"La tablette ne répond pas encore. Vérifie que l'application est ouverte sur la tablette, avec le suivi activé.")}
 async function scUnmask(force){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;let ok=!!force;
  if(!ok&&navigator.permissions&&navigator.permissions.query){try{ok=(await navigator.permissions.query({name:"microphone"})).state==="granted"}catch(e){}}
  if(!ok)return null;return await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return null}}
 function scRelease(st){try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}}
-function scChip(){return SC.live?"● Écran en direct":SC.want&&!SC.away&&SC.tries<8?"◌ Connexion…":"○ En attente"}
+function scChip(){return SC.live?(scSameNet()?"● En direct · même Wi-Fi":"● Écran en direct"):SC.want&&!SC.away&&scSameNet()&&!phOn()?"◌ Connexion par le Wi-Fi…":phOn()?"📷 Aperçu":SC.want&&!SC.away&&SC.tries<8?"◌ Connexion…":"○ En attente"}
 function ecranV(){const fs=document.fullscreenEnabled||document.webkitFullscreenEnabled;
- return'<div class="ectop"><button class="btn gh sm" data-a="suivi" aria-label="Retour au suivi">'+IC.back+'</button><span class="chip '+(SC.live?"ok":"lo")+'">'+scChip()+'</span><span style="flex:1"></span><button class="btn gh sm" data-a="scmode" id="scmodeb">'+scModeLbl()+'</button>'+(fs?'<button class="btn gh sm" data-a="scfull" aria-label="Plein écran">⛶</button>':"")+'<button class="btn gh sm" data-a="scwatch" aria-label="Réessayer">↻</button></div>'+
+ return'<div class="ectop"><button class="btn gh sm" data-a="suivi" aria-label="Retour au suivi">'+IC.back+'</button><span class="chip '+(SC.live||phOn()?"ok":"lo")+'">'+scChip()+'</span><span style="flex:1"></span><button class="btn gh sm" data-a="scmode" id="scmodeb">'+scModeLbl()+'</button>'+(fs?'<button class="btn gh sm" data-a="scfull" aria-label="Plein écran">⛶</button>':"")+'<button class="btn gh sm" data-a="scwatch" aria-label="Réessayer">↻</button></div>'+
  '<div id="scframe" class="scframe"><div id="scin" class="scin"></div><div id="sctaps"></div><div id="scmsg" class="scmsg" hidden></div></div>'}
 function scModeLbl(){return SC.vmode==="read"?"Vue exacte":"Vue lisible"}
 function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("scframe");if(!f||!document.getElementById("scin")){render();return}
- const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
+ const chip=document.querySelector("#app .chip");if(chip){chip.className="chip "+(SC.live||phOn()?"ok":"lo");chip.textContent=scChip()}const nt=document.getElementById("scst");if(nt){nt.textContent=SC.st;nt.hidden=!SC.st}const dg=document.getElementById("scdg");if(dg)dg.innerHTML=scDiag();
  const inn=document.getElementById("scin");const W=SC.w||390,H=SC.h||800;
  /* place disponible sur l'écran du parent */
  const top=Math.max(0,f.getBoundingClientRect().top+scrollY);const aW=Math.max(200,(f.parentElement&&f.parentElement.clientWidth)||innerWidth);const aH=Math.max(220,innerHeight-top-8);
  const sx=Math.min(aW/W,aH/H,3);
  if(!SC.vmode&&SC.html&&SC.w){let m="";try{m=localStorage.getItem("revisions-cm1-scmode")||""}catch(e){}SC.vmode=m||(sx<0.6?"read":"exact")}
  const mb=document.getElementById("scmodeb");if(mb)mb.textContent=scModeLbl();
- const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.st||(Date.now()-(SC.wantAt||0)>25000?"La tablette ne répond pas encore. Vérifie que l'application est ouverte sur la tablette, avec le suivi activé.":"Connexion à l'écran de la tablette…")):(!SC.live&&SC.st?SC.st:"");msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
+ const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.away&&SC.st?SC.st:scWaitMsg()):phOn()?phNote():(!SC.live&&SC.st?SC.st:"");msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
  const hv=SC.ver+"|"+SC.html.length;if(inn.dataset.h!==hv){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=hv}
  Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});
  if(SC.vmode==="read"){/* vue lisible : la page de l'élève est remise en forme pour cet écran, au même endroit */

@@ -333,6 +333,7 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .sverrs{margin-top:10px;background:var(--ko);border-radius:12px;padding:2px 12px 6px}.sva{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--edge)}.sverrs .sva{border-top-color:color-mix(in srgb,var(--red) 20%,transparent)}.sverrs p+.sva,summary+.sva{border-top:0}
 .sva .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;margin-top:2px}.sva.ok .ic{background:var(--green)}.sva.ko .ic{background:var(--red)}.sva p{margin:0}.sva .q{font-weight:600;line-height:1.35}.svbad{color:var(--red);text-decoration:line-through}
 .svs .pdet{margin-top:4px}.svs .pdet>summary{font-size:15px;min-height:40px}.svopt{margin-top:18px}.svopt>summary{justify-content:center}
+.cjt{display:grid;grid-template-columns:auto auto;gap:8px 3px;justify-content:center;align-items:center;margin:4px auto;font:700 22px/1.2 Andika,sans-serif}.cjr{display:contents}.cjs{white-space:nowrap;text-align:right}.fd.wide.cje{width:110px;font-size:21px;text-align:left;padding:0 6px;letter-spacing:0}.fd.wide.cje.cjf{width:170px;margin-left:6px}.fwrap .cjr .fdv{min-width:60px;text-align:left;padding:0 6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1283,6 +1284,35 @@ Object.assign(GEN,{
   const q="Conjugue « "+inf+" » au passé simple avec « "+p+" ».";const x="Passé simple de "+inf+" : "+fs.map((f,j)=>pform(PD[j],j,f)).join(", ")+".";const hint=["","1er groupe","2e groupe","3e groupe"][gr];
   const wl=shuffle([...w].filter(z=>z!==full));if(L>=2&&Math.random()<.5)return{kind:"text",q,a:full,alts:[full.replace(/^\S+ /,"")],at:full,x,hint};return Object.assign(mkQ(q,full,wl,x),{hint})}
 });
+/* ---- Conjugaison : compléter les terminaisons, à tous les temps appris ---- */
+const CJT={p:"présent",i:"imparfait",s:"passé simple"};
+function cjtItem(inf,tl,rows,hint,full,ruleTbl){FK=0;const fa=[],fs=[];
+ const lay='<div class="cjt">'+rows.map(([pre,stem,end])=>{const k=FK++;fa.push(end);fs.push(stem);return'<div class="cjr"><span class="cjs">'+esc(pre)+'</span><input class="fd wide cje'+(stem?"":" cjf")+'" data-k="'+k+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(stem?"terminaison":"verbe")+'"></div>'}).join("")+"</div>";
+ const all=!rows[0][1];
+ return{kind:"fields",ftxt:true,fstem:fs,lay,fa,q:"Conjugue « "+inf+" » "+tl+" : "+(all?"écris le verbe en entier.":"complète les terminaisons."),say:"Conjugue le verbe "+inf+" "+tl+". "+(all?"Écris le verbe en entier.":"Complète les terminaisons."),at:full,x:ruleTbl,hint}}
+function cjtRegular(v,tense){const g=v.endsWith("ir")?2:1;const stem=v.slice(0,-2);const ends=END[tense+g];const tl=TL[tense];
+ const rows=PD.map((p,i)=>{const pre=subj(p,stem);return[pre.slice(0,pre.length-stem.length),stem,ends[i]]}).map(([pre,stem,e])=>[pre+stem,stem,e]);
+ const full=table(ends.map(e=>stem+e));return cjtItem(v,tl,rows,g===2?"2e groupe":"1er groupe",full,CJT[tense[0]].replace(/^./,c=>c.toUpperCase())+" de "+v+" (groupe "+g+") : terminaisons "+ends.join(", ")+". "+full+".")}
+function cjt3(v){const fs=V3[v];const rows=PD.map((p,i)=>[(p==="je"&&vow(fs[i]))?"j'":p,"",fs[i]]);const full=table(fs);return cjtItem(v,"au présent",rows,"3e groupe",full,"Présent de "+v+" (3e groupe) : "+full+".")}
+function cjtPron(inf,fs,g,tense){const tl=TL[tense];const end=g&&g<3?END[tense+g]:null;const stem=end?fs[0].slice(0,fs[0].length-end[0].length):"";
+ const ok=end&&fs.every((f,i)=>f===stem+end[i]);const full=fs.map((f,i)=>pform(PD[i],i,f)).join(", ");
+ const rows=PD.map((p,i)=>{if(!ok){const w=pform(p,i,fs[i]);return[w.slice(0,w.length-fs[i].length).trim(),"",fs[i]]}const w=pform(p,i,stem);return[w,stem,end[i]]});
+ return cjtItem(inf,tl,rows,["","1er groupe","2e groupe","3e groupe"][g||3],full,(tense==="ps"?"Passé simple":"Présent")+" de "+inf+" : "+full+".")}
+const CJTG={
+ conjT_present12:()=>cjtRegular(pick(Math.random()<.55?V1:V2),"present"),
+ conjT_imparfait12:()=>cjtRegular(pick(Math.random()<.55?V1:V2),"imparfait"),
+ conjT_ps12:()=>cjtRegular(pick(Math.random()<.55?V1:V2),"ps"),
+ conjT_present3:()=>cjt3(pick(Object.keys(V3))),
+ conjT_pronom:()=>{const[inf,v,f3]=pick(PRON);if(f3)return cjtPron(inf,f3,3,"present");const g=v.endsWith("ir")?2:1;return cjtPron(inf,forms(v,"present"),g,"present")},
+ conjT_pronom_ps:()=>{const[inf,fs,g]=pick(PSPRON);return cjtPron(inf,fs,g,"ps")}};
+CJTG.conj_trous=L=>CJTG[pick(Object.keys(CJTG).filter(k=>k!=="conj_trous"))](L);
+Object.assign(GEN,CJTG);
+Object.assign(GEN_FOR,{"f-conj-present":(GEN_FOR["f-conj-present"]||[]).concat("conjT_present12"),"f-conj-imparfait":(GEN_FOR["f-conj-imparfait"]||[]).concat("conjT_imparfait12"),"f-conj-ps":(GEN_FOR["f-conj-ps"]||[]).concat("conjT_ps12"),"f-conj-3e":(GEN_FOR["f-conj-3e"]||[]).concat("conjT_present3"),"f-conj-pronom":(GEN_FOR["f-conj-pronom"]||[]).concat("conjT_pronom"),"f-conj-pronom-ps":(GEN_FOR["f-conj-pronom-ps"]||[]).concat("conjT_pronom_ps")});
+BASE.push({id:"f-conj-trous",s:"conj",dom:"Conjugaison",d:"2026-12-07",t:"Je complète les terminaisons à tous les temps appris",g:"conj_trous",
+r:"Pour bien conjuguer, je repère le groupe du verbe et le temps, puis j'ajoute la bonne terminaison au radical.\nPrésent, 1er groupe : e, es, e, ons, ez, ent. 2e groupe : is, is, it, issons, issez, issent.\nImparfait, 1er groupe : ais, ais, ait, ions, iez, aient. 2e groupe : issais, issais, issait, issions, issiez, issaient.\nPassé simple, 1er groupe : ai, as, a, âmes, âtes, èrent. 2e groupe : is, is, it, îmes, îtes, irent.\nPrésent, 3e groupe : souvent s, s, t, ons, ez, ent (je mets, tu mets, il met…).\nVerbes pronominaux : le pronom réfléchi se place entre le sujet et le verbe (je me lave, il se lava).",
+q:[["À l'imparfait, quelle est la terminaison de « nous » pour un verbe du 1er groupe ?",["ions","ons","âmes"]],["Au passé simple, quelle est la terminaison de « ils » pour un verbe du 1er groupe ?",["èrent","aient","ent"]],["Au présent, quelle est la terminaison de « nous » pour un verbe du 2e groupe ?",["issons","ons","îmes"]],["Au passé simple, quelle est la terminaison de « nous » pour un verbe du 2e groupe ?",["îmes","issons","âmes"]]]});
+window.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="Enter"||!t||!t.classList||!t.classList.contains("cje"))return;const n=document.querySelector('#ans .fd[data-k="'+(+t.dataset.k+1)+'"]');if(n){e.preventDefault();e.stopPropagation();n.focus()}},true);
+
 BASE.push({id:"f-gram-poss",s:"gram",dom:"Grammaire",d:"2026-11-27",t:"J'utilise les adjectifs possessifs",g:"possessif",
 r:"L'adjectif possessif est un déterminant du nom. Il indique celui ou celle à qui appartient l'être ou l'objet qu'il détermine.\nExemple : Ali prend son sac. Il prend ses sacs.\nLes adjectifs possessifs sont :\n• ma, ta, sa (féminin singulier) ;\n• mon, ton, son (masculin singulier) ;\n• mes, tes, ses (masculin, féminin pluriel) ;\n• nos, vos, leurs (masculin, féminin pluriel) ;\n• notre, votre, leur (masculin, féminin singulier).",
 q:[["L'adjectif possessif est…",["un déterminant du nom","un verbe","un adverbe"]],
@@ -1415,8 +1445,8 @@ function toRep(it){const R0=it.raw;const qs=s=>"Pose et effectue sur ton brouill
  if(R0.op===":"&&!R0.qd){FK=0;const k1=FK++,k2=FK++;return Object.assign({},it,{kind:"fields",q:qs(op),lay:'<div class="flds"><label>Quotient <input class="fd wide" data-k="'+k1+'" inputmode="numeric" autocomplete="off"></label><label>Reste <input class="fd wide" data-k="'+k2+'" inputmode="numeric" autocomplete="off"></label></div>',fa:[String(R0.q),String(R0.rest)],fnum:true,o:undefined,say:"Pose la division sur ton brouillon, puis écris le quotient et le reste."})}
  const val=R0.op===":"?R0.q/10**R0.qd:R0.op==="×"?R0.r/10**((R0.da||0)+(R0.db||0)):R0.r/10**(R0.d||0);
  return Object.assign({},it,{kind:"num",a:Math.round(val*1e6)/1e6,q:qs(op),o:undefined,say:"Pose et effectue sur ton brouillon, puis écris le résultat."})}
-function fieldsCheck(it,raw){let v=[];try{v=JSON.parse(raw)}catch(e){}const bad=[];(it.fa||[]).forEach((e,k)=>{const g=String(v[k]==null?"":v[k]).trim().replace(/\./g,",");let ok;if(it.fnum||e.length>1){const a=parseNum(g),b=parseNum(e);ok=a!=null&&b!=null&&Math.abs(a-b)<1e-9}else ok=g===e;if(!ok)bad.push(k)});
- return{ok:!bad.length,bad,msg:bad.length?(bad.length>1?bad.length+" cases sont fausses ou vides : elles sont en rouge.":"Une case est fausse ou vide : elle est en rouge."):""}}
+function fieldsCheck(it,raw){let v=[];try{v=JSON.parse(raw)}catch(e){}const bad=[];(it.fa||[]).forEach((e,k)=>{const g=String(v[k]==null?"":v[k]).trim().replace(/\./g,",");let ok;if(it.ftxt){const G=String(v[k]==null?"":v[k]).trim().toLowerCase().replace(/[’`]/g,"'");ok=G===e.toLowerCase()||(!!(it.fstem||[])[k]&&G===(it.fstem[k]+e).toLowerCase())}else if(it.fnum||e.length>1){const a=parseNum(g),b=parseNum(e);ok=a!=null&&b!=null&&Math.abs(a-b)<1e-9}else ok=g===e;if(!ok)bad.push(k)});
+ return{ok:!bad.length,bad,frac:it.ftxt&&(it.fa||[]).length?((it.fa.length-bad.length)/it.fa.length):undefined,msg:bad.length?(bad.length>1?bad.length+" cases sont fausses ou vides : elles sont en rouge.":"Une case est fausse ou vide : elle est en rouge."):""}}
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("fd")&&!t.classList.contains("wide")&&t.value.length>=1){const n=document.querySelector('#ans .fd[data-k="'+(+t.dataset.k+1)+'"]');if(n){n.focus();n.select&&n.select()}}},true);
 Object.assign(DEEP,{"o-tables":"opTables","o-add":"opAdd","o-add-dec":"opAddD","o-sous":"opSub","o-sous-dec":"opSubD","o-mult":"opMul","o-mult-dec":"opMulD","o-div":"opDiv","o-div-dec":"opDivD"});
 rebuild();
@@ -1505,7 +1535,7 @@ function wdiff(good,given){const A=wtok(good),B=wtok(given);const eq=(x,y)=>x.to
  const say=errs.slice(0,5).map(o=>o[0]==="~"?"Tu as écrit « "+o[2]+" » au lieu de « "+o[1]+" ».":o[0]==="+"?"Le mot « "+o[1]+" » est en trop.":"Tu as oublié le mot « "+o[1]+" ».").join(" ");
  return{html,errs,say:(errs.length?"Tu as fait "+(errs.length>1?errs.length+" fautes":"une faute")+". ":"")+say}}
 /* ---- Mes exercices faits : historique pour réviser ---- */
-const HKEEP=["kind","q","o","a","at","alts","x","vis","say","strict","sent","traps","full","blank","lid","hint","pose","nomic","rule","kw","min","big"];
+const HKEEP=["kind","q","o","a","at","alts","x","vis","say","strict","sent","traps","full","blank","lid","hint","pose","nomic","rule","kw","min","big","lay","fa","ftxt","fstem","fnum"];
 function hItem(it,given,r){const o={};HKEEP.forEach(k=>{if(it[k]!==undefined)o[k]=it[k]});o.given=given==null?"":it.kind==="fields"?(()=>{try{return JSON.parse(given).join(" ").trim()}catch(e){return""}})():(it.kind==="multi"||it.kind==="match")?ansTxt(it,given):String(given);o.ok=!!(r&&r.ok);if(r&&r.diff)o.diff=r.diff;if(r&&r.msg)o.msg=r.msg;return o}
 function hSave(title,kind,items,extra){if(!items.length)return;ST.hist=[Object.assign({d:today(),t:title,k:kind,ok:items.filter(x=>x.ok).length,n:items.length,items},extra||{})].concat(ST.hist||[]).slice(0,30);try{save()}catch(e){}}
 function histV(){const h=ST.hist||[];
@@ -2116,7 +2146,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=65;
+const APPV=66;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';

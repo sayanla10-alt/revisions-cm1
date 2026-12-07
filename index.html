@@ -1246,7 +1246,7 @@ BASE.push({id:"m-proportion",s:"maths",dom:"Proportionnalité",d:"2026-11-26",t:
 r:"On dit qu'il y a une situation de proportionnalité quand on passe d'une première liste de nombres à une deuxième par un opérateur.\nL'opérateur peut être « multiplier par a » ou « diviser par a ». a est un nombre entier non nul.\nExemple :\n1re liste : 1 ; 2 ; 8 ; 5 ; 7 ; 12 ; 15 ; 20\n2e liste : 3 ; 6 ; 24 ; 15 ; 21 ; 36 ; 45 ; 60\nL'opérateur pour ce tableau est ×3 : multiplié par trois (×3). Pour revenir de la 2e liste à la 1re, on divise par trois (:3).",
 q:[["Quand dit-on qu'il y a une situation de proportionnalité ?",["Quand on passe d'une liste de nombres à une autre par un opérateur","Quand les nombres sont rangés du plus petit au plus grand","Quand on additionne tous les nombres d'une liste"]],
  ["L'opérateur peut être…",["multiplier par a ou diviser par a","ajouter a ou enlever a","toujours multiplier par 10"]],
- ["Dans l'exemple de la leçon (1 → 3, 2 → 6, 8 → 24), quel est l'opérateur ?",["×3","+2","×2"]],
+ {t:"qcm",q:"Voici le tableau de l'exemple de la leçon. Quel est l'opérateur ?",tab:[[1,2,8],[3,6,24]],o:["×3","+2","×2"],x:"1 × 3 = 3, 2 × 3 = 6, 8 × 3 = 24 : l'opérateur est ×3."},
  ["Dans l'exemple de la leçon, l'opérateur est ×3. Pour revenir de la 2e liste à la 1re, on…",["divise par 3","multiplie par 3","ajoute 3"]],
  ["Le nombre a de l'opérateur est…",["un nombre entier non nul","zéro","toujours un nombre décimal"]],
  ["Dans l'exemple de la leçon, 12 donne…",["36","15","24"]]]});
@@ -1332,14 +1332,14 @@ q:[["Pour représenter une situation de proportionnalité, on utilise…",["un t
  ["Dans un tableau de proportionnalité, on a…",["des suites de nombres et un opérateur","seulement des lettres","un seul nombre"]],
  ["L'opérateur permet de…",["passer de la première suite à la deuxième suite de nombres","ranger les nombres dans l'ordre","additionner tous les nombres"]],
  ["L'opérateur peut être…",["« multiplier par » ou « diviser par »","« ajouter » ou « enlever »","« ranger » ou « comparer »"]],
- ["Dans l'exemple (1 → 3, 2 → 6, 3 → 9, 4 → 12, 5 → 15), quel est l'opérateur ?",["×3","+2","×2"]],
+ {t:"qcm",q:"Voici le tableau de l'exemple. Quel est l'opérateur ?",tab:[[1,2,3,4,5],[3,6,9,12,15]],o:["×3","+2","×2"],x:"1 × 3 = 3, 2 × 3 = 6, 3 × 3 = 9 : l'opérateur est ×3."},
  ["Dans l'exemple de la leçon, 4 donne…",["12","8","7"]]]});
 BASE.push({id:"m-prop-completer",s:"maths",dom:"Proportionnalité",d:"2026-12-01",t:"Compléter un tableau de proportionnalité avec un opérateur entier",g:"linearite",
 r:"Pour compléter un tableau de proportionnalité, on peut utiliser l'opérateur (nombre entier) ou des propriétés de linéarité (l'addition, la soustraction, la multiplication ou la division).\nExemple 1, avec l'opérateur ×3 :\n2 ; 5 ; 7 → 6 ; 15 ; 21\nExemple 2, avec une propriété de linéarité (l'addition) :\n2 ; 28 ; 30 → 3 ; 42 ; 45\nComme 2 + 28 = 30, alors 3 + 42 = 45.",
 q:[["Pour compléter un tableau de proportionnalité, on peut utiliser…",["l'opérateur ou des propriétés de linéarité","seulement l'addition","un dictionnaire"]],
  ["Quelles sont les propriétés de linéarité ?",["l'addition, la soustraction, la multiplication ou la division","seulement la multiplication","ranger et comparer"]],
- ["Dans le tableau 2 ; 5 ; 7 → 6 ; 15 ; 21, quel est l'opérateur ?",["×3","+4","×2"]],
- ["Dans l'exemple 2 → 3 et 28 → 42, comme 2 + 28 = 30, alors 30 donne…",["45","31","60"]],
+ {t:"qcm",q:"Quel est l'opérateur de ce tableau ?",tab:[[2,5,7],[6,15,21]],o:["×3","+4","×2"],x:"2 × 3 = 6, 5 × 3 = 15, 7 × 3 = 21 : l'opérateur est ×3."},
+ {t:"qcm",q:"Complète le tableau : 2 + 28 = 30, donc sous 30 on écrit…",tab:[[2,28,30],[3,42,"?"],null,{f:[0,1],k:2,s:"+"}],o:["45","31","60"],x:"Propriété de linéarité (l'addition) : 2 + 28 = 30, donc 3 + 42 = 45."},
  ["Avec l'opérateur ×3, que donne 7 ?",["21","10","14"]]]});
 BASE.push({id:"f-gram-demonstr",s:"gram",dom:"Grammaire",d:"2026-12-01",t:"Les adjectifs démonstratifs",g:"demonstratif",
 r:"Les adjectifs démonstratifs sont des déterminants. Ils se placent toujours devant un nom et désignent la personne, l'animal ou la chose dont on parle.\nExemple : ce nettoyage, ces hommes, cette semaine, cet ouvrier.\n• Masculin singulier : ce / cet. Masculin pluriel : ces.\n• Féminin singulier : cette. Féminin pluriel : ces.\nDevant une voyelle ou un h muet, ce s'écrit cet : ce chef → cet ancien chef ; cet endroit ; cet homme.",
@@ -2086,7 +2086,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=63;
+const APPV=64;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2325,8 +2325,8 @@ function lessonV(id){const l=byId(id);if(!l)return homeV();const S=SUBJ[l.s]||SU
 
 /* ---- construction des quiz ---- */
 function normQ(raw){if(Array.isArray(raw)){const[q,b,c,d]=raw;if(Array.isArray(b))return{t:"qcm",q,o:b,x:c};if(typeof b==="number")return{t:"num",q,a:b};return{t:"open",q,a:b,k:c||[],n:d||1}}
- const t=raw.type||raw.t;if(t==="qcm")return{t:"qcm",q:raw.q,o:raw.o,x:raw.x};if(t==="num")return{t:"num",q:raw.q,a:+raw.a,x:raw.x};return{t:"open",q:raw.q,a:raw.a,k:raw.k||[],n:raw.n||1,x:raw.x}}
-function coursItem(c,l){if(c.t==="qcm")return mkQ(c.q,c.o[0],c.o.slice(1),c.x||"");
+ const t=raw.type||raw.t;if(t==="qcm")return{t:"qcm",q:raw.q,o:raw.o,x:raw.x,tab:raw.tab};if(t==="num")return{t:"num",q:raw.q,a:+raw.a,x:raw.x};return{t:"open",q:raw.q,a:raw.a,k:raw.k||[],n:raw.n||1,x:raw.x}}
+function coursItem(c,l){if(c.t==="qcm"){const it=mkQ(c.q,c.o[0],c.o.slice(1),c.x||"");if(c.tab)Object.assign(it,{vis:ptab(c.tab[0],c.tab[1],{op:c.tab[2]===undefined?"?":c.tab[2],lin:c.tab[3]||null}),say:"Regarde bien le tableau. "+c.q});return it}
  if(c.t==="num")return{kind:"num",q:c.q,a:c.a,at:fmt(c.a),x:c.x||""};return{kind:"open",q:c.q,at:c.a,k:c.k,need:c.n||1,x:c.x||"",rule:l.r}}
 function tagItem(it,l){it.lid=l.id;it.lt=l.t;it.s=l.s;return it}
 function gensFor(l,deep){const g=[];if(l.g&&GEN[l.g])g.push(l.g);for(const x of(GEN_FOR[l.id]||[]))if(GEN[x]&&!g.includes(x))g.push(x);if(deep&&DEEP[l.id]&&GEN[DEEP[l.id]])g.push(DEEP[l.id],DEEP[l.id]);return g}

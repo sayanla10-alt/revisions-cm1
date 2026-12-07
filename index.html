@@ -309,7 +309,7 @@ body.ecf #scframe{max-width:none;margin:6px auto 0;border-width:2px;border-radiu
 .scmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:17px;background:light-dark(rgba(255,255,255,.9),rgba(20,24,32,.9));z-index:3}.scmsg.bar{inset:auto 0 0 0;padding:8px 12px;font-size:14px}.scmsg[hidden]{display:none}
 .fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}.fi{display:flex;gap:8px;align-items:flex-start;background:var(--hl);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.4}.fic{font-size:20px;line-height:1.2}.sv{margin-top:10px;padding:10px 12px;border-radius:12px;background:light-dark(#fff4d6,#3a3220);border:2px dashed #f59f00;line-height:1.45}.ptabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--card);border:2px solid var(--edge);border-radius:16px;box-shadow:0 3px 0 var(--edge);z-index:5}
 @media(max-width:899px){.ptabs{position:sticky;top:6px}}
-.ptabs button{flex:1;appearance:none;border:0;background:none;color:var(--soft);font:700 16px/1.2 Andika,sans-serif;min-height:44px;border-radius:12px;cursor:pointer;padding:6px 2px}
+.ptabs button{flex:1 1 0;min-width:0;appearance:none;border:0;background:none;color:var(--soft);font:700 clamp(13px,3.7vw,16px)/1.2 Andika,sans-serif;min-height:44px;border-radius:12px;cursor:pointer;padding:6px 1px;white-space:nowrap}
 .ptabs button.on{background:var(--btn);color:#fff}
 .pbody>*+*{margin-top:14px}.pbody h3{margin-bottom:4px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -335,6 +335,33 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .svs .pdet{margin-top:4px}.svs .pdet>summary{font-size:15px;min-height:40px}.svopt{margin-top:18px}.svopt>summary{justify-content:center}
 .cjt{display:grid;grid-template-columns:auto auto;gap:8px 3px;justify-content:center;align-items:center;margin:4px auto;font:700 22px/1.2 Andika,sans-serif}.cjr{display:contents}.cjs{white-space:nowrap;text-align:right}.fd.wide.cje{width:110px;font-size:21px;text-align:left;padding:0 6px;letter-spacing:0}.fd.wide.cje.cjf{width:170px;margin-left:6px}.fwrap .cjr .fdv{min-width:60px;text-align:left;padding:0 6px}
 .pps{font:700 22px/2 Andika,sans-serif;text-align:center;margin:6px 0}.pps b{color:var(--blue)}.fd.wide.ppi{width:84px;margin:0 2px}
+.pill.grade{background:light-dark(#efe9ff,#2c2547);color:light-dark(#5b3fb0,#cbb8ff)}
+.mis{margin:16px 0 0}.misr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--edge);font-size:17px}.misr:first-of-type{border-top:0}.mck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font-weight:800;color:#fff}.misr.ok .mck{background:var(--green);border-color:var(--green)}.misr.ok>span:nth-child(2){color:var(--soft);text-decoration:line-through}
+.chestb{width:100%;margin-top:10px;gap:10px}.chw{animation:chw 1.2s ease-in-out infinite}@keyframes chw{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+.defic{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;border-color:#ffb400;background:light-dark(#fff8e1,#2e2a1c)}.defic.ok{border-color:var(--green);background:var(--ok)}.dfi{font-size:34px;line-height:1}
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}.ftile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit}.ftile b{font-size:17px}.fic{font-size:34px;line-height:1.1}.nb{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:800;background:#c92a42;color:#fff;border-radius:999px;padding:2px 7px}
+.funmod{position:fixed;inset:0;z-index:80;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:16px}.funbox{max-width:420px;width:100%;text-align:center}
+.mode .mi{font-size:28px}
+.rtop{display:flex;align-items:center;gap:10px}.rtime{flex:1;height:14px;border-radius:999px;background:var(--l1);overflow:hidden}.rtime i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c92a42,#ffb400);transition:width .1s linear}#rsec{font-size:22px;min-width:30px;text-align:right}
+.track{position:relative;height:64px;margin:12px 0;border-radius:14px;background:repeating-linear-gradient(90deg,light-dark(#e9f5e9,#203026) 0 22px,light-dark(#dcefdc,#1b2a21) 22px 44px);border:2px solid var(--edge)}.track .tl,.track .tr{position:absolute;top:2px;font-size:11px;font-weight:700;color:var(--soft)}.track .tl{left:6px}.track .tr{right:6px}.track .rk,.track .rme{position:absolute;bottom:6px;left:0;transition:left .12s linear}.track .rme{font-size:34px;bottom:8px;transform:scaleX(-1)}
+.rcard{text-align:center}.rsc{font-size:17px;color:var(--soft)}.rq{font:700 48px/1.2 Andika,sans-serif;margin:6px 0}.rq.pop{animation:rpop .25s ease-out}@keyframes rpop{50%{transform:scale(1.12)}}.rin{min-height:50px;font:700 38px/1.3 Andika,sans-serif;color:var(--blue)}.rin.ko{color:var(--red)}
+.rkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto 0}.rkeys .btn{font-size:26px;min-height:58px}.ropts{display:grid;gap:10px;max-width:360px;margin:8px auto 0}.ropts .btn{font-size:24px}
+.rcount{display:grid;place-items:center;height:60vh;font:700 140px Andika,sans-serif;color:var(--blue);animation:rpop .7s infinite}
+.pzq{font-size:20px;margin:10px 0}.pzmap{cursor:pointer}.pzk{fill:color-mix(in srgb,var(--kc) 14%,transparent);stroke:color-mix(in srgb,var(--kc) 55%,transparent);stroke-width:2;stroke-dasharray:5 4}.pzk.good{fill:color-mix(in srgb,#2f9e44 35%,transparent);stroke:#2f9e44;stroke-dasharray:none;stroke-width:4}.pzk.bad{fill:color-mix(in srgb,#c92a42 30%,transparent);stroke:#c92a42}
+.pzc{fill:#fff;stroke:#c92a42;stroke-width:3}.pzc.good{fill:#2f9e44;stroke:#fff}.pzc.bad{fill:#c92a42;stroke:#fff}.pzl{font:700 22px Andika,sans-serif;fill:#1d2a5a;paint-order:stroke;stroke:#fffbe8;stroke-width:6px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(min-width:620px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.mcard{position:relative;height:96px;border:0;background:none;padding:0;perspective:600px;cursor:pointer;font:inherit}.mcard .mb,.mcard .mf{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;transition:transform .35s;font-weight:700;padding:6px;text-align:center}
+.mcard .mb{background:linear-gradient(135deg,#6a34a8,#2343c4);color:#fff;font-size:34px}.mcard .mf{background:var(--card);border:3px solid #6a34a8;color:var(--ink);font-size:17px;transform:rotateY(180deg)}.mcard.up .mb{transform:rotateY(180deg)}.mcard.up .mf{transform:rotateY(360deg)}.mcard.done .mf{border-color:var(--green);background:var(--ok)}
+.pflower{display:block;margin:0 auto}.ptl{fill:#ff6b8b;transition:opacity .4s,transform .4s}.ptl.gone{opacity:0}
+.pword{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.pl{width:34px;height:44px;border-bottom:4px solid var(--blue);font:700 30px/44px Andika,sans-serif;text-align:center}.pl.miss{color:var(--red)}
+.pkb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.pk{min-height:46px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font:700 20px Andika,sans-serif;cursor:pointer}.pk.ok{background:var(--ok);border-color:var(--green);color:var(--green)}.pk.ko{background:var(--ko);border-color:var(--red);color:var(--red);opacity:.6}
+.mxg{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;max-width:460px;margin:0 auto}.mxc{aspect-ratio:1;border:0;border-radius:6px;background:var(--card);box-shadow:0 0 0 1px var(--edge) inset;font:700 clamp(15px,4.6vw,22px) Andika,sans-serif;color:var(--ink);padding:0;cursor:pointer}.mxc.sel{background:#ffb400;color:#000}
+.f0{--fc:#ffd8a8}.f1{--fc:#b2f2bb}.f2{--fc:#a5d8ff}.f3{--fc:#ffc9de}.f4{--fc:#d0bfff}.f5{--fc:#ffec99}.mxc.f{background:var(--fc);color:#1b1b1b}.chip.f{background:var(--fc);color:#1b1b1b}
+.mxw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.accg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.acc{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.acc.on{border-color:var(--green);box-shadow:0 3px 0 var(--green)}.accpv{width:110px}
+.alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.acard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:16px;border:3px solid var(--c,#2343c4);background:var(--card);text-align:center;font:inherit;color:var(--ink);cursor:pointer}.acard .aic{font-size:40px;line-height:1.15}.acard.lock{border-style:dashed;border-color:var(--edge);cursor:default;opacity:.7}.acard.lock .aic{font:700 36px Andika,sans-serif;color:var(--soft)}.acard.big{cursor:default;padding:18px}.acard.big .aic{font-size:72px}
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.tro{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;opacity:.55}.tro.on{opacity:1;border-color:#ffb400}.tic{font-size:36px}
+.card.les.lock{opacity:.6;cursor:default}.tale p{font-size:19px;line-height:1.6}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -972,7 +999,7 @@ const SIC={
 };
 function kalouIn(happy){return '<ellipse cx="112" cy="198" rx="78" ry="8" fill="rgba(0,0,0,.12)"/>'+
  '<g class="k-all"><g transform="rotate(-5 115 176)"><rect x="24" y="168" width="168" height="18" rx="3" fill="#ffb400"/><rect x="24" y="168" width="168" height="6" fill="#ffd45c"/><path d="M192 168l28 9-28 9z" fill="#f2d3a4"/><path d="M211 174l9 3-9 3z" fill="#2b2b2b"/><rect x="14" y="168" width="14" height="18" rx="3" fill="#ef6f86"/><rect x="26" y="168" width="5" height="18" fill="#c9c9c9"/></g>'+
- '<g class="k-body"><path d="M74 124Q34 150 38 182Q62 166 90 146z" fill="#1f2a32"/>'+
+ '<g class="k-body">'+kAcc("dos")+'<path d="M74 124Q34 150 38 182Q62 166 90 146z" fill="#1f2a32"/>'+
  '<ellipse cx="104" cy="118" rx="44" ry="52" fill="#2f3c46"/>'+
  '<ellipse cx="114" cy="132" rx="27" ry="35" fill="#f6efe2"/>'+
  '<g class="k-wing"><path d="M72 102Q60 146 98 162Q86 130 94 102z" fill="#1d262d"/></g>'+
@@ -984,7 +1011,7 @@ function kalouIn(happy){return '<ellipse cx="112" cy="198" rx="78" ry="8" fill="
  '<g><circle cx="122" cy="68" r="10" fill="#fff"/><circle cx="124" cy="'+(happy?68:70)+'" r="5.5" fill="#111"/><circle cx="126" cy="66" r="1.9" fill="#fff"/></g>'+
  '<ellipse class="k-lid" cx="122" cy="68" rx="11" ry="11" fill="#2f3c46"/>'+
  '<path d="M113 57q9-6 19 0" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
- (happy?'<circle cx="108" cy="84" r="5" fill="#ff8fa3" opacity=".6"/>':'')+'</g></g>'+
+ (happy?'<circle cx="108" cy="84" r="5" fill="#ff8fa3" opacity=".6"/>':'')+kAcc("yeux")+kAcc("tete")+'</g>'+kAcc("cou")+'</g>'+
  '<path class="k-legs" d="M96 166v12M114 166v12" stroke="#ffb400" stroke-width="5" stroke-linecap="round"/></g>'}
 function kalou(w,mood){return '<svg class="kalou" viewBox="0 0 230 210" width="'+w+'" role="img" aria-label="Kalou le calao">'+kalouIn(mood!=="think")+'</svg>'}
 /* ---- Kalou vivant : réactions, paroles, toucher, vol ---- */
@@ -1481,7 +1508,7 @@ function revisionV(){const due=errItems(false).length,tot=Object.keys(ST.err||{}
  modeCard("recent","Mes leçons de la semaine","Les leçons les plus récentes du cahier","#c25e00",IC.fire)+
  modeCard("dictee","Dictée","12 mots : homophones, participes passés (être, avoir, sans auxiliaire), conjugaison","#6a34a8",IC.spk)+
  modeCard("hist","Mes exercices faits",(ST.hist||[]).length?(ST.hist.length+" exercice"+(ST.hist.length>1?"s":"")+" à revoir ou à refaire"):"Retrouve ici tes quiz, dictées et compositions","#0b7285",IC.rev)+
- modeCard("carnet","Mon carnet d'erreurs",tot?tot+" question"+(tot>1?"s":"")+" à maîtriser":"Vide pour l'instant, bravo !","#c92a42",IC.book)+'</div>'}
+ modeCard("jeux","Les jeux de Kalou","Course, puzzle de la carte, memory, mot mystère, mots mêlés","#d6336c","🎮")+modeCard("carnet","Mon carnet d'erreurs",tot?tot+" question"+(tot>1?"s":"")+" à maîtriser":"Vide pour l'instant, bravo !","#c92a42",IC.book)+'</div>'}
 function carnetV(){const es=Object.entries(ST.err||{}).sort((a,b)=>(a[1].next||"").localeCompare(b[1].next||""));const td=today();
  return'<div class="top"><button class="btn gh sm" data-a="revision">'+IC.back+' Révision</button></div><h1 class="cur center">Mon carnet d\'erreurs</h1>'+
  (es.length?'<p class="center muted" style="margin-top:0">Chaque erreur revient le lendemain, puis 3 jours, 1 semaine et 2 semaines après. Réussie 4 fois, elle quitte le carnet.</p><button class="btn big" data-a="carnetgo">Réviser mon carnet ('+Math.min(12,es.length)+' questions)</button><div class="stack" style="margin-top:16px">'+
@@ -1865,7 +1892,7 @@ function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.item
  '<h2 class="cur center" style="margin:24px 0 10px">Le corrigé</h2><div class="stack">'+EX.items.map((it,k)=>{const r=EX.res[k];const a=EX.ans[k];const given=a==null||String(a).trim()===""?"<i>pas de réponse</i>":it.kind==="fields"?shFieldsHtml(it,a,r):(it.kind==="multi"||it.kind==="match")?ecGivenHtml(it,a):it.kind==="qcm"?rt(it.o[a]||""):esc(a);const bit=!r.ok?lessonBit(it):"";const gp=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);
   return'<div class="card corr '+(r.ok?"ok":"ko")+'" id="cq'+k+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+" · "+esc(it.sec)+(C.school&&it.pts?" · <b>"+frn(gp)+" / "+frn(it.pts)+" pt"+(it.pts>1?"s":"")+"</b>":"")+'</span><span class="row" style="gap:6px">'+(!r.ok&&canSpeak()?'<button class="ib" data-a="corrsay" data-p="'+k+'" aria-label="Écouter la correction">'+IC.spk+"</button>":"")+(r.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</span></div><p style="margin:6px 0">'+rt(it.q)+'</p>'+(it.text?'<details class="txtsup"><summary>Le texte : « '+esc(it.text.t)+' »</summary><div class="txtb"><p>'+esc(it.text.b)+'</p></div></details>':"")+(it.vis||"")+'<p style="margin:0"><b>Ta réponse :</b> '+given+'</p>'+
   (r.ok?(r.msg&&it.morph?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":""):(r.diff||"")+'<p style="margin:4px 0 0"><b>'+(it.kind==="redac"?"Exemple de bonne réponse":"Bonne réponse")+' :</b> '+rt(it.at||"")+'</p>'+(r.msg?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":"")+(it.x?'<p style="margin:4px 0 0"><b>Pourquoi ?</b> '+rt(it.x)+"</p>":"")+(it.pose||"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":""))+"</div>"}).join("")+"</div>"}
-function navV(){const v=VIEW.v;if(["quiz","exam","grading"].includes(v))return"";const act={subj:"home",lesson:"home",carnet:"revision",end:Q&&Q.back&&Q.back.v==="revision"?"revision":"home",examres:"compo",parent:"gate"}[v]||v;
+function navV(){const v=VIEW.v;if(["quiz","exam","grading"].includes(v))return"";const act={subj:"home",lesson:"home",carnet:"revision",end:Q&&Q.back&&Q.back.v==="revision"?"revision":"home",examres:"compo",parent:"gate"}[v]||(typeof FUNV!=="undefined"&&FUNV[v]?"home":v);
  return'<span class="brand">Révisions CM1</span>'+[["home","Accueil",IC.home],["voyage","Voyage",IC.map],["revision","Révision",IC.rev],["compo","Composition",IC.exam],["gate","Parent",IC.user]].map(([a,t,ic])=>'<button class="'+(act===a?"on":"")+(a==="voyage"&&ST.flown!=null&&ST.flown<tripN()?" dot":"")+'" data-a="'+a+'">'+ic+"<span>"+t+"</span></button>").join("")}
 
 /* ============ LE VOYAGE À TRAVERS LA CÔTE D'IVOIRE ============ */
@@ -2149,7 +2176,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=69;
+const APPV=70;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2206,7 +2233,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
  const es=nSub("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s",7000);SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
-  if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb"});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb"});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
 function scUnlisten(){try{SC.ces&&SC.ces.close()}catch(e){}SC.ces=null}
 async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await scUnmask(!!o.lan);const pc=new RTCPeerConnection({iceServers:SCICE});SC.cpc=pc;
@@ -2360,16 +2387,294 @@ function go(v){stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
- let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
+ let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+
+/* ============ JEUX ET RÉCOMPENSES ============ */
+/* ---- données ---- */
+var GRADES=[[0,"Petite exploratrice"],[3,"Exploratrice"],[8,"Aventurière"],[15,"Grande aventurière"],[24,"Exploratrice des royaumes"],[34,"Grande voyageuse"],[42,"Grande exploratrice de Côte d'Ivoire"]];
+var ACCD=[
+ {id:"fleur",slot:"tete",n:"Fleur d'hibiscus",p:15,s:'<g transform="translate(88 42)"><circle cx="0" cy="-8" r="7" fill="#ff4d6d"/><circle cx="7.6" cy="-2.5" r="7" fill="#ff4d6d"/><circle cx="4.7" cy="6.5" r="7" fill="#ff4d6d"/><circle cx="-4.7" cy="6.5" r="7" fill="#ff4d6d"/><circle cx="-7.6" cy="-2.5" r="7" fill="#ff4d6d"/><circle r="4.5" fill="#ffd23f"/></g>'},
+ {id:"noeud",slot:"cou",n:"Nœud papillon",p:20,s:'<g transform="translate(124 104)"><path d="M0 0L-15 -9L-15 9Z" fill="#c92a42"/><path d="M0 0L15 -9L15 9Z" fill="#c92a42"/><circle r="4.5" fill="#8f1d2f"/></g>'},
+ {id:"lunettes",slot:"yeux",n:"Lunettes rondes",p:25,s:'<circle cx="122" cy="68" r="13" fill="rgba(255,255,255,.18)" stroke="#2b2b2b" stroke-width="3"/><path d="M109 66L90 60" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/>'},
+ {id:"collier",slot:"cou",n:"Collier de perles",p:30,s:[[92,96],[100,100],[108,103],[116,105],[124,105],[132,104],[140,101]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4.6" fill="'+["#ff8c1a","#fff","#11a05a"][i%3]+'" stroke="rgba(0,0,0,.25)"/>').join("")},
+ {id:"casquette",slot:"tete",n:"Casquette",p:35,s:'<path d="M88 52Q90 24 116 23Q140 23 142 50Z" fill="#2343c4"/><path d="M136 47Q162 43 174 52Q152 56 136 53Z" fill="#162d8a"/><circle cx="114" cy="36" r="5" fill="#ffb400"/>'},
+ {id:"cartable",slot:"dos",n:"Cartable",p:35,s:'<rect x="44" y="100" width="36" height="44" rx="7" fill="#6a34a8"/><rect x="44" y="100" width="36" height="16" rx="6" fill="#8b5cc7"/><rect x="58" y="112" width="8" height="7" rx="2" fill="#ffb400"/>'},
+ {id:"chapeau",slot:"tete",n:"Chapeau de paille",p:40,s:'<g transform="rotate(-8 112 40)"><ellipse cx="112" cy="44" rx="38" ry="8" fill="#e9c46a" stroke="#b8860b" stroke-width="1.5"/><path d="M92 44Q93 18 113 18Q133 18 134 44Z" fill="#f4d58d" stroke="#b8860b" stroke-width="1.5"/><path d="M93 37Q113 41 133 37L134 43Q113 47 92 43Z" fill="#c92a42"/></g>'},
+ {id:"echarpe",slot:"cou",n:"Écharpe en kita",p:45,s:'<path d="M86 95Q116 110 147 97L148 108Q116 123 86 106Z" fill="#ffb400"/><path d="M93 100L97 110M104 103L107 114M116 105L118 116M128 104L129 115M139 101L140 112" stroke="#11784a" stroke-width="4"/><path d="M95 104L88 132L99 134L104 108Z" fill="#c92a42"/>'},
+ {id:"soleil",slot:"yeux",n:"Lunettes de soleil",p:50,s:'<rect x="107" y="58" width="30" height="20" rx="9" fill="#111" opacity=".92"/><path d="M112 62L118 62" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><path d="M107 64L90 59" stroke="#111" stroke-width="3" stroke-linecap="round"/>'},
+ {id:"medaille",slot:"cou",n:"Médaille d'or",p:60,s:'<path d="M108 98L116 116M136 98L128 116" stroke="#2343c4" stroke-width="5"/><circle cx="122" cy="122" r="10" fill="#ffd700" stroke="#c9a400" stroke-width="2"/><path d="M122 116l1.8 3.8 4.2.6-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.2-.6z" fill="#fff6c2"/>'},
+ {id:"couronne",slot:"tete",n:"Couronne royale",p:80,s:'<path d="M92 46L94 20L104 33L113 14L122 33L133 20L135 46Z" fill="#ffd700" stroke="#c9a400" stroke-width="2" stroke-linejoin="round"/><circle cx="104" cy="40" r="3.4" fill="#c92a42"/><circle cx="114" cy="38" r="3.4" fill="#2343c4"/><circle cx="124" cy="40" r="3.4" fill="#11784a"/>'}];
+var ALBUM=[
+ ["Animaux","🐘","L'éléphant de forêt","Il vit dans les grandes forêts, comme celle de Taï. Il est plus petit que l'éléphant de la savane. C'est le symbole de la Côte d'Ivoire : l'équipe nationale de football s'appelle « les Éléphants » !"],
+ ["Cuisine","🍚","L'attiéké","C'est une semoule de manioc fermenté, cuite à la vapeur. On le mange souvent avec du poisson grillé, de la tomate et de l'oignon."],
+ ["Symboles","🇨🇮","Le drapeau","Il a trois bandes verticales : orange, blanc et vert. On dit souvent que l'orange rappelle la savane du nord, le blanc la paix, et le vert les forêts du sud et l'espoir."],
+ ["Musique","🎶","Le balafon","C'est un xylophone en bois. Sous chaque lame, une calebasse fait résonner le son. Le balafon des Sénoufo est inscrit au patrimoine culturel immatériel de l'UNESCO."],
+ ["Animaux","🦛","L'hippopotame pygmée","Il vit caché dans les forêts de l'ouest, près des rivières. Il est bien plus petit que l'hippopotame commun : un adulte pèse à peu près autant que quatre grands hommes."],
+ ["Plantes","🍫","Le cacaoyer","Ses fruits, les cabosses, poussent directement sur le tronc. Leurs fèves servent à faire le chocolat. La Côte d'Ivoire est le premier producteur de cacao du monde."],
+ ["Arts","🎭","Les masques dan","À l'ouest, chez les Dan (on dit aussi Yacouba), certains masques dansent perchés sur de très hautes échasses. Ils sautent et tournent comme des acrobates !"],
+ ["Histoire","👑","La reine Abla Pokou","D'après la légende, elle a guidé son peuple depuis l'actuel Ghana jusqu'au centre de la Côte d'Ivoire, en traversant le fleuve Comoé. Son peuple a pris le nom de Baoulé."],
+ ["Cuisine","🍌","L'alloco","Des rondelles de banane plantain bien mûre, frites dans l'huile. On en trouve presque à tous les coins de rue !"],
+ ["Animaux","🐒","Le chimpanzé de Taï","Les chimpanzés de la forêt de Taï posent une noix sur une racine et la cassent avec une pierre ou un gros bâton. Les plus jeunes apprennent en regardant les adultes."],
+ ["Fêtes","🎉","Le 7 août","La Côte d'Ivoire est devenue indépendante le 7 août 1960. Chaque année, ce jour-là, c'est la fête nationale."],
+ ["Arts","🖼️","La toile de Korhogo","Les artisans sénoufo peignent des animaux, des masques et des oiseaux sur des toiles de coton, avec des couleurs tirées de la terre et des plantes."],
+ ["Plantes","🌳","Le fromager","C'est l'un des plus grands arbres de la forêt. Ses énormes racines forment comme des murs autour du tronc. Ses fruits donnent une sorte de coton : le kapok."],
+ ["Animaux","🦜","Le perroquet gris","Il vit dans les forêts. Il est très intelligent et sait imiter des bruits, et même des mots ! Sa queue est rouge foncé."],
+ ["Musique","🥁","Le djembé","Ce tambour en forme de coupe se joue à mains nues. On en joue pour les fêtes, les mariages et les danses."],
+ ["Histoire","🏛️","Félix Houphouët-Boigny","Il a été le premier président de la Côte d'Ivoire, de l'indépendance en 1960 jusqu'en 1993. Il est né près de Yamoussoukro."],
+ ["Cuisine","🍲","Le kédjénou","Du poulet cuit doucement dans un canari bien fermé, avec des légumes. On secoue le canari de temps en temps, et on n'ajoute presque pas d'eau."],
+ ["Arts","🎭","Le Zaouli","Le Zaouli est une danse des Gouro, avec un masque au visage de jeune fille. Le danseur bouge ses pieds à toute vitesse. Il est inscrit au patrimoine culturel immatériel de l'UNESCO."],
+ ["Animaux","🐊","Le crocodile","À Yamoussoukro, des crocodiles vivent dans les lacs autour de l'ancien palais présidentiel. Un crocodile peut rester très longtemps sous l'eau sans respirer."],
+ ["Plantes","🥜","L'anacardier","Il donne la noix de cajou, accrochée sous un faux fruit appelé pomme de cajou. La Côte d'Ivoire est le premier producteur de noix de cajou du monde."],
+ ["Sport","⚽","Les Éléphants","C'est l'équipe nationale de football de Côte d'Ivoire. Elle a gagné la Coupe d'Afrique des nations en 1992, en 2015 et en 2024."],
+ ["Fêtes","✨","L'Abissa","Chaque année, à Grand-Bassam, le peuple N'zima fête l'Abissa : pendant plusieurs jours, on danse, on chante et on fait la paix pour bien commencer la nouvelle année."],
+ ["Arts","🧵","Le pagne baoulé","Les tisserands baoulé tissent de longues bandes étroites sur un métier en bois, puis les cousent ensemble pour faire un grand pagne."],
+ ["Animaux","🐢","La tortue marine","Chaque année, des tortues marines viennent pondre leurs œufs dans le sable des plages ivoiriennes. Les bébés tortues courent ensuite vers la mer."],
+ ["Histoire","📚","Bernard Dadié","Un grand écrivain ivoirien. Il a écrit des romans, des pièces de théâtre et des contes, comme ceux du livre « Le Pagne noir »."],
+ ["Cuisine","🥣","Le foutou","De la banane plantain ou de l'igname cuite, puis pilée longtemps dans un mortier jusqu'à devenir une pâte souple. On le mange avec une sauce graine ou une sauce arachide."],
+ ["Musique","🥁","Le tambour parleur","Chez les Akan, l'attoungblan est un tambour qui « parle » : en imitant les sons de la langue, le batteur peut envoyer des messages très loin."],
+ ["Plantes","🌴","Le palmier à huile","Ses petits fruits rouges donnent l'huile de palme, très utilisée en cuisine, et servent à préparer la sauce graine."],
+ ["Animaux","🐆","La panthère","On l'appelle aussi léopard. Elle vit dans les forêts et les savanes. Elle grimpe aux arbres et y cache parfois son repas."],
+ ["Arts","⚖️","Les poids à peser l'or","Autrefois, les Akan pesaient la poudre d'or avec de petites figurines en laiton : des animaux, des personnages, des objets. Beaucoup rappellent un proverbe."],
+ ["Symboles","🎵","L'Abidjanaise","C'est l'hymne national de la Côte d'Ivoire. Il commence par « Salut ô terre d'espérance »."],
+ ["Histoire","⚔️","Sékou Ouattara","Il a fondé le royaume de Kong vers 1710. Kong est alors devenue une grande ville de commerce et de savoir."],
+ ["Cuisine","🐟","Le garba","Le plat préféré de beaucoup d'Abidjanais : de l'attiéké avec du thon frit, du piment et de l'oignon."],
+ ["Animaux","🌊","Le lamantin","Ce gros animal tranquille vit dans les lagunes et les fleuves. Il ne mange que des plantes. Un de ses plus proches cousins est… l'éléphant !"],
+ ["Plantes","🌱","L'hévéa","On fait une petite entaille dans son écorce : il en coule un liquide blanc, le latex, qui sert à fabriquer le caoutchouc des pneus."],
+ ["Musique","🎤","Le zouglou","Le zouglou est une musique et une danse nées à Abidjan, chez les étudiants, au début des années 1990. Ses chansons racontent la vie de tous les jours avec humour."],
+ ["Sport","🏃‍♀️","Murielle Ahouré","Cette sprinteuse a gagné deux médailles d'argent aux championnats du monde d'athlétisme de 2013, au 100 mètres et au 200 mètres."],
+ ["Arts","🏺","Les poteries de Katiola","À Katiola, les femmes potières façonnent à la main de grands pots en terre, les canaris, puis les cuisent dans le feu."],
+ ["Fêtes","🍠","La fête des ignames","Dans beaucoup de régions, on fête la nouvelle récolte d'ignames. C'est un moment pour remercier, partager et se retrouver en famille."],
+ ["Animaux","🐃","Le buffle","Le buffle vit dans les parcs, comme celui de la Comoé. Les buffles vivent en troupeaux et se protègent les uns les autres."],
+ ["Histoire","🎙️","Ernesto Djédjé","Ce chanteur des années 1970 a créé le ziglibithy, un rythme qui mélange la musique traditionnelle bété et les sons modernes."],
+ ["Cuisine","🥤","Le gnamakoudji","Une boisson bien fraîche faite avec du gingembre, du citron et du sucre. Ça pique un peu la langue !"],
+ ["Plantes","🌳","Le baobab","On le trouve dans le nord, en savane. Son tronc énorme garde l'eau pour la saison sèche, et ses fruits s'appellent « pain de singe »."],
+ ["Arts","🪑","Le siège royal akan","Chez les Akan, comme les Agni et les Baoulé, le siège du roi est sacré : il représente l'âme du peuple."],
+ ["Sport","🏃‍♀️","Marie-Josée Ta Lou","Une des femmes les plus rapides du monde ! Elle a gagné de nombreuses médailles en sprint pour la Côte d'Ivoire."],
+ ["Animaux","🐦","Le calao","C'est l'oiseau de Kalou ! Le calao a un énorme bec surmonté d'un casque. Chez les Sénoufo, il est très important et on le retrouve sur de nombreuses sculptures."],
+ ["Symboles","📜","La devise","La devise de la Côte d'Ivoire est : « Union, Discipline, Travail »."]];
+var ALBC={Animaux:"#11784a",Cuisine:"#c25e00",Symboles:"#2343c4",Musique:"#6a34a8",Plantes:"#2f9e44",Arts:"#b0306f",Histoire:"#9a6a00",Fêtes:"#d6336c",Sport:"#0a6aa8"};
+var TALES=[
+ {t:"Pourquoi le calao a un si grand bec",min:0,p:["Il y a très longtemps, le calao avait un tout petit bec, fin comme une aiguille. Il était si timide qu'il n'osait jamais parler aux autres oiseaux.","Un jour, une grande sécheresse frappa la savane. Les mares étaient vides, et les animaux avaient soif. Le calao entendit dire qu'il restait de l'eau tout en haut de la montagne, dans un creux de rocher.","Les autres oiseaux se moquèrent de lui : « Avec ton bec minuscule, tu ne rapporteras jamais assez d'eau ! » Mais le calao partit quand même. Il fit le voyage cent fois, sans jamais s'arrêter, pour donner quelques gouttes à chaque petit animal.","À chaque voyage, son bec s'ouvrait un peu plus grand pour porter un peu plus d'eau. À la fin de la sécheresse, il avait le plus grand bec de toute la forêt !","Depuis ce jour, quand on voit un calao, on se souvient qu'un petit oiseau timide peut faire de grandes choses."],m:"Ce qui compte, ce n'est pas d'être grand, c'est de ne jamais abandonner."},
+ {t:"Kacou Ananzè et la marmite de sagesse",min:3,p:["Kacou Ananzè, l'araignée maligne, avait ramassé toute la sagesse du monde. Il l'avait enfermée dans une grande marmite en terre. « Comme ça, se disait-il, je serai le seul à tout savoir ! »","Pour que personne ne la trouve, il décida de cacher la marmite tout en haut d'un grand fromager. Il l'attacha contre son ventre et commença à grimper. Mais la marmite le gênait : il glissait, il retombait, il recommençait.","Son petit garçon, Ti-Ananzè, le regardait depuis le sol. « Papa, pourquoi ne mets-tu pas la marmite sur ton dos ? Tu grimperais beaucoup plus facilement ! »","Kacou Ananzè resta bouche bée. Son fils avait trouvé la solution… alors que lui croyait posséder toute la sagesse ! De colère, il lâcha la marmite. Elle se brisa en mille morceaux, et la sagesse s'envola aux quatre vents.","Voilà pourquoi, aujourd'hui, chacun de nous possède un petit morceau de sagesse."],m:"Personne ne sait tout : on apprend toujours quelque chose des autres, même des plus petits."},
+ {t:"La tortue, l'éléphant et l'hippopotame",min:7,p:["Un jour, l'éléphant et l'hippopotame se moquèrent de la petite tortue : « Tu es si lente et si petite ! » La tortue, vexée, leur répondit : « Je suis plus forte que vous deux. Je vous le prouve demain ! »","Elle alla trouver l'éléphant avec une très longue corde. « Tire sur cette corde. À l'autre bout, c'est moi. Si tu m'attires jusqu'à toi, tu as gagné. » Puis elle courut, à sa manière, au bord du fleuve, et donna l'autre bout de la corde à l'hippopotame avec les mêmes mots.","Elle se cacha dans les herbes et cria : « Tirez ! » L'éléphant tira d'un côté, l'hippopotame de l'autre. Ils tirèrent toute la journée, sans que personne ne gagne.","Le soir, épuisés, ils trouvèrent la tortue tranquillement assise au milieu du chemin. « Alors ? » dit-elle. Les deux géants se regardèrent, tout honteux.","Depuis ce jour, ni l'éléphant ni l'hippopotame ne se moquent plus des petits."],m:"Il ne faut jamais se moquer de quelqu'un parce qu'il est petit : l'intelligence vaut parfois plus que la force."},
+ {t:"Kacou Ananzè et le champ d'ignames",min:12,p:["Tous les animaux du village travaillaient ensemble pour préparer le grand champ d'ignames. Tous, sauf Kacou Ananzè, qui disait chaque matin : « Aujourd'hui, j'ai mal au dos. Je viendrai demain ! »","Pendant ce temps, il allait en cachette dans le champ, la nuit, pour manger les plus belles ignames. Le lendemain, il accusait les rats.","Les animaux, malins, fabriquèrent une poupée couverte de sève collante et la posèrent au milieu du champ. La nuit venue, Kacou Ananzè arriva. « Bonsoir ! » dit-il à la poupée. Elle ne répondit pas. Vexé, il la poussa… et resta collé !","Au matin, tout le village le trouva là, avec une igname dans la bouche. Il demanda pardon, et promit de travailler.","Cette année-là, Kacou Ananzè travailla dans le champ avec les autres. Et à la fête des ignames, il eut sa part, qu'il avait enfin méritée."],m:"Ce que l'on obtient par son travail a bien meilleur goût que ce que l'on prend aux autres."},
+ {t:"Le lièvre et la course du soleil",min:18,p:["Le lièvre était très fier d'être rapide. Un jour, il annonça à tous les animaux : « Je suis si rapide que je vais arriver au bout de la savane avant que le soleil se couche ! »","Il partit en courant à toute vitesse. Mais en chemin, il s'arrêta pour manger des herbes tendres. Puis pour se reposer à l'ombre d'un baobab. Puis pour se moquer du hérisson qui marchait doucement.","Le hérisson, lui, avançait sans s'arrêter, pas après pas. Quand le lièvre se réveilla de sa sieste, le soleil était déjà bas. Il courut, courut… mais il était trop tard !","Au bout de la savane, il trouva le hérisson qui regardait le coucher du soleil. « Comment as-tu fait ? » demanda le lièvre, essoufflé. « Je n'ai pas couru vite, répondit le hérisson. J'ai simplement continué. »"],m:"Un peu chaque jour, sans s'arrêter, c'est le secret pour arriver au bout : comme pour réviser ses leçons !"},
+ {t:"Pourquoi le fromager touche le ciel",min:25,p:["Au commencement, le fromager était un arbre comme les autres. Mais il avait une qualité rare : il écoutait tout le monde.","Les oiseaux venaient lui raconter leurs voyages. Les singes lui confiaient leurs secrets. Les enfants du village s'asseyaient entre ses racines pour réciter leurs leçons. Le fromager écoutait, et il apprenait.","À chaque chose apprise, il grandissait un peu. Ses racines s'élargissaient pour accueillir plus d'amis, et sa tête montait plus haut pour voir plus loin.","Un jour, il devint si grand que sa tête toucha le ciel. Le ciel lui demanda : « Comment as-tu fait pour monter jusqu'à moi ? » Le fromager répondit : « J'ai écouté, et j'ai appris. »","Depuis, dans les villages, on aime se réunir sous les grands arbres pour parler, écouter et apprendre ensemble."],m:"Écouter les autres et apprendre chaque jour, c'est ce qui nous fait grandir."}];
+var WORDS=[
+ ["éléphant","Symbole de la Côte d'Ivoire, il a une trompe.","Animaux"],["chimpanzé","Ce singe de Taï casse des noix avec une pierre.","Animaux"],["crocodile","Reptile aux grandes dents qui vit dans les lacs et les fleuves.","Animaux"],["perroquet","Oiseau qui sait imiter les mots.","Animaux"],["panthère","Grand félin tacheté qui grimpe aux arbres.","Animaux"],["tortue","Elle porte sa maison sur son dos.","Animaux"],["calao","Oiseau au grand bec, comme Kalou.","Animaux"],["lamantin","Animal tranquille des lagunes, cousin de l'éléphant.","Animaux"],["buffle","Gros animal à cornes qui vit en troupeau.","Animaux"],["hippopotame","Gros animal qui passe la journée dans l'eau.","Animaux"],
+ ["savane","Grande étendue d'herbes du nord du pays.","Nature"],["forêt","Lieu couvert de grands arbres.","Nature"],["lagune","Étendue d'eau séparée de la mer par une bande de sable.","Nature"],["fleuve","Grand cours d'eau qui se jette dans la mer.","Nature"],["montagne","Très haute élévation de terrain, comme le mont Nimba.","Nature"],["cascade","Chute d'eau, comme celles de Man.","Nature"],["plage","Bord de mer couvert de sable.","Nature"],["baobab","Arbre au tronc énorme qu'on trouve dans le nord.","Nature"],["fromager","Très grand arbre de la forêt, aux racines en forme de murs.","Nature"],["rivière","Cours d'eau qui se jette dans un fleuve.","Nature"],
+ ["cahier","On y écrit ses leçons.","École"],["crayon","On écrit ou on dessine avec, et on peut gommer.","École"],["cartable","Sac pour porter ses affaires d'école.","École"],["dictée","Exercice où l'on écrit un texte lu par le maître.","École"],["leçon","Ce qu'on apprend en classe.","École"],["ardoise","Petite planche sur laquelle on écrit à la craie.","École"],["gomme","Elle efface le crayon.","École"],["règle","Elle sert à tracer des traits bien droits.","École"],["calcul","Opération faite avec des nombres.","École"],["récréation","Pause pour jouer entre deux moments de classe.","École"],
+ ["impôt","Argent que les citoyens paient à l'État.","Citoyen"],["citoyen","Membre d'un pays, qui a des droits et des devoirs.","Citoyen"],["élection","Choix de représentants par le vote.","Citoyen"],["drapeau","Pour la Côte d'Ivoire, il est orange, blanc et vert.","Citoyen"],["devoir","Ce que l'on doit faire, comme respecter les lois.","Citoyen"],["liberté","Droit de faire ses choix, en respectant les autres.","Citoyen"],["respect","Attitude polie et attentive envers les autres.","Citoyen"],["vote","Choix que l'on met dans l'urne lors d'une élection.","Citoyen"],
+ ["attiéké","Semoule de manioc cuite à la vapeur.","Cuisine"],["alloco","Banane plantain frite.","Cuisine"],["foutou","Banane ou igname pilée longtemps dans un mortier.","Cuisine"],["igname","Gros tubercule que l'on fête après la récolte.","Cuisine"],["manioc","Racine qui sert à préparer l'attiéké.","Cuisine"],["mangue","Fruit jaune et sucré.","Cuisine"],["ananas","Fruit couronné de feuilles, cultivé près de Bonoua.","Cuisine"],["cacao","Ses fèves servent à faire le chocolat.","Cuisine"],["arachide","On l'appelle aussi cacahuète.","Cuisine"],["papaye","Gros fruit orange plein de petites graines noires.","Cuisine"]];
+var MEMT={
+ contraires:{n:"Les contraires",pairs:[["possible","impossible"],["content","mécontent"],["utile","inutile"],["faire","défaire"],["heureux","malheureux"],["connu","inconnu"],["juste","injuste"],["patient","impatient"],["visible","invisible"],["ordre","désordre"],["poli","impoli"],["coller","décoller"],["prudent","imprudent"]]},
+ petits:{n:"Les petits des animaux",pairs:[["éléphant","éléphanteau"],["chat","chaton"],["lion","lionceau"],["poule","poussin"],["chèvre","chevreau"],["cheval","poulain"],["vache","veau"],["canard","caneton"],["mouton","agneau"],["chien","chiot"]]},
+ tables:{n:"Les tables",pairs:null}};
+var MISP=[
+ {k:"lesson",n:1,t:"Réussis une leçon (au moins 8 sur 10)",s:1},
+ {k:"ok",n:10,t:"Donne 10 bonnes réponses",s:1},
+ {k:"ok",n:15,t:"Donne 15 bonnes réponses",s:1},
+ {k:"dict",n:1,t:"Fais une dictée",s:1},
+ {k:"conj",n:2,t:"Complète 2 conjugaisons sans faute",s:1},
+ {k:"run",n:5,t:"Enchaîne 5 bonnes réponses de suite",s:1},
+ {k:"pose",n:1,t:"Réussis une opération posée",s:1},
+ {k:"game",n:1,t:"Joue à un jeu de Kalou",s:0},
+ {k:"race",n:1,t:"Fais une course contre Kalou",s:0},
+ {k:"tale",n:1,t:"Lis ou écoute un conte de Kalou",s:0},
+ {k:"game",n:2,t:"Joue à 2 jeux de Kalou",s:0}];
+/* ---- état et compteurs ---- */
+function funNorm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase()}
+function dcT(){const t=today();if(!ST.dc||ST.dc.d!==t)ST.dc={d:t};return ST.dc}
+function dcAdd(k,n){const c=dcT();c[k]=(c[k]||0)+(n||1)}
+function wallet(){return Math.max(0,(ST.stars||0)-(ST.spent||0))}
+function grade(){const n=tripN();let g=GRADES[0][1];for(const[a,b]of GRADES)if(n>=Math.min(a,NCITY))g=b;return g}
+function gradeNext(){const n=tripN();for(const[a,b]of GRADES)if(Math.min(a,NCITY)>n)return[Math.min(a,NCITY),b];return null}
+function albumN(){return Math.min(ALBUM.length,tripN()+(ST.xc||0)+1)}
+function kAcc(slot){try{const w=(window.__kw||ST.wear||{})[slot];if(!w)return"";const a=ACCD.find(x=>x.id===w);return a?a.s:""}catch(e){return""}}
+function funMod(title,html,btn){const d=document.createElement("div");d.className="funmod";d.innerHTML='<div class="card funbox burst"><div class="kal" style="max-width:150px;margin:0 auto">'+kalou("100%")+'</div><h2 class="cur" style="margin:6px 0">'+title+"</h2>"+html+'<button class="btn big g" style="width:100%;margin-top:12px">'+(btn||"Super !")+"</button></div>";document.body.appendChild(d);
+ const k=d.querySelector(".kalou");setTimeout(()=>kState(k,"dance",2000),200);d.querySelector("button").addEventListener("click",()=>{d.remove();render()});try{confetti(80,innerWidth/2,innerHeight*.35)}catch(e){}SND.lvl()}
+/* ---- trophées ---- */
+var TRO=[
+ ["t1","🌱","Premier pas","Réussir ta première leçon",()=>tripN()>=1],
+ ["t2","🗺️","Cinq villes","Visiter 5 villes",()=>tripN()>=5],
+ ["t3","🧭","À mi-chemin","Faire la moitié du voyage",()=>tripN()>=Math.ceil(NCITY/2)],
+ ["t4","🏆","Le grand tour","Faire tout le tour de la Côte d'Ivoire",()=>tripN()>=NCITY],
+ ["t5","👑","Tous les royaumes","Découvrir tous les royaumes",()=>KINGS.every((k,i)=>kOpen(i))],
+ ["t6","🔥","Série de 5","5 bonnes réponses de suite",()=>(ST.bestRun||0)>=5],
+ ["t7","⚡","Série de 10","10 bonnes réponses de suite",()=>(ST.bestRun||0)>=10],
+ ["t8","💯","Sans faute","Un quiz entier sans erreur",()=>(ST.perfect||0)>=1],
+ ["t9","📅","3 jours de suite","Réviser 3 jours de suite",()=>Math.max(ST.bestStreak||0,ST.streak||0)>=3],
+ ["t10","🗓️","7 jours de suite","Réviser 7 jours de suite",()=>Math.max(ST.bestStreak||0,ST.streak||0)>=7],
+ ["t11","📝","Première composition","Faire une composition",()=>(ST.compos||[]).length>=1],
+ ["t12","🌟","Excellente copie","Avoir au moins 16 sur 20 en composition",()=>(ST.compos||[]).some(c=>c.note>=16)],
+ ["t13","🏃‍♀️","Championne de vitesse","Marquer 15 points dans une course",()=>Object.values(ST.rec||{}).some(v=>v>=15)],
+ ["t14","📍","As de la carte","10 sur 10 au puzzle de la carte",()=>(ST.pzBest||0)>=10],
+ ["t15","🎁","Premier coffre","Ouvrir un coffre des missions",()=>(ST.chests||0)>=1],
+ ["t16","💎","Sept coffres","Ouvrir 7 coffres des missions",()=>(ST.chests||0)>=7],
+ ["t17","📒","Collectionneuse","Avoir 20 cartes dans ton album",()=>albumN()>=20],
+ ["t18","🎀","Styliste","Acheter 3 accessoires pour Kalou",()=>(ST.own||[]).length>=3],
+ ["t19","📖","Lectrice de contes","Lire 3 contes de Kalou",()=>(ST.talesRead||[]).length>=3],
+ ["t20","🤝","Défi relevé","Réussir un défi de papa",()=>(ST.defiWins||0)>=1],
+ ["t21","🌺","Mot mystère","Trouver 5 mots mystères",()=>(ST.pendWins||0)>=5],
+ ["t22","🧠","Bonne mémoire","Finir 3 parties de memory",()=>(ST.memDone||0)>=3]];
+function troCheck(){ST.tro=ST.tro||{};const nw=TRO.filter(t=>!ST.tro[t[0]]&&(()=>{try{return t[4]()}catch(e){return false}})());if(!nw.length)return;nw.forEach(t=>ST.tro[t[0]]=today());save();
+ const t=nw[0];toast("Nouveau trophée : "+t[2]+" !",4500);SND.lvl();try{confetti(50,innerWidth/2,innerHeight*.25)}catch(e){}}
+/* ---- branchements sur les quiz ---- */
+function funAnswer(it,res){if(!res||!res.ok||!Q)return;dcAdd("ok");if(!Q.retry){const c=dcT();c.run=Math.max(c.run||0,Q.run||0);ST.bestRun=Math.max(ST.bestRun||0,Q.run||0)}
+ if(it.kind==="fields"&&/^Conjugue/.test(it.q||""))dcAdd("conj");else if(it.kind==="fields"&&!it.ftxt)dcAdd("pose")}
+function funFinish(n,ok){if(!Q)return;const c=dcT();if(Q.back&&Q.back.v==="lesson"&&n>=8&&ok/n>=.8)dcAdd("lesson");if(/dict/i.test(Q.title||""))dcAdd("dict");
+ if(!Q.retry&&n>=6&&ok===n)ST.perfect=(ST.perfect||0)+1;ST.bestStreak=Math.max(ST.bestStreak||0,ST.streak||0);
+ const d=ST.defi;if(d&&!d.done&&Q.back&&Q.back.v==="lesson"&&Q.back.id===d.lid&&!Q.retry&&n>=10&&ok>=d.g){d.done=today();ST.defiWins=(ST.defiWins||0)+1;Q.defiWon=1;
+  setTimeout(()=>funMod("Défi réussi !",'<p style="font-size:19px">Bravo ! Tu as relevé le défi de papa avec '+ok+" sur "+n+".</p>"+(d.rew?'<p class="note">Montre ce message à papa : il t\'a promis <b>'+esc(d.rew)+"</b>.</p>":""),"Youpi !"),1200)}}
+/* ---- missions du jour ---- */
+function misToday(){const t=today();if(!ST.mis||ST.mis.d!==t){let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=n=>{h=(Math.imul(h,1103515245)+12345)>>>0;return h%n};
+  const pickN=(arr,k,taken)=>{const a=arr.slice(),o=[];while(o.length<k&&a.length){const m=a.splice(rnd(a.length),1)[0];if(!o.concat(taken).some(x=>MISP[x].k===MISP[m].k))o.push(m)}return o};
+  const st=MISP.map((m,i)=>i).filter(i=>MISP[i].s),fu=MISP.map((m,i)=>i).filter(i=>!MISP[i].s);const a=pickN(st,2,[]);ST.mis={d:t,ids:a.concat(pickN(fu,1,a)),chest:false};save()}return ST.mis}
+function misProg(m){return Math.min(m.n,dcT()[m.k]||0)}
+function misCard(){const M=misToday();const ms=M.ids.map(i=>MISP[i]);const done=ms.filter(m=>misProg(m)>=m.n).length;
+ return'<div class="card mis"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><b>Missions du jour</b></h3><span class="chip '+(done===3?"ok":"")+'">'+done+" / 3</span></div>"+
+ ms.map(m=>{const p=misProg(m),ok=p>=m.n;return'<div class="misr'+(ok?" ok":"")+'"><span class="mck">'+(ok?"✓":"")+'</span><span style="flex:1">'+esc(m.t)+(m.n>1?'<span class="small muted"> ('+p+"/"+m.n+")</span>":"")+"</span></div>"}).join("")+
+ (M.chest?'<p class="small muted center" style="margin:8px 0 0">Coffre ouvert ! Reviens demain pour de nouvelles missions.</p>':done===3?'<button class="btn big g chestb" data-a="chest">'+chestSvg(true)+" Ouvrir le coffre</button>":'<div class="row" style="gap:8px;margin-top:8px;align-items:center">'+chestSvg(false)+'<span class="small muted">Finis les 3 missions pour ouvrir le coffre.</span></div>')+"</div>"}
+function chestSvg(on){return'<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true" class="'+(on?"chw":"")+'"><rect x="2" y="12" width="30" height="16" rx="3" fill="#a0522d"/><path d="M2 14Q2 3 17 3Q32 3 32 14Z" fill="#c26a35"/><rect x="2" y="12" width="30" height="3" fill="#ffb400"/><rect x="14" y="11" width="6" height="8" rx="1.5" fill="#ffd23f"/></svg>'}
+/* ---- défi de papa ---- */
+function defiCard(){const d=ST.defi;if(!d)return"";const l=byId(d.lid);if(!l)return"";
+ if(d.done)return'<div class="card defic ok"><span class="dfi">🏅</span><div style="flex:1"><b>Défi de papa réussi !</b><p class="small" style="margin:2px 0 0">« '+esc(l.t)+" »"+(d.rew?" · Récompense promise : <b>"+esc(d.rew)+"</b>":"")+"</p></div></div>";
+ return'<div class="card defic"><span class="dfi">🎯</span><div style="flex:1"><b>Défi de papa</b><p style="margin:2px 0 6px">Réussis « '+esc(l.t)+" » avec au moins <b>"+d.g+" sur 10</b>."+(d.rew?"<br>Récompense promise : <b>"+esc(d.rew)+"</b>":"")+'</p><button class="btn sm g" data-a="practice" data-p="'+esc(l.id)+'">Relever le défi</button></div></div>'}
+function defiParent(){const d=ST.defi;const l=d&&byId(d.lid);let remote="";try{if(typeof svLS==="function"&&svLS(SVK.view)&&!SV.pub)remote='<p class="small muted" style="margin:0">Le défi sera aussi envoyé sur la tablette de '+esc(ST.name||"l'élève")+".</p>"}catch(e){}
+ const opts=SORDER.map(s=>{const ls=LESSONS.filter(x=>x.s===s).sort((a,b)=>(b.d||"").localeCompare(a.d||""));return ls.length?'<optgroup label="'+esc(SUBJ[s].n)+'">'+ls.map(x=>'<option value="'+esc(x.id)+'"'+(d&&d.lid===x.id?" selected":"")+">"+esc(x.t)+"</option>").join("")+"</optgroup>":""}).join("");
+ return(d&&l?'<div class="card stack"><h3><b>Défi en cours</b></h3><p style="margin:0">'+(d.done?"✅ Réussi le "+fmtDate(d.done)+" ! Pense à donner la récompense.":"Réussir « "+esc(l.t)+" » avec au moins "+d.g+" sur 10.")+(d.rew?"<br>Récompense : <b>"+esc(d.rew)+"</b>":"")+'</p><button class="btn gh sm" data-a="deficlr">Retirer ce défi</button></div>':"")+
+ '<div class="card stack"><h3><b>'+(d?"Lancer un nouveau défi":"Lancer un défi")+'</b></h3><p style="margin:0">Choisis une leçon et promets une petite récompense. '+esc(ST.name||"L'élève")+" verra le défi sur son écran d'accueil.</p>"+
+ '<label class="small muted">Leçon<select id="dfl" class="inp" style="margin-top:4px">'+opts+'</select></label><label class="small muted">Bonnes réponses à obtenir (sur 10)<select id="dfg" class="inp" style="margin-top:4px">'+[7,8,9,10].map(g=>'<option'+(g===8?" selected":"")+">"+g+"</option>").join("")+'</select></label><label class="small muted">Récompense promise (facultatif)<input id="dfr" class="inp" maxlength="60" placeholder="Ex. : une sortie au parc" style="margin-top:4px"></label><button class="btn g" data-a="defiset">Lancer le défi</button>'+remote+"</div>"}
+function defiSend(d){try{if(typeof svLS==="function"){const pr=svLS(SVK.view);if(pr&&!SV.pub){scPost(pr,"ctl",{k:"defi",defi:d}).catch(()=>{});return true}}}catch(e){}return false}
+/* ---- accueil ---- */
+function funHome(){const nA=albumN()>(ST.albSeen||0)?'<i class="nb">nouveau</i>':"";const nT=TALES.filter(t=>tripN()>=t.min).length;const nTr=TRO.filter(t=>(ST.tro||{})[t[0]]).length;
+ const tile=(a,ic,t,sub,badge)=>'<button class="card ftile" data-a="'+a+'"><span class="fic">'+ic+"</span><b>"+t+'</b><span class="small muted">'+sub+"</span>"+(badge||"")+"</button>";
+ return defiCard()+misCard()+'<div class="ftiles">'+tile("jeux","🎮","Jeux","5 jeux pour réviser")+tile("dress","🎀","Habiller Kalou",wallet()+" ★ à dépenser")+tile("album","📒","Mon album",albumN()+" / "+ALBUM.length+" cartes",nA)+tile("trophees","🏆","Trophées",nTr+" / "+TRO.length)+tile("contes","📖","Contes",nT+" conte"+(nT>1?"s":"")+" à lire",nT>(ST.talesSeen||0)?'<i class="nb">nouveau</i>':"")+"</div>"}
+/* ---- vues ---- */
+function backTo(a,t){return'<div class="top"><button class="btn gh sm" data-a="'+a+'">'+IC.back+" "+t+"</button></div>"}
+function jeuxV(){const rec=ST.rec||{};const best=Math.max(0,...Object.values(rec));
+ return backTo("home","Accueil")+'<h1 class="cur center">Les jeux de Kalou</h1><p class="center muted" style="margin-top:0">Joue et révise en même temps. Chaque partie te fait gagner des étoiles !</p><div class="modes">'+
+ modeCard("race","Course contre Kalou","60 secondes pour répondre au maximum !"+(best?" Ton record : "+best+".":""),"#c92a42","🏃‍♀️")+
+ modeCard("puzzle","Puzzle de la carte","Retrouve les villes et les royaumes sur la carte"+(ST.pzBest?" · record "+ST.pzBest+"/10":""),"#0a6aa8","🗺️")+
+ modeCard("memory","Memory","Retrouve les paires : contraires, tables, petits des animaux","#6a34a8","🃏")+
+ modeCard("pendu","Le mot mystère","Devine le mot lettre par lettre avant que la fleur perde ses pétales","#d6336c","🌺")+
+ modeCard("mots","Mots mêlés","Trouve les mots cachés dans la grille","#11784a","🔤")+"</div>"}
+/* -- course contre Kalou -- */
+var RC=null,RCI=0;
+function rcQ(m){if(m==="tables"){const a=R(2,10),b=R(2,10);return{q:a+" × "+b,a:a*b}}
+ if(m==="calc"){if(Math.random()<.5){const a=R(11,89),b=R(2,9);return{q:a+" + "+b,a:a+b}}const a=R(15,99),b=R(2,9);return{q:a+" − "+b,a:a-b}}
+ const ts=["present","imparfait","ps"],t=pick(ts),v=pick(Math.random()<.55?V1:V2),g=v.endsWith("ir")?2:1,i=R(0,5),stem=v.slice(0,-2),good=END[t+g][i];
+ const pool=[...new Set(ts.map(x=>END[x+g][i]).concat(END[t+g]))].filter(e=>e!==good);const o=shuffle([good].concat(shuffle(pool).slice(0,2)));
+ const p=PD[i].split("/")[0];const pre=subj(p,stem);return{q:pre+"…",sub:"("+v+", "+TL[t]+")",o,a:o.indexOf(good),conj:1}}
+function raceV(){const rec=ST.rec||{};const M=[["tables","Tables de multiplication","✖️"],["calc","Calcul (+ et −)","➕"],["conj","Terminaisons de conjugaison","✏️"]];
+ if(!RC||RC.st==="menu")return backTo("jeux","Jeux")+'<h1 class="cur center">Course contre Kalou</h1><p class="center muted" style="margin-top:0">Tu as 60 secondes. Kalou court à la vitesse de ton record : dépasse-le !</p><div class="modes">'+M.map(([k,n,ic])=>modeCard("racego",n,rec[k]?"Ton record : "+rec[k]+" points":"Pas encore de record","#c92a42",ic,k)).join("")+"</div>";
+ if(RC.st==="count")return'<div class="rcount" id="rcount">3</div>';
+ if(RC.st==="end"){const nr=RC.newRec;return'<div class="card endsc stack center"><div class="kal" style="max-width:180px;margin:0 auto">'+kalou("100%")+'</div><div class="score burst">'+RC.score+" point"+(RC.score>1?"s":"")+'</div><p style="font-size:20px;margin:0">'+(nr?"Nouveau record ! Tu as battu Kalou !":RC.score>=(RC.rec0||0)*.8?"Presque ! Kalou est juste devant toi.":"Bien joué ! Recommence pour battre ton record.")+'</p><p class="row" style="justify-content:center;margin:0"><span class="pill">+'+RC.stars+" "+IC.star(20)+'</span><span class="pill">Record : '+(ST.rec||{})[RC.m]+'</span></p><button class="btn big g" data-a="racego" data-p="'+RC.m+'">Rejouer</button><button class="btn big gh" data-a="race">Changer de jeu</button></div>'}
+ const tgt=Math.max(10,(RC.rec0||0)+4);
+ return'<div class="rtop"><button class="btn gh sm" data-a="racestop">Arrêter</button><div class="rtime"><i id="rtbar"></i></div><b id="rsec">60</b></div>'+
+ '<div class="track"><span class="tl">Départ</span><span class="tr">'+(RC.rec0?"Record "+RC.rec0:"")+'</span><span class="rk" id="rkal"><svg viewBox="0 0 230 210" width="46">'+kalouIn(true)+'</svg></span><span class="rme" id="rme">🏃‍♀️</span></div>'+
+ '<div class="card rcard"><div class="rsc">Score : <b id="rsc">0</b></div><div class="rq" id="rq"></div><div class="rsub small muted" id="rsub"></div><div class="rin" id="rin"></div><div id="rpad"></div></div>'}
+function rcPaint(){if(!RC||RC.st!=="play")return;const q=RC.q;$("#rq").textContent=q.q;$("#rsub").textContent=q.sub||"";$("#rsc").textContent=RC.score;
+ const inn=$("#rin");inn.className="rin";inn.textContent=q.conj?"":RC.inp||" ";
+ $("#rpad").innerHTML=q.conj?'<div class="ropts">'+q.o.map((o,i)=>'<button class="btn big" data-a="rcopt" data-p="'+i+'">'+esc(o)+"</button>").join("")+"</div>":'<div class="rkeys">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>'<button class="btn" data-a="rckey" data-p="'+k+'">'+k+"</button>").join("")+"</div>"}
+function rcTick(){if(!RC||RC.st!=="play"||VIEW.v!=="race"){clearInterval(RCI);return}const el=Date.now()-RC.t0,left=Math.max(0,RC.dur-el);
+ const b=$("#rtbar");if(b)b.style.width=(left/RC.dur*100)+"%";const s=$("#rsec");if(s)s.textContent=Math.ceil(left/1000);
+ const tgt=Math.max(10,(RC.rec0||0)+4);const k=$("#rkal"),me=$("#rme");if(k)k.style.left=Math.min(92,(RC.rec0||0)*(el/RC.dur)/tgt*92)+"%";if(me)me.style.left=Math.min(92,RC.score/tgt*92)+"%";
+ if(left<=0)rcEnd()}
+function rcAns(ok){if(!RC||RC.st!=="play"||RC.lock)return;const q=RC.q;if(ok){RC.score++;SND.ok();RC.q=rcQ(RC.m);RC.inp="";rcPaint();const r=$("#rq");if(r){r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop")}}
+ else{SND.ko();RC.lock=true;const inn=$("#rin");if(inn){inn.className="rin ko";inn.textContent=q.conj?"→ "+q.o[q.a]:"→ "+q.a}setTimeout(()=>{if(!RC||RC.st!=="play")return;RC.lock=false;RC.q=rcQ(RC.m);RC.inp="";rcPaint()},800)}}
+function rcKey(k){if(!RC||RC.st!=="play"||RC.lock||RC.q.conj)return;if(k==="⌫"){RC.inp=RC.inp.slice(0,-1)}else if(k==="OK"){if(RC.inp)rcAns(+RC.inp===RC.q.a);return}else if(RC.inp.length<4)RC.inp+=k;
+ const inn=$("#rin");if(inn)inn.textContent=RC.inp||" ";const want=String(RC.q.a);if(RC.inp===want)rcAns(true);else if(RC.inp.length>=want.length&&!want.startsWith(RC.inp))rcAns(false)}
+function rcEnd(){clearInterval(RCI);if(!RC||RC.st!=="play")return;RC.st="end";ST.rec=ST.rec||{};RC.newRec=RC.score>(ST.rec[RC.m]||0);if(RC.newRec)ST.rec[RC.m]=RC.score;RC.stars=Math.min(10,Math.floor(RC.score/3));if(RC.stars)creditStars(RC.stars);dcAdd("race");dcAdd("game");save();render();if(RC.newRec&&RC.score)setTimeout(()=>{try{confetti(70,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},200)}
+/* -- puzzle de la carte -- */
+var PZ=null;
+function pzCities(){const seen=new Set();return CITIES.slice(0,NCITY).map((c,i)=>[c,i]).filter(([c])=>!/^Forêt/.test(c[0])&&!seen.has(c[0])&&seen.add(c[0]))}
+function pzNew(){const cs=shuffle(pzCities()).slice(0,8).map(([c,i])=>({t:"c",i}));const ks=shuffle(KINGS.map((k,i)=>i)).slice(0,2).map(i=>({t:"k",i}));PZ={r:shuffle(cs.concat(ks)),k:0,score:0,fb:null,done:false}}
+function puzzleV(){if(!PZ)pzNew();if(PZ.done){const s=PZ.score;return backTo("jeux","Jeux")+'<div class="card endsc stack center"><div class="kal" style="max-width:170px;margin:0 auto">'+kalou("100%")+'</div><div class="score burst">'+s+" / 10</div><p style=\"font-size:20px;margin:0\">"+(s===10?"Parfait ! Tu connais la carte par cœur !":s>=7?"Très bien ! Tu connais bien ton pays.":"Continue, tu vas vite progresser !")+'</p><span class="pill" style="align-self:center">+'+PZ.stars+" "+IC.star(20)+'</span><button class="btn big g" data-a="puzzle">Rejouer</button><button class="btn big gh" data-a="jeux">Les jeux</button></div>'}
+ const R0=PZ.r[PZ.k];const nm=R0.t==="c"?CITIES[R0.i][0]:KINGS[R0.i][0];const pts=CITIES.map(c=>proj(c[1],c[2]));const fb=PZ.fb;
+ let s='<svg id="pzmap" class="cimap pzmap" viewBox="0 0 664 710" role="img" aria-label="Carte de la Côte d\'Ivoire"><rect width="664" height="710" class="sea"/>'+["MLI","BFA","GHA","GIN","LBR"].map(k=>'<path d="'+MAPP[k]+'" class="land2"/>').join("")+'<path d="'+MAPP.CIV+'" class="land"/>';
+ s+=KINGS.map((k,i)=>{const[x,y]=proj(k[2],k[3]);const cl=fb&&fb.t==="k"?(i===R0.i?" good":fb.tap===i?" bad":""):"";return'<ellipse class="pzk'+cl+'" cx="'+x+'" cy="'+y+'" rx="'+k[4]+'" ry="'+k[5]+'" style="--kc:'+k[6]+'"/>'}).join("");
+ s+=pzCities().map(([c,i])=>{const[x,y]=pts[i];const cl=fb&&fb.t==="c"?(i===R0.i?" good":fb.tap===i?" bad":""):"";return'<circle class="pzc'+cl+'" cx="'+x+'" cy="'+y+'" r="'+(cl?11:8)+'"/>'}).join("");
+ if(fb){const lab=(t,x,y)=>'<text class="pzl" x="'+x+'" y="'+y+'" text-anchor="middle">'+esc(t)+"</text>";if(R0.t==="c"){const[x,y]=pts[R0.i];s+=lab(CITIES[R0.i][0],x,y-18)}else{const k=KINGS[R0.i];const[x,y]=proj(k[2],k[3]);s+=lab(k[9]||k[0].replace(/^Royaume (de l'|de |du )?/,""),x,y+6)}
+  if(!fb.ok&&fb.tap!=null&&fb.t==="c"){const[x,y]=pts[fb.tap];s+=lab(CITIES[fb.tap][0],x,y+30)}}
+ s+="</svg>";
+ return backTo("jeux","Jeux")+'<div class="row" style="justify-content:space-between"><span class="chip">Question '+(PZ.k+1)+" / 10</span><span class=\"chip ok\">"+PZ.score+' bonne'+(PZ.score>1?"s":"")+' réponse'+(PZ.score>1?"s":"")+'</span></div><div class="card pzq center">'+(fb?(fb.ok?"✅ Bravo !":"❌ Ce n'est pas ça. La bonne réponse est en vert."):(R0.t==="c"?"Touche la ville de <b>"+esc(nm)+"</b>":"Touche le <b>"+esc(nm)+"</b>"))+'</div><div class="card mapcard">'+s+"</div>"}
+function pzTap(e,m){if(!PZ||PZ.fb||PZ.done)return;let p;try{const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;p=pt.matrixTransform(m.getScreenCTM().inverse())}catch(err){return}
+ const R0=PZ.r[PZ.k];let tap=null,ok=false;
+ if(R0.t==="c"){let bd=1e9;for(const[c,i]of pzCities()){const[x,y]=proj(c[1],c[2]);const d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;tap=i}}if(bd>60)tap=null;ok=tap===R0.i}
+ else{let bd=1e9;KINGS.forEach((k,i)=>{const[x,y]=proj(k[2],k[3]);const d=Math.hypot((p.x-x)/k[4],(p.y-y)/k[5]);if(d<bd){bd=d;tap=i}});if(bd>1.6)tap=null;ok=tap===R0.i}
+ PZ.fb={ok,tap,t:R0.t};if(ok){PZ.score++;SND.ok()}else SND.ko();render();
+ setTimeout(()=>{if(!PZ||VIEW.v!=="puzzle")return;PZ.fb=null;PZ.k++;if(PZ.k>=PZ.r.length){PZ.done=true;PZ.stars=Math.ceil(PZ.score/2);creditStars(PZ.stars);ST.pzBest=Math.max(ST.pzBest||0,PZ.score);dcAdd("game");save();if(PZ.score>=8)setTimeout(()=>{try{confetti(70,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},200)}render()},1500)}
+document.addEventListener("click",e=>{const m=e.target&&e.target.closest&&e.target.closest("#pzmap");if(m)pzTap(e,m)});
+/* -- memory -- */
+var MM=null;
+function memNew(th){let pairs;if(th==="tables"){const seen=new Set();pairs=[];while(pairs.length<6){const a=R(2,9),b=R(2,9),p=a*b;if(seen.has(p))continue;seen.add(p);pairs.push([a+" × "+b,String(p)])}}else pairs=shuffle(MEMT[th].pairs.slice()).slice(0,6);
+ MM={th,cards:shuffle(pairs.flatMap((p,i)=>[{t:p[0],p:i},{t:p[1],p:i}])),first:-1,lock:false,moves:0,found:0,done:false}}
+function memV(){if(!MM)return backTo("jeux","Jeux")+'<h1 class="cur center">Memory</h1><p class="center muted" style="margin-top:0">Retourne deux cartes : si elles vont ensemble, elles restent visibles.</p><div class="modes">'+Object.entries(MEMT).map(([k,t])=>modeCard("memgo",t.n,k==="contraires"?"possible ↔ impossible":k==="tables"?"3 × 4 ↔ 12":"chat ↔ chaton","#6a34a8","🃏",k)).join("")+"</div>";
+ if(MM.done)return backTo("jeux","Jeux")+'<div class="card endsc stack center"><div class="kal" style="max-width:170px;margin:0 auto">'+kalou("100%")+'</div><div class="score burst">Bravo !</div><p style="font-size:20px;margin:0">Tu as trouvé les 6 paires en '+MM.moves+' essais.</p><span class="pill" style="align-self:center">+'+MM.stars+" "+IC.star(20)+'</span><button class="btn big g" data-a="memgo" data-p="'+MM.th+'">Rejouer</button><button class="btn big gh" data-a="memory">Changer de thème</button></div>';
+ return'<div class="top"><button class="btn gh sm" data-a="memory">'+IC.back+' Memory</button><span class="sp"></span><span class="chip">'+MM.found+" / 6 paires</span></div><h2 class=\"cur center\" style=\"margin:4px 0 12px\">"+esc(MEMT[MM.th].n)+'</h2><div class="mgrid">'+MM.cards.map((c,i)=>'<button class="mcard'+(c.up?" up":"")+(c.done?" done":"")+'" id="mc'+i+'" data-a="memflip" data-p="'+i+'"><span class="mb">?</span><span class="mf">'+esc(c.t)+"</span></button>").join("")+"</div>"}
+function memFlip(i){if(!MM||MM.lock)return;const c=MM.cards[i];if(!c||c.up||c.done)return;c.up=true;const el=$("#mc"+i);if(el)el.classList.add("up");
+ if(MM.first<0){MM.first=i;return}const j=MM.first;MM.first=-1;MM.moves++;const d=MM.cards[j];
+ if(d.p===c.p){c.done=d.done=true;MM.found++;SND.ok();setTimeout(()=>{[i,j].forEach(k=>{const e=$("#mc"+k);if(e)e.classList.add("done")})},250);const ch=document.querySelector(".top .chip");if(ch)ch.textContent=MM.found+" / 6 paires";
+  if(MM.found===6){MM.stars=MM.moves<=9?4:3;creditStars(MM.stars);ST.memDone=(ST.memDone||0)+1;dcAdd("game");save();setTimeout(()=>{MM.done=true;render();try{confetti(70,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},900)}}
+ else{MM.lock=true;setTimeout(()=>{c.up=d.up=false;[i,j].forEach(k=>{const e=$("#mc"+k);if(e)e.classList.remove("up")});MM.lock=false},950)}}
+/* -- le mot mystère -- */
+var PDU=null;
+function pduNew(){const w=pick(WORDS.filter(x=>x!==(PDU&&PDU.src)));PDU={src:w,w:w[0],n:funNorm(w[0]),hint:w[1],th:w[2],g:[],bad:0,max:7,st:"play"}}
+function pendV(){if(!PDU)pduNew();const P=PDU;const shown=[...P.w].map((ch,i)=>{const n=P.n[i];const vis=P.st!=="play"||P.g.includes(n)||!/[A-Z]/.test(n);return'<span class="pl'+(vis?" on":"")+(P.st==="lost"&&!P.g.includes(n)?" miss":"")+'">'+(vis?esc(ch.toUpperCase()):"")+"</span>"}).join("");
+ const pet=P.max-P.bad;const flower='<svg viewBox="0 0 120 150" width="120" class="pflower" aria-hidden="true"><path d="M60 70V146" stroke="#2f9e44" stroke-width="6"/><path d="M60 118Q38 104 34 116Q46 128 60 124Z" fill="#2f9e44"/>'+[0,1,2,3,4,5,6].map(k=>{const a=k/7*Math.PI*2-Math.PI/2;return'<ellipse cx="'+(60+Math.cos(a)*24).toFixed(1)+'" cy="'+(52+Math.sin(a)*24).toFixed(1)+'" rx="15" ry="10" transform="rotate('+(a*180/Math.PI).toFixed(0)+" "+(60+Math.cos(a)*24).toFixed(1)+" "+(52+Math.sin(a)*24).toFixed(1)+')" class="ptl'+(k<pet?"":" gone")+'"/>'}).join("")+'<circle cx="60" cy="52" r="13" fill="#ffd23f"/></svg>';
+ const kb="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>{const u=P.g.includes(l);const cl=u?(P.n.includes(l)?" ok":" ko"):"";return'<button class="pk'+cl+'" data-a="pguess" data-p="'+l+'"'+(u||P.st!=="play"?" disabled":"")+">"+l+"</button>"}).join("");
+ return backTo("jeux","Jeux")+'<h1 class="cur center" style="margin-bottom:4px">Le mot mystère</h1><div class="card stack center">'+flower+'<span class="tag" style="--c:#d6336c;align-self:center">'+esc(P.th)+'</span><p style="margin:0;font-size:19px">'+esc(P.hint)+'</p><div class="pword">'+shown+"</div>"+
+ (P.st==="play"?'<p class="small muted" style="margin:0">Il reste '+pet+" pétale"+(pet>1?"s":"")+'.</p><div class="pkb">'+kb+"</div>":P.st==="won"?'<p style="font-size:21px;margin:0">🎉 Bravo, tu as trouvé ! <span class="pill">+2 '+IC.star(18)+'</span></p><button class="btn big g" data-a="pnew">Un autre mot</button>':'<p style="font-size:20px;margin:0">La fleur n\'a plus de pétales… Le mot était <b>'+esc(P.w)+'</b>.</p><button class="btn big g" data-a="pnew">Un autre mot</button>')+"</div>"}
+function pGuess(l){const P=PDU;if(!P||P.st!=="play"||P.g.includes(l))return;P.g.push(l);if(P.n.includes(l)){SND.ok();if([...P.n].every(c=>!/[A-Z]/.test(c)||P.g.includes(c))){P.st="won";creditStars(2);ST.pendWins=(ST.pendWins||0)+1;dcAdd("game");save();setTimeout(()=>{try{confetti(60,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},150)}}
+ else{SND.ko();P.bad++;if(P.bad>=P.max){P.st="lost";dcAdd("game");save()}}render()}
+/* -- mots mêlés -- */
+var MX=null;
+function mxNew(){const ths=[...new Set(WORDS.map(w=>w[2]))];const th=pick(ths);const pool=shuffle(WORDS.filter(w=>w[2]===th&&funNorm(w[0]).length<=9));const N=10;const g=Array.from({length:N},()=>Array(N).fill(""));const dirs=[[0,1],[1,0],[1,1]];const words=[];
+ for(const w of pool){if(words.length>=6)break;const n=funNorm(w[0]).replace(/[^A-Z]/g,"");for(let t=0;t<120;t++){const[dr,dc]=pick(dirs);const r0=R(0,N-1-dr*(n.length-1)),c0=R(0,N-1-dc*(n.length-1));if(r0<0||c0<0)continue;let ok=true;for(let k=0;k<n.length;k++){const x=g[r0+dr*k][c0+dc*k];if(x&&x!==n[k]){ok=false;break}}if(!ok)continue;const cells=[];for(let k=0;k<n.length;k++){g[r0+dr*k][c0+dc*k]=n[k];cells.push((r0+dr*k)*N+c0+dc*k)}words.push({w:w[0],n,cells,f:false});break}}
+ const AL="AEIOUSTRNLCMPDBG";for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c])g[r][c]=AL[R(0,AL.length-1)];MX={th,g,N,words,sel:null,found:0,done:false}}
+function mmV(){if(!MX)mxNew();const X=MX;const fc={};X.words.forEach((w,i)=>{if(w.f)w.cells.forEach(c=>fc[c]=i%6)});
+ return backTo("jeux","Jeux")+'<h1 class="cur center" style="margin-bottom:4px">Mots mêlés</h1><p class="center muted" style="margin:0 0 10px">Thème : <b>'+esc(X.th)+"</b>. Touche la première lettre d'un mot, puis la dernière.</p>"+
+ '<div class="mxg" style="--n:'+X.N+'">'+X.g.flatMap((row,r)=>row.map((ch,c)=>{const id=r*X.N+c;const s=X.sel&&X.sel[0]===r&&X.sel[1]===c;return'<button class="mxc'+(fc[id]!=null?" f f"+fc[id]:"")+(s?" sel":"")+'" data-a="mxc" data-p="'+r+","+c+'">'+ch+"</button>"})).join("")+"</div>"+
+ '<div class="mxw">'+X.words.map((w,i)=>'<span class="chip'+(w.f?" ok f"+(i%6):"")+'">'+(w.f?"✓ ":"")+esc(w.w)+"</span>").join("")+"</div>"+
+ (X.done?'<div class="card stack center" style="margin-top:12px"><p style="font-size:21px;margin:0">🎉 Tous les mots sont trouvés ! <span class="pill">+3 '+IC.star(18)+'</span></p><button class="btn big g" data-a="mxnew">Une autre grille</button></div>':"")}
+function mxTap(p){const X=MX;if(!X||X.done)return;const[r,c]=p.split(",").map(Number);if(!X.sel){X.sel=[r,c];render();return}const[r0,c0]=X.sel;X.sel=null;const dr=Math.sign(r-r0),dc=Math.sign(c-c0),len=Math.max(Math.abs(r-r0),Math.abs(c-c0))+1;
+ if((r!==r0&&c!==c0&&Math.abs(r-r0)!==Math.abs(c-c0))||len<2){render();return}let s="";const cells=[];for(let k=0;k<len;k++){const rr=r0+dr*k,cc=c0+dc*k;s+=X.g[rr][cc];cells.push(rr*X.N+cc)}
+ const w=X.words.find(w=>!w.f&&(w.n===s||w.n===[...s].reverse().join("")));if(w){w.f=true;X.found++;SND.ok();if(X.found===X.words.length){X.done=true;creditStars(3);dcAdd("game");save();setTimeout(()=>{try{confetti(70,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},200)}}else SND.ko();render()}
+/* -- habiller Kalou -- */
+function dressV(){const own=ST.own||[],wear=ST.wear||{};const W=wallet();
+ const item=a=>{const o=own.includes(a.id),on=wear[a.slot]===a.id;window.__kw={[a.slot]:a.id};const pv='<svg viewBox="0 0 230 210" width="100%">'+kalouIn(true)+"</svg>";window.__kw=null;
+  return'<div class="card acc'+(on?" on":"")+'"><div class="accpv">'+pv+"</div><b>"+esc(a.n)+"</b>"+(o?'<button class="btn sm '+(on?"gh":"g")+'" data-a="wearacc" data-p="'+a.id+'">'+(on?"Enlever":"Porter")+"</button>":'<button class="btn sm" data-a="buyacc" data-p="'+a.id+'"'+(W<a.p?' disabled title="Il te manque des étoiles"':"")+">"+a.p+" "+IC.star(16)+"</button>"+(W<a.p?'<span class="small muted">Encore '+(a.p-W)+" ★</span>":""))+"</div>"};
+ return backTo("home","Accueil")+'<h1 class="cur center">Habiller Kalou</h1><div class="card dressk"><div class="kal" style="max-width:220px;margin:0 auto">'+kalou("100%")+'</div><p class="center" style="margin:4px 0 0">Tu as <b>'+W+" étoile"+(W>1?"s":"")+"</b> à dépenser.</p><p class=\"center small muted\" style=\"margin:0\">Gagne des étoiles en révisant et en jouant. Kalou porte ses accessoires partout, même sur la carte !</p></div>"+
+ '<div class="accg">'+ACCD.map(item).join("")+"</div>"}
+/* -- album -- */
+function albumV(){const n=albumN();ST.albSeen=Math.max(ST.albSeen||0,n);save();const sel=VIEW.card;
+ if(sel!=null&&sel<n){const a=ALBUM[sel];return backTo("album","Mon album")+'<div class="card acard big" style="--c:'+(ALBC[a[0]]||"#2343c4")+'"><span class="tag" style="--c:'+(ALBC[a[0]]||"#2343c4")+'">'+esc(a[0])+'</span><div class="aic">'+a[1]+'</div><h2 class="cur" style="margin:0">'+esc(a[2])+'</h2><p style="font-size:19px;line-height:1.5">'+esc(a[3])+"</p>"+(canSpeak()?'<button class="btn gh sm" data-a="cardspeak" data-p="'+sel+'">'+IC.spk+" Écouter</button>":"")+"</div>"}
+ return backTo("home","Accueil")+'<h1 class="cur center">Mon album</h1><p class="center muted" style="margin-top:0">'+n+" carte"+(n>1?"s":"")+" sur "+ALBUM.length+". Chaque nouvelle ville sur ta carte et chaque coffre des missions te donnent une nouvelle carte !</p>"+
+ '<div class="alg">'+ALBUM.map((a,i)=>i<n?'<button class="acard" style="--c:'+(ALBC[a[0]]||"#2343c4")+'" data-a="card" data-p="'+i+'"><span class="aic">'+a[1]+"</span><b>"+esc(a[2])+'</b><span class="small muted">'+esc(a[0])+"</span></button>":'<div class="acard lock"><span class="aic">?</span><span class="small muted">Carte '+(i+1)+"</span></div>").join("")+"</div>"}
+/* -- trophées -- */
+function troV(){ST.tro=ST.tro||{};const nx=gradeNext();const n=tripN();
+ return backTo("home","Accueil")+'<h1 class="cur center">Mes trophées</h1><div class="card center stack"><span class="small muted">Ton titre</span><b style="font-size:24px;color:var(--blue)">'+esc(grade())+"</b>"+(nx?'<div class="bar" style="--c:#ffb400"><i style="width:'+Math.round(n/nx[0]*100)+'%"></i></div><span class="small muted">Encore '+(nx[0]-n)+" ville"+(nx[0]-n>1?"s":"")+" pour devenir <b>"+esc(nx[1])+"</b></span>":"<span>Tu as le plus beau titre !</span>")+"</div>"+
+ '<div class="trg">'+TRO.map(t=>{const d=ST.tro[t[0]];return'<div class="card tro'+(d?" on":"")+'"><span class="tic">'+(d?t[1]:"🔒")+"</span><b>"+esc(t[2])+'</b><span class="small muted">'+esc(t[3])+"</span>"+(d?'<span class="small" style="color:var(--green)">Gagné le '+fmtDate(d)+"</span>":"")+"</div>"}).join("")+"</div>"}
+/* -- contes -- */
+function contesV(){const n=tripN();ST.talesSeen=Math.max(ST.talesSeen||0,TALES.filter(t=>n>=t.min).length);const rd=ST.talesRead||[];
+ return backTo("home","Accueil")+'<h1 class="cur center">Les contes de Kalou</h1><p class="center muted" style="margin-top:0">Un nouveau conte se débloque quand tu avances sur ta carte.</p><div class="stack">'+TALES.map((t,i)=>n>=t.min?'<button class="card les" data-a="conte" data-p="'+i+'"><span class="t"><b>'+esc(t.t)+"</b><span>"+(rd.includes(i)?"✓ Déjà lu":"Nouveau conte")+"</span></span><span class=\"fic\">📖</span></button>":'<div class="card les lock"><span class="t"><b>🔒 Conte secret</b><span>Débloqué à la ville '+t.min+"</span></span></div>").join("")+"</div>"}
+function conteV(i){const t=TALES[i];if(!t||tripN()<t.min)return contesV();
+ return backTo("contes","Les contes")+'<div class="card tale"><div class="kal" style="max-width:150px;margin:0 auto">'+kalou("100%")+'</div><h1 class="cur center" style="margin:4px 0 12px">'+esc(t.t)+"</h1>"+t.p.map(p=>"<p>"+esc(p)+"</p>").join("")+'<p class="note"><b>Morale :</b> '+esc(t.m)+'</p><div class="row" style="justify-content:center">'+(canSpeak()?'<button class="btn" data-a="taleread" data-p="'+i+'">'+IC.spk+' Écouter le conte</button><button class="btn gh" data-a="talestop">Arrêter</button>':"")+'</div><button class="btn big g" data-a="taledone" data-p="'+i+'" style="width:100%;margin-top:12px">J\'ai fini le conte !</button></div>'}
+var FUNV={jeux:jeuxV,race:raceV,puzzle:puzzleV,memory:memV,pendu:pendV,mots:mmV,dress:dressV,album:albumV,trophees:troV,contes:contesV,conte:()=>conteV(VIEW.i)};
+function funAfter(v){if(v==="race"&&RC&&RC.st==="play"){rcPaint();clearInterval(RCI);RCI=setInterval(rcTick,100);rcTick()}
+ if(["home","end","jeux","trophees","album","examres","voyage"].includes(v))setTimeout(()=>{try{troCheck()}catch(e){}},900);
+ if(v==="home"&&albumN()>(ST.albNote||0)&&ST.albNote!=null){ST.albNote=albumN();save();setTimeout(()=>toast("Nouvelle carte dans ton album !"),600)}if(ST.albNote==null){ST.albNote=albumN()}}
+function taleMark(i){ST.talesRead=ST.talesRead||[];if(!ST.talesRead.includes(i)){ST.talesRead.push(i);creditStars(1)}dcAdd("tale");save()}
 
 function homeV(){return resumeCard()+homeV0()}
 function homeV0(){const lv=level();const nm=esc(ST.name||"championne");const td=ST.day.d===today()?ST.day.stars:0;
  const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":"Prête pour réviser ? Je te pose des questions sur tes leçons !";
- return (!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>')+'<section class="hero"><div><h1 class="cur">Bonjour '+nm+' !</h1><div class="bubble">'+esc(msg)+'</div><span class="pill hstars">'+IC.star(22)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+'</span></div><div class="kal" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div></section>'+
- '<h2 class="cur" style="margin:22px 0 10px">Mes matières</h2><div class="subjs">'+
+ return (!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>')+'<section class="hero"><div><h1 class="cur">Bonjour '+nm+' !</h1><div class="bubble">'+esc(msg)+'</div><span class="pill hstars">'+IC.star(22)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+'</span> <span class="pill grade">'+esc(grade())+'</span></div><div class="kal" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div></section>'+
+ funHome()+'<h2 class="cur" style="margin:22px 0 10px">Mes matières</h2><div class="subjs">'+
  SORDER.map((s,i)=>{const m=subjMastery(s);return'<button class="card subj" style="--c:'+SUBJ[s].c+';--i:'+i+'" data-a="subj" data-p="'+s+'">'+SIC[s]+'<b>'+SUBJ[s].n+'</b><span class="small muted">'+m.n+" leçons · "+m.done+" travaillées</span><div class=\"bar\" style=\"--c:"+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></button>'}).join("")+
  '</div>'+''+''}
 
@@ -2472,7 +2777,7 @@ async function answer(val,dunno,mic){if(Q.answered)return;Q.answered=true;(Q.giv
  if(it.kind==="qcm"){const bs=document.querySelectorAll(".opt");bs[it.a]&&bs[it.a].classList.add("good");if(!res.ok&&!dunno&&bs[+val])bs[+val].classList.add("bad")}
  Q.res[Q.i]=res.ok;(Q.rr=Q.rr||[])[Q.i]=res;try{svAnswer(it,dunno?"":val,res)}catch(e){}errRecord(it,res.ok);const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});
  if(!Q.retry){st.n++;if(res.ok)st.ok++;st.h=(st.h+(res.ok?"1":"0")).slice(-20)}st.last=today();
- let gained=0;if(res.ok){Q.run++;gained=Q.retry?1:(Q.run>=3?2:1)+(Q.deep?1:0);Q.stars+=gained}else{Q.run=0;if(!Q.retry)Q.wrong.push(it)}
+ let gained=0;if(res.ok){Q.run++;gained=Q.retry?1:(Q.run>=3?2:1)+(Q.deep?1:0);Q.stars+=gained}else{Q.run=0;if(!Q.retry)Q.wrong.push(it)}try{funAnswer(it,res)}catch(e){}
  persistLocal();
  const head=res.ok?praise()+(Q.run>=3&&!Q.retry?" "+Q.run+" de suite !":""):dunno?"Voici la bonne réponse.":"Faux.";const bit=!res.ok&&it.kind!=="defi"?lessonBit(it):"";const why=!res.ok&&it.x&&it.x!==bit?it.x:"";
  const showAns=it.kind!=="defi"&&it.at&&!(res.ok&&it.kind!=="open");
@@ -2491,7 +2796,7 @@ function validate(){const it0=Q&&Q.items[Q.i];if(it0&&it0.kind==="fields"){const
 function finishQuiz(){qSaveClear();const lv0=level().name;const n=Q.items.length,ok=Q.res.filter(Boolean).length;let bonus=0;if(!Q.retry&&n>=6&&ok===n)bonus=3;Q.bonus=bonus;
  ST.stars+=Q.stars+bonus;const td=today();if(ST.day.d!==td)ST.day={d:td,stars:0};ST.day.stars+=Q.stars+bonus;
  if(ST.lastDay!==td){ST.streak=ST.lastDay&&dayNum(td)-dayNum(ST.lastDay)===1?ST.streak+1:1;ST.lastDay=td}
- Q.lvlup="";Q.newCities=updateTrip();if(!Q.noHist)try{hSave(Q.title||"Quiz","quiz",Q.items.map((it,k)=>Q.res[k]===undefined?null:hItem(it,(Q.given||[])[k],(Q.rr||[])[k])).filter(Boolean))}catch(e){}save();go({v:"end"})}
+ Q.lvlup="";Q.newCities=updateTrip();if(!Q.noHist)try{hSave(Q.title||"Quiz","quiz",Q.items.map((it,k)=>Q.res[k]===undefined?null:hItem(it,(Q.given||[])[k],(Q.rr||[])[k])).filter(Boolean))}catch(e){}try{funFinish(n,ok)}catch(e){}save();go({v:"end"})}
 function endV(){const n=Q.items.length,ok=Q.res.filter(Boolean).length,p=ok/n;const msg=p>=.9?"Magnifique ! Tu maîtrises très bien.":p>=.7?"Très bien ! Encore un petit effort.":p>=.5?"C'est bien, continue à t'entraîner.":"On va revoir ça ensemble, tu vas y arriver !";
  setTimeout(()=>{if(Q.newCities&&Q.newCities.length){SND.lvl()}else if(p>=.5)SND.end();if(p>=.7){confetti(70,innerWidth/2,innerHeight*.35);setTimeout(()=>confetti(50,innerWidth*.25,innerHeight*.3),350)}speak(ok+" sur "+n+". "+msg+(Q.newCities&&Q.newCities.length?" Bravo ! Tu avances jusqu'à "+CITIES[Q.newCities[Q.newCities.length-1]][0]+". "+CITIES[Q.newCities[Q.newCities.length-1]][3]:""))},250);
  return '<div class="card endsc stack"><div class="kal" style="max-width:220px;margin:0 auto">'+sparkles()+kalou("100%")+'</div><div class="score burst">'+ok+" / "+n+'</div><p class="muted" style="margin:-6px 0 0;font-weight:700">'+Math.round(p*100)+' % de bonnes réponses</p>'+(Q.partial?'<p class="note" style="margin:0">Tu as arrêté avant la fin : le score compte seulement les '+n+" question"+(n>1?"s":"")+" que tu as faites"+(Q.total?" (sur "+Q.total+")":"")+".</p>":"")+'<p class="row" style="justify-content:center;margin:0"><span class="pill">+'+(Q.stars+(Q.bonus||0))+" "+IC.star(20)+"</span>"+(Q.bonus?'<span class="pill">Sans faute : +3 bonus</span>':"")+'</p><p style="font-size:20px;margin:0">'+esc(msg)+'</p>'+(Q.newCities&&Q.newCities.length?cityCards(Q.newCities):(Q.back&&Q.back.v==="lesson"&&!lmastered(Q.back.id)?'<p class="note" style="margin:0">Pour réussir cette leçon et avancer sur ta carte : au moins 8 bonnes réponses sur 10.</p>':""))+
@@ -2527,12 +2832,12 @@ function gateV(){const has=!!ST.pinh;const inp=id=>'<input id="'+id+'" class="in
 /* ---- Espace parent : rangé en onglets (Progrès, Suivi, Leçons, Réglages) ---- */
 let PTAB=(()=>{try{return sessionStorage.getItem("rcm1-ptab")||""}catch(e){return""}})();
 function pHasSv(){return typeof svParentCard==="function"}
-function pTabs(){const sv=pHasSv();const t=[["prog","Progrès"]].concat(sv?[["suivi","Suivi"]]:[],[["lecons","Leçons"],["regl","Réglages"]]);
+function pTabs(){const sv=pHasSv();const t=[["prog","Progrès"]].concat(sv?[["suivi","Suivi"]]:[],[["defi","Défi"],["lecons","Leçons"],["regl","Réglages"]]);
  let cur=PTAB;if(!t.some(x=>x[0]===cur)){let parentDev=false;try{parentDev=sv&&!!svLS(SVK.view)&&!SV.pub}catch(e){}cur=parentDev?"suivi":"prog"}return{t,cur}}
 const pFr=x=>String(Math.round(x*10)/10).replace(".",",");
 const pCls=p=>p>=70?"ok":p>=50?"mid":"lo";
 function parentV(){const{t,cur}=pTabs();let body="";
- try{body=cur==="suivi"?svParentCard():cur==="lecons"?pLecons():cur==="regl"?pRegl():pProg()}catch(e){console.error(e);body='<p class="muted">Cette partie ne peut pas s\'afficher pour le moment.</p>'}
+ try{body=cur==="suivi"?svParentCard():cur==="defi"?defiParent():cur==="lecons"?pLecons():cur==="regl"?pRegl():pProg()}catch(e){console.error(e);body='<p class="muted">Cette partie ne peut pas s\'afficher pour le moment.</p>'}
  return '<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><h1 class="cur" style="margin-bottom:10px">Espace parent</h1>'+
  '<nav class="ptabs" role="tablist">'+t.map(([k,n])=>'<button role="tab" aria-selected="'+(k===cur)+'" class="'+(k===cur?"on":"")+'" data-a="ptab" data-p="'+k+'">'+n+"</button>").join("")+"</nav>"+
  '<div class="pbody">'+body+"</div>"}
@@ -2731,7 +3036,7 @@ async function updCheck(){try{const r=await fetch("version.json?t="+Date.now(),{
  /* ne pas recharger en boucle si la nouvelle page n'est pas encore disponible partout */
  try{const t=JSON.parse(sessionStorage.getItem("rcm1-updtry")||"null");if(t&&t.v===+j.v&&Date.now()-t.t<600000)return}catch(e){}
  UPDV=+j.v;UPD=true;try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();reg&&reg.update()}catch(e){}updApply()}}catch(e){}}
-function updApply(){if(!UPD)return;if(VIEW.v==="quiz"||VIEW.v==="exam"||VIEW.v==="grading"||VIEW.v==="ecran"||VIEW.v==="suivi"||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open")return}catch(e){}try{autoSaveAll()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
+function updApply(){if(!UPD)return;if(VIEW.v==="quiz"||VIEW.v==="exam"||VIEW.v==="grading"||VIEW.v==="ecran"||VIEW.v==="suivi"||(typeof FUNV!=="undefined"&&FUNV[VIEW.v]&&!/^(jeux|album|trophees|contes|dress)$/.test(VIEW.v))||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open")return}catch(e){}try{autoSaveAll()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
 setTimeout(updCheck,8000);setInterval(updCheck,180000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updCheck()});
 try{if(sessionStorage.getItem("rcm1-upd")){sessionStorage.removeItem("rcm1-upd");setTimeout(()=>toast("L'application vient d'être mise à jour."),900)}}catch(e){}
@@ -2740,6 +3045,30 @@ ACT.savename=()=>{const n=$("#pname");if(n)ST.name=(n.value||"").trim().slice(0,
 document.addEventListener("change",e=>{const t=e.target;if(!t||VIEW.v!=="parent")return;
  if(t.id==="pvoice"){ST.voice=t.checked;save();toast(t.checked?"Lecture à voix haute activée.":"Lecture à voix haute désactivée.")}
  else if(t.id==="psound"){ST.sound=t.checked;save();toast(t.checked?"Petits sons activés.":"Petits sons désactivés.")}});
+Object.assign(ACT,{
+ jeux:()=>go({v:"jeux"}),dress:()=>go({v:"dress"}),album:()=>go({v:"album"}),trophees:()=>go({v:"trophees"}),contes:()=>go({v:"contes"}),
+ card:p=>go({v:"album",card:+p}),cardspeak:p=>{const a=ALBUM[+p];if(a)kSay(a[2]+". "+a[3],true)},
+ conte:p=>go({v:"conte",i:+p}),taleread:p=>{const t=TALES[+p];if(!t)return;kSay(t.t+". "+t.p.join(" ")+" Morale : "+t.m,true);taleMark(+p)},talestop:()=>{stopSpeak();kTalk(false)},
+ taledone:p=>{stopSpeak();taleMark(+p);toast("Bravo, tu as lu le conte !");go({v:"contes"})},
+ race:()=>{RC={st:"menu"};go({v:"race"})},
+ racego:p=>{clearInterval(RCI);RC={m:p,st:"count",score:0,dur:60000,inp:"",rec0:(ST.rec||{})[p]||0};go({v:"race"});let n=3;const tk=()=>{if(!RC||RC.st!=="count"||VIEW.v!=="race")return;const e=$("#rcount");if(n>0){if(e)e.textContent=n;tone([[520,0,.12]]);n--;setTimeout(tk,700)}else{RC.st="play";RC.t0=Date.now();RC.q=rcQ(RC.m);render()}};tk()},
+ racestop:()=>{clearInterval(RCI);RC={st:"menu"};render()},
+ rckey:p=>rcKey(p==="⌫"||p==="OK"?p:String(p)),rcopt:p=>{if(RC&&RC.q&&RC.q.conj)rcAns(+p===RC.q.a)},
+ puzzle:()=>{pzNew();go({v:"puzzle"})},
+ memory:()=>{MM=null;go({v:"memory"})},memgo:p=>{memNew(p);go({v:"memory"})},memflip:p=>memFlip(+p),
+ pendu:()=>{pduNew();go({v:"pendu"})},pnew:()=>{pduNew();render()},pguess:p=>pGuess(p),
+ mots:()=>{mxNew();go({v:"mots"})},mxnew:()=>{mxNew();render()},mxc:p=>mxTap(p),
+ buyacc:p=>{const a=ACCD.find(x=>x.id===p);if(!a)return;ST.own=ST.own||[];if(ST.own.includes(p))return;if(wallet()<a.p){toast("Il te manque "+(a.p-wallet())+" étoiles.");return}
+  ST.spent=(ST.spent||0)+a.p;ST.own.push(p);ST.wear=ST.wear||{};ST.wear[a.slot]=p;save();render();SND.lvl();try{confetti(50,innerWidth/2,innerHeight*.3)}catch(e){}setTimeout(()=>kState(document.querySelector(".dressk .kalou"),"dance",2000),100)},
+ wearacc:p=>{const a=ACCD.find(x=>x.id===p);if(!a)return;ST.wear=ST.wear||{};ST.wear[a.slot]=ST.wear[a.slot]===p?null:p;save();render();setTimeout(()=>kState(document.querySelector(".dressk .kalou"),"happy",1200),60)},
+ chest:()=>{const M=misToday();if(M.chest)return;M.chest=true;creditStars(10);ST.xc=(ST.xc||0)+1;ST.chests=(ST.chests||0)+1;ST.albNote=albumN();save();const a=ALBUM[albumN()-1];
+  funMod("Coffre ouvert !",'<p style="font-size:19px;margin:0">Tu gagnes <b>10 étoiles</b>'+(a?" et une nouvelle carte pour ton album :":".")+"</p>"+(a?'<div class="acard big" style="--c:'+(ALBC[a[0]]||"#2343c4")+';margin-top:10px"><div class="aic">'+a[1]+"</div><b>"+esc(a[2])+"</b></div>":""))},
+ defiset:()=>{const lid=($("#dfl")||{}).value,g=+(($("#dfg")||{}).value||8),rew=(($("#dfr")||{}).value||"").trim().slice(0,60);const l=byId(lid);if(!l){toast("Choisis une leçon.");return}
+  ST.defi={lid,g,rew,d:today(),done:""};save();const sent=defiSend(ST.defi);toast(sent?"Défi lancé et envoyé sur la tablette.":"Défi lancé ! Il apparaît sur l'écran d'accueil.");render()},
+ deficlr:()=>{ST.defi=null;save();defiSend(null);toast("Défi retiré.");render()}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
+ if(VIEW.v==="race"&&RC&&RC.st==="play"){if(/^[0-9]$/.test(e.key)){e.preventDefault();if(RC.q.conj){const k=+e.key-1;if(k>=0&&k<RC.q.o.length)rcAns(k===RC.q.a)}else rcKey(e.key)}else if(e.key==="Backspace"){e.preventDefault();rcKey("⌫")}else if(e.key==="Enter"){e.preventDefault();rcKey("OK")}}
+ else if(VIEW.v==="pendu"&&PDU&&PDU.st==="play"){const l=funNorm(e.key);if(/^[A-Z]$/.test(l)){e.preventDefault();pGuess(l)}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});

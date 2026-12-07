@@ -1489,6 +1489,33 @@ q:[["Les oiseaux constituent une classe des…",["vertébrés","invertébrés","
  ["Comment se déplacent les oiseaux ?",["La plupart volent, d'autres courent ou sautent","Ils nagent tous","Ils rampent tous"]],
  ["Les oiseaux sont…",["ovipares : ils pondent des œufs","vivipares","ovovivipares"]],
  ["Cite les quatre régimes alimentaires des oiseaux.","Herbivores, granivores, insectivores ou carnivores",["herbivor","granivor","insectivor","carnivor"],4]]});
+/* ---- Leçons du 7 décembre : on / on n', les mots relatifs à l'eau ---- */
+const ONB=[["aime les mangues","aime pas les épinards"],["écoute la maîtresse","écoute jamais les bavards"],["arrose les fleurs le soir","arrose plus le jardin quand il pleut"],["entend les oiseaux chanter","entend rien dans ce bruit"],["envoie nos enfants à l'école","envoie pas les enfants seuls au marigot"],["a soif quand il fait chaud","a pas le droit de gaspiller l'eau"],["oublie son cahier","oublie jamais de se laver les mains"],["habite à Abidjan","habite plus au village"],["utilise l'eau potable pour boire","utilise pas l'eau du marigot pour boire"],["achète le pain","achète rien aujourd'hui"],["est à l'heure","est pas en retard"],["ouvre la fenêtre","ouvre pas la porte aux inconnus"]];
+function onNeg(s){const m=/\b(pas|jamais|plus|rien)\b/.exec(s);return m?m[1]:"pas"}
+Object.assign(GEN,{
+ onN:L=>{const[a,n]=pick(ONB);const neg=Math.random()<.5;const rest=neg?n:a;const pre=pick(["","","","Chez nous, "]);
+  const cap=w=>pre?w:w.charAt(0).toUpperCase()+w.slice(1);const good=cap(neg?"on n'":"on"),bad=cap(neg?"on":"on n'");
+  const full=pre+(neg?cap("on n'")+rest:cap("on")+" "+rest)+".";
+  if(L>=2&&Math.random()<.3){const sp=a.indexOf(" ");const v=a.slice(0,sp),r=a.slice(sp+1);const ans="On n'"+v+" pas "+r+".";
+   return{kind:"text",q:"Écris cette phrase à la forme négative avec « pas » : On "+a+".",a:ans,at:ans,x:"Phrase négative : on écrit « on n' » devant le verbe et « pas » après : "+ans,hint:"on n'… pas"}}
+  return mkQ("Complète avec « on » ou « on n' » : "+pre+"___ "+rest+".",good,[bad],neg?"Il y a « "+onNeg(rest)+" » : la phrase est négative, on écrit « on n' » : "+full:"La phrase est affirmative (pas de « pas », « jamais », « rien »…) : on écrit « on » : "+full,"Complète avec on, ou on n'.")}
+});
+BASE.push({id:"f-ortho-on",s:"francais",dom:"Orthographe",d:"2026-12-07",t:"J'écris on / on n'",g:"onN",
+r:"On écrit « on » dans une phrase affirmative.\nExemple : On envoie nos enfants à l'école.\nOn écrit « on » suivi de « n' » dans une phrase à la forme négative.\nExemple : On n'envoie pas nos enfants à l'école.\nAstuce : à l'oral, on n'entend pas le « n' ». Cherche « pas », « jamais », « plus » ou « rien » après le verbe : s'il est là, on écrit « on n' ».",
+q:[["Dans une phrase affirmative, on écrit…",["on","on n'","ont"]],
+ ["Dans une phrase à la forme négative, on écrit…",["on n'","on","ont"]],
+ ["Quel petit mot montre qu'une phrase est négative ?",["pas","et","à"]],
+ ["Quelle phrase est bien écrite ?",["On n'envoie pas nos enfants à l'école.","On envoie pas nos enfants à l'école.","On n'envoie nos enfants à l'école."]],
+ ["Quelle phrase est bien écrite ?",["On envoie nos enfants à l'école.","On n'envoie nos enfants à l'école.","On n'envoie nos enfants pas à l'école."]]]},
+{id:"f-voc-eau",s:"francais",dom:"Vocabulaire",d:"2026-12-07",t:"Les mots relatifs à l'eau, source de vie",
+r:"Assécher : faire disparaître l'eau d'un endroit.\nExemple : Quand il ne pleut pas, le marigot s'assèche.\nUne eau potable : une eau qu'on peut boire sans danger.\nExemple : L'eau du robinet est une eau potable.\nSe déshydrater : perdre une partie de l'eau nécessaire au bon fonctionnement du corps humain.\nExemple : Une personne qui a la diarrhée se déshydrate rapidement.",
+q:[["Que veut dire « assécher » ?",["Faire disparaître l'eau d'un endroit","Mettre de l'eau dans un endroit","Laver un endroit avec de l'eau"]],
+ ["Qu'est-ce qu'une eau potable ?",["Une eau qu'on peut boire sans danger","Une eau sale","L'eau salée de la mer"]],
+ ["Que veut dire « se déshydrater » ?",["Perdre une partie de l'eau nécessaire au bon fonctionnement du corps","Boire beaucoup d'eau","Se laver avec de l'eau"]],
+ ["Quand il ne pleut pas, le marigot…",["s'assèche","déborde","se remplit"]],
+ ["L'eau du robinet est une eau…",["potable","salée","sale"]],
+ ["Une personne qui a la diarrhée…",["se déshydrate rapidement","n'a jamais soif","grossit vite"]],
+ ["Explique avec tes mots : qu'est-ce qu'une eau potable ?","Une eau qu'on peut boire sans danger",["boi|buv"]]]});
 /* ---- Opérations : 3 façons de travailler (choisir, écrire le résultat, compléter l'opération posée) ---- */
 function digStr(v,d){let s=String(Math.abs(v)).padStart(d+1,"0");return d?s.slice(0,-d)+","+s.slice(-d):s}
 function fCell(ch){return'<span class="pc">'+(ch===" "?"":esc(ch))+"</span>"}
@@ -2222,7 +2249,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=75;
+const APPV=76;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';

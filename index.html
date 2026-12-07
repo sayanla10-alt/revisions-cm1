@@ -378,6 +378,30 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .a-top{display:flex;flex-direction:column;gap:10px}
 @media(max-width:600px){.hh{padding:10px 12px;gap:8px;margin-bottom:10px}.hhk{width:76px}.hht h1{font-size:23px;margin:0 0 4px}.hh .bubble{display:none}.hhp{margin:0;gap:4px}.hhp .pill{font-size:13px;padding:3px 9px}.hhp .pill svg{width:16px;height:16px}
 .hgrid{gap:10px}.hnext{padding:12px;gap:8px}.hnt{font-size:16px}.hnb .btn.gh{display:none}.hgo{padding:10px 14px}.hgo b{font-size:16px}.mis2,.defi2{padding:8px 12px}.mp{font-size:13px;padding:4px 9px}.mpills{margin-top:6px}.hsec{margin:2px 0 8px;font-size:22px}}
+
+.hg3{display:flex;flex-direction:column;gap:12px}
+.htoday{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:stretch}
+.htoday>*{min-width:0}.htoday .card,.hstk .card{margin:0!important}
+.hstk{display:flex;flex-direction:column;gap:10px}.hstk:empty{display:none}
+.hstk .mis2{flex:1;display:flex;flex-direction:column;justify-content:center}
+.hnext{display:flex!important;flex-direction:column;align-items:stretch!important;flex-wrap:nowrap!important;gap:8px!important;padding:12px 14px!important}
+.hnh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hlnk{appearance:none;background:none;border:0;padding:4px 0;color:var(--blue);font:700 14px/1.2 Andika,sans-serif;cursor:pointer;white-space:nowrap}
+.hnext .hnt{font-size:17px;line-height:1.3}.hnext .bar{margin:0}.hnext .hgo{margin-top:auto}
+.hfun .ftiles{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.hfun .ftile{max-width:none!important;min-width:0;padding:8px 2px!important;margin:0!important}
+.hfun .ftile .fic{font-size:26px;line-height:1.1}.hfun .ftile b{font-size:15px}.hfun .ftile .small{font-size:12px}
+.hfun{container-type:inline-size}
+@container (max-width:430px){.hfun .ftile b{font-size:12.5px}.hfun .ftile .small{display:none}.hfun .ftile .fic{font-size:24px}.hfun .nb{font-size:9px;padding:1px 4px;top:3px;right:3px}}
+.hsubj{container-type:inline-size}.hsubj .hsec{margin:2px 0 8px}
+.hsubj .subjs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@container (min-width:520px){.hsubj .subjs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:700px){.hsubj .subjs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:940px){.hsubj .subjs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.hfun{order:3}.hsubj{order:2}
+@media(min-width:700px){.hfun{order:1}.hhk{width:116px}.hh{padding:12px 20px}}
+.hnext{justify-content:space-between}.hnext .hgo{margin-top:4px}
+@media(min-width:700px){.hhk{width:100px}.hh{padding:10px 22px}.hht{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}.hht h1{grid-column:1;margin:0 0 4px}.hhp{grid-column:1;margin:0}.hh .bubble{grid-column:2;grid-row:1/3;margin:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2197,7 +2221,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=72;
+const APPV=73;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2692,8 +2716,8 @@ function taleMark(i){ST.talesRead=ST.talesRead||[];if(!ST.talesRead.includes(i))
 function homeV(){return homeV0()}
 function suggestLesson(){const done=new Set((ST.trip||[]).map(t=>t.id));const c=closestLesson();if(c)return c;return LESSONS.filter(l=>!done.has(l.id)).sort((a,b)=>(b.d||"").localeCompare(a.d||""))[0]||null}
 function nextCard(){const n=tripN();const nx=CITIES[n+1];const cl=suggestLesson();const cur=n?CITIES[n][0]:"Abidjan";
- return'<div class="card hnext"><div class="hnx"><span class="who">Mon voyage · '+n+" ville"+(n>1?"s":"")+" sur "+NCITY+'</span><b class="hnt">'+(n>=NCITY?"Tu as fait tout le tour du pays !":"Tu es à "+esc(cur)+". Prochaine étape : "+esc(nx[0])+".")+'</b><div class="bar" style="--c:#c92a42"><i style="width:'+Math.round(n/NCITY*100)+'%"></i></div></div>'+
- '<div class="hnb">'+(cl?'<button class="btn g hgo" data-a="lesson" data-p="'+esc(cl.id)+'"><span>'+(closestLesson()===cl?"Presque réussie, continue :":"Leçon conseillée :")+"</span><b>"+esc(cl.t)+"</b></button>":"")+'<button class="btn gh sm" data-a="voyage">Voir ma carte</button></div></div>'}
+ return'<div class="card hnext"><div class="hnh"><span class="who">Mon voyage · '+n+" ville"+(n>1?"s":"")+" sur "+NCITY+'</span><button class="hlnk" data-a="voyage">Voir ma carte ›</button></div><b class="hnt">'+(n>=NCITY?"Tu as fait tout le tour du pays !":"Tu es à "+esc(cur)+". Prochaine étape : "+esc(nx[0])+".")+'</b><div class="bar" style="--c:#c92a42"><i style="width:'+Math.round(n/NCITY*100)+'%"></i></div>'+
+ (cl?'<button class="btn g hgo" data-a="lesson" data-p="'+esc(cl.id)+'"><span>'+(closestLesson()===cl?"Presque réussie, continue :":"Leçon conseillée :")+"</span><b>"+esc(cl.t)+"</b></button>":"")+"</div>"}
 function coinTiles(){const nA=albumN()>(ST.albSeen||0)?'<i class="nb">nouveau</i>':"";const nT=TALES.filter(t=>tripN()>=t.min).length;const nTr=TRO.filter(t=>(ST.tro||{})[t[0]]).length;
  const tile=(a,ic,t,sub,badge)=>'<button class="card ftile" data-a="'+a+'"><span class="fic">'+ic+"</span><b>"+t+'</b><span class="small muted">'+sub+"</span>"+(badge||"")+"</button>";
  return'<div class="ftiles sm">'+tile("jeux","🎮","Jeux","5 jeux")+tile("dress","🎀","Kalou",wallet()+" ★")+tile("album","📒","Album",albumN()+" / "+ALBUM.length,nA)+tile("trophees","🏆","Trophées",nTr+" / "+TRO.length)+tile("contes","📖","Contes",nT+" à lire",nT>(ST.talesSeen||0)?'<i class="nb">nouveau</i>':"")+"</div>"}
@@ -2701,9 +2725,10 @@ function homeV0(){const nm=esc(ST.name||"championne");const td=ST.day.d===today(
  const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":"Prête pour réviser ? Je te pose des questions sur tes leçons !";
  const top=(!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>');
  const hero='<section class="card hh"><div class="kal hhk" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div><div class="hht"><h1 class="cur">Bonjour '+nm+' !</h1><div class="hhp"><span class="pill grade">'+esc(grade())+'</span><span class="pill">'+IC.star(20)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+"</span>"+'</div><div class="bubble">'+esc(msg)+"</div></div></section>";
- const subj='<h2 class="cur hsec">Mes matières</h2><div class="subjs">'+SORDER.map((s,i)=>{const m=subjMastery(s);return'<button class="card subj" style="--c:'+SUBJ[s].c+';--i:'+i+'" data-a="subj" data-p="'+s+'">'+SIC[s]+'<b>'+SUBJ[s].n+'</b><span class="small muted">'+m.n+" leçons · "+m.done+" travaillées</span><div class=\"bar\" style=\"--c:"+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></button>'}).join("")+"</div>";
+ const subj='<h2 class="cur hsec">Mes matières</h2><div class="subjs">'+SORDER.map((s,i)=>{const m=subjMastery(s);return'<button class="card subj" style="--c:'+SUBJ[s].c+';--i:'+i+'" data-a="subj" data-p="'+s+'">'+SIC[s]+'<b>'+SUBJ[s].n+'</b><span class="small muted">'+m.done+" sur "+m.n+" leçon"+(m.n>1?"s":"")+"</span><div class=\"bar\" style=\"--c:"+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></button>'}).join("")+"</div>";
  const res=resumeCard();
- return top+hero+'<div class="hgrid"><div class="hcl">'+(res?'<div class="a-res">'+res+"</div>":"")+'<div class="a-next">'+nextCard()+'</div><div class="a-subj">'+subj+'</div></div><div class="hcr"><div class="a-top">'+defiCard()+misCard()+'</div><aside class="a-side">'+coinTiles()+"</aside></div></div>"}
+ const dm=defiCard()+misCard();
+ return top+hero+'<div class="hg3"><div class="htoday">'+(res?'<div class="a-res">'+res+"</div>":"")+nextCard()+'<div class="hstk">'+dm+'</div></div><div class="hfun">'+coinTiles()+'</div><div class="hsubj">'+subj+"</div></div>"}
 function subjV(s){const S=SUBJ[s];const ls=LESSONS.filter(l=>l.s===s).sort((a,b)=>(b.d||"").localeCompare(a.d||""));const doms=[...new Set(ls.map(l=>l.dom))];
  return '<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><div class="row">'+SIC[s]+'<h1 class="cur" style="flex:1">'+S.n+'</h1></div>'+
  '<button class="btn big" style="margin-top:14px;--btn:'+S.c+';--btnD:color-mix(in srgb,'+S.c+' 70%,#000)" data-a="mixs" data-p="'+s+'">Quiz '+(/^[AEÉIOUY]/.test(S.n)?"d'":"de ")+esc(S.n)+' (10 questions)</button>'+

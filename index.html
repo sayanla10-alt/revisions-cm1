@@ -334,6 +334,7 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .sva .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;margin-top:2px}.sva.ok .ic{background:var(--green)}.sva.ko .ic{background:var(--red)}.sva p{margin:0}.sva .q{font-weight:600;line-height:1.35}.svbad{color:var(--red);text-decoration:line-through}
 .svs .pdet{margin-top:4px}.svs .pdet>summary{font-size:15px;min-height:40px}.svopt{margin-top:18px}.svopt>summary{justify-content:center}
 .cjt{display:grid;grid-template-columns:auto auto;gap:8px 3px;justify-content:center;align-items:center;margin:4px auto;font:700 22px/1.2 Andika,sans-serif}.cjr{display:contents}.cjs{white-space:nowrap;text-align:right}.fd.wide.cje{width:110px;font-size:21px;text-align:left;padding:0 6px;letter-spacing:0}.fd.wide.cje.cjf{width:170px;margin-left:6px}.fwrap .cjr .fdv{min-width:60px;text-align:left;padding:0 6px}
+.pps{font:700 22px/2 Andika,sans-serif;text-align:center;margin:6px 0}.pps b{color:var(--blue)}.fd.wide.ppi{width:84px;margin:0 2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1113,7 +1114,9 @@ const ACCORD=[
  ["J'aime les histoires ___ (raconter) par grand-père.","racontées","Sans auxiliaire, le participe passé s'accorde comme un adjectif avec le nom : les histoires → racontées.",2]];
 const ACCL=["avec être","avec avoir","sans auxiliaire","avec avoir, COD placé avant"];
 function accordItem(deep){const pool=ACCORD.filter(a=>deep||a[3]!==3);const[s,a,x]=pick(pool);const full=s.replace("___",a).replace(/ \([^)]*\)/,"");
- return{kind:"text",full,q:"Dictée : écoute et écris le participe passé bien accordé. "+s,say:"Écoute bien. "+full+" . Écris le participe passé bien accordé.",a,at:a,x,strict:true,blank:true,_lid:"f-ortho-pp"}}
+ const inf=((s.match(/\(([^)]+)\)/)||[])[1]||"").toLowerCase();let n=0;while(n<inf.length&&n<a.length&&inf[n]===a[n].toLowerCase())n++;n=Math.min(n,a.length-1);if(n<1)n=Math.min(1,a.length-1);const stem=a.slice(0,n),rest=a.slice(n);
+ const[s1,s2]=s.split("___");const lay='<p class="pps">'+esc(s1)+'<b>'+esc(stem)+'</b><input class="fd wide cje ppi" data-k="0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="fin du participe passé">'+esc(s2)+"</p>";
+ return{kind:"fields",ftxt:true,fstem:[stem],fa:[rest],lay,full,q:"Dictée : écoute et complète le participe passé bien accordé.",say:"Écoute bien. "+full+" . Complète le participe passé bien accordé.",at:a,x,_lid:"f-ortho-pp"}}
 function dicteeGen(key,id){return L=>{if(!key&&Math.random()<.32)return accordItem((L||2)>=3);let s,a,x,lid;const r=key?0:Math.random();
  if(key||r<.62){const k=key||pick(["mais","cetait","la","ces"]);[s,a,x]=pick(HOMO[k].it);lid=id||{mais:"f-ortho-mais",cetait:"f-ortho-cetait",la:"f-ortho-la",ces:"f-ortho-ces"}[k]}
  else if(r<.8){const h=pick(HOMN);s=h[0];a=h[1];x=h[3];lid="f-voc-homonymes"}
@@ -2146,7 +2149,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=66;
+const APPV=67;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';

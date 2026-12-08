@@ -1717,7 +1717,7 @@ function ecCheck(it,raw,ans){
   else{const st=b.replace(/e$/,"");const SF=["eur","euse","ier","iere","ien","ienne","iste","ant","ante","age","ement","ment","ette","et","erie","ure","ard","on","eurs","euses"];if(r.startsWith(st)&&SF.some(x=>r===st+x||r===st+x+"s"))return{ok:false,frac:.5,msg:"Ton suffixe est bien ajouté, mais « "+String(raw).trim()+" » ne répond pas à la consigne. Réponses justes : "+ex+"."}}
   return{ok:false,msg:"Réponses justes : "+ex+"."}}
  if(it.loose){const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\s'’\-.]/g,"");const ok=[it.a,...(it.alts||[])].some(x=>n(x)===n(raw));return ok?{ok:true}:{ok:false,msg:raw?"Tu as écrit « "+raw+" ». On écrit : « "+it.a+" ».":""}}
- if(it.intOnly){const v=raw.replace(/[\s.  ]/g,"");return{ok:/^\d+$/.test(v)&&+v===it.a}}
+ if(it.intOnly){const v=raw.toLowerCase().replace(/[\s.  ]/g,"").replace(/(f|fcfa|cfa|francs?|frs?|kg|kilogrammes?|km|kilomètres?|kilometres?|jours?|j)$/,"");return{ok:/^\d+$/.test(v)&&+v===it.a}}
  return null}
 /* ---- affichage ---- */
 function ecAnsHtml(it,a){if(it.kind==="multi"){const s=new Set(ecArr(a));return'<p class="small muted" style="margin:4px 0">Touche toutes les bonnes réponses (touche encore pour enlever).</p><div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(s.has(i)?" sel":"")+'" data-a="exmulti" data-p="'+i+'">'+rt(o)+"</button>").join("")+"</div>"}
@@ -2275,7 +2275,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=85;
+const APPV=87;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2320,7 +2320,13 @@ const SCICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:1930
 const SCCH=12000;
 const scTopic=(pair,suf)=>pair.split(".")[0]+"-"+suf;
 async function scPost(pair,suf,obj){const k=await svKey(pair);const body=await svEnc(obj,k);await fetch("https://ntfy.sh/"+scTopic(pair,suf),{method:"POST",body,mode:"no-cors"})}
-function scWaitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,5000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
+/* on n'attend plus la fin complète de la recherche d'adresses : dès qu'on a l'adresse publique (ou 2,5 s au plus), on envoie */
+function scWaitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();let done=false,t2=null;const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(t2);r()};const t=setTimeout(fin,2500);
+ pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete")fin()});
+ pc.addEventListener("icecandidate",e=>{if(!e.candidate)fin();else if(/ typ srflx/.test(e.candidate.candidate)&&!t2)t2=setTimeout(fin,250)})})}
+/* préparation dès la page Suivi : bibliothèque et connexion au serveur prêtes avant de toucher « Voir son écran » */
+function scWarm(){if(SV.pub||document.visibilityState!=="visible")return;if(SC.warmAt&&Date.now()-SC.warmAt<60000)return;SC.warmAt=Date.now();try{scProbe()}catch(e){}
+ const N=SC.net||{};if(N.ws===false)return;pjLoad().then(()=>pjParent()).catch(()=>{})}
 /* envoi découpé (les gros écrans dépassaient la taille maximale d'un message) */
 function scTx(dc,obj){if(!dc||dc.readyState!=="open")return false;const s=JSON.stringify(obj);try{if(s.length<=SCCH){dc.send(s);return true}
  const id=Math.random().toString(36).slice(2,9),n=Math.ceil(s.length/SCCH);for(let i=0;i<n;i++)dc.send(JSON.stringify({k:"c",id,i,n,d:s.slice(i*SCCH,(i+1)*SCCH)}));return true}catch(e){return false}}
@@ -2370,7 +2376,7 @@ function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()
    if((VIEW.v==="suivi"||VIEW.v==="ecran")&&(Date.now()-(SV.watchSent||0)>5*60000||(ph&&Date.now()-(SV.phReq||0)>4*60000))){SV.watchSent=Date.now();if(ph)SV.phReq=Date.now();scPost(pr,"ctl",{k:"watch",ph:ph?1:0,t:Date.now()}).catch(()=>{SV.watchSent=0;if(ph)SV.phReq=0})}
    else if(!ph&&SV.phReq){const r0=SV.phReq;SV.phReq=0;if(Date.now()-r0<6*60000)scPost(pr,"ctl",{k:"watch",ph:0,t:Date.now()}).catch(()=>{})}
    if(ph)phSub(pr);else if(SC.phs&&!(SC.want&&VIEW.v==="ecran"&&!SC.live))phUnsub();
-   if(VIEW.v==="ecran"&&!SC.live)scPaint()}}
+   if(VIEW.v==="ecran"&&!SC.live)scPaint();if(VIEW.v==="suivi")scWarm()}}
   /* parent : surveillance de la connexion */
   if(SC.want&&VIEW.v!=="ecran"){SC.want=false;scStop(true);return}
   if(SC.want&&SC.live&&Date.now()-SC.lastMsg>9000)scLost("");
@@ -2432,6 +2438,7 @@ async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(documen
  scProbe();const N=SC.net||{};const w=scWay();let way=SC.away?"pj":SC.tries>8?w:(SC.tries%2===1?w:(w==="pj"?"nt":"pj"));
  if(N.ws===false&&N.udp===false||SC.away&&N.ws===false){scPaint();SC.retryT=setTimeout(scAttempt,60000);return}
  if(scSameNet()&&N.udp!==false&&!SC.away)way=SC.tries%3===0&&N.ws!==false?"pj":"nt";
+ if(SC.tries===1&&!SC.away&&N.ws!==false&&SC.pp&&SC.pp.open&&!SC.pp.disconnected&&!SC.pp.destroyed)way="pj";
  if(N.ws===false)way="nt";else if(N.udp===false)way="pj";SC.way=way;
  if(way==="pj"){const tag={pj:1,close(){}};SC.pc=tag;SC.id="";pjAttempt(tag);return}
  const mic=await scUnmask(SC.lan||SC.tries%2===0);if(!SC.want){scRelease(mic);return}
@@ -2453,7 +2460,7 @@ function scLost(msg){SC.live=false;scClosePc();if(!SC.want)return;clearTimeout(S
  if(SC.away){if(msg)SC.st=msg;scPaint();SC.retryT=setTimeout(scAttempt,scWay()==="pj"?10000:60000);return}
  if(SC.tries>=8){SC.st="L'écran de la tablette n'est pas disponible pour le moment. Il apparaîtra dès qu'elle ouvrira l'application.";scPaint();SC.retryT=setTimeout(scAttempt,scWay()==="pj"?20000:60000);return}
  const d=[1,2,3,5,8,12,15,20][Math.min(SC.tries,7)];SC.st="";scPaint();SC.retryT=setTimeout(scAttempt,d*1000)}
-function scStop(silent){clearTimeout(SC.retryT);SC.want=false;phUnsub();try{SC.pp&&SC.pp.destroy()}catch(e){}SC.pp=null;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
+function scStop(silent){clearTimeout(SC.retryT);SC.want=false;SC.warmAt=0;phUnsub();try{SC.pp&&SC.pp.destroy()}catch(e){}SC.pp=null;try{SC.les&&SC.les.close()}catch(e){}SC.les=null;scClosePc();SC.live=false;if(!silent){SC.html="";SC.st="";SC.ver=0}}
 function scCand(sdp){const c={host:0,srflx:0,relay:0,mdns:0};String(sdp||"").split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ \d+ (\w+) \d+ (\S+) \d+ typ (\w+)/i);if(m){c[m[3]]=(c[m[3]]||0)+1;if(/\.local$/.test(m[2]))c.mdns++}});return c.host+" local"+(c.mdns?" (masqué)":"")+", "+c.srflx+" public"+(c.relay?", "+c.relay+" relais":"")}
 function scDiag(){const d=SC.dg;if(!d)return"";const ice={new:"en attente",checking:"recherche d'un chemin…",connected:"établie ✓",completed:"établie ✓",disconnected:"coupée",failed:"impossible ✗",closed:"fermée"}[d.ice]||"pas commencée";
  return"Essai n° "+d.n+"<br>1. Demande envoyée à la tablette : "+(d.offer===1?"oui ✓":d.offer===-1?"échec ✗ ("+esc(d.err)+")":"en cours…")+"<br>2. Réponse de la tablette : "+(d.answer?"reçue ✓":"pas encore")+"<br>3. Adresses de cet appareil : "+(d.loc||"…")+"<br>4. Adresses de la tablette : "+(d.rem||"…")+"<br>5. Liaison directe : "+ice}
@@ -2555,7 +2562,7 @@ function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const v
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
 
 /* ============ JEUX ET RÉCOMPENSES ============ */
 /* ---- données ---- */

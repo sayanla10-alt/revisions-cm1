@@ -2275,7 +2275,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=83;
+const APPV=84;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -3136,7 +3136,7 @@ const ACT={
  testvoice:()=>speak("Bonjour "+(ST.name||"")+" ! Je suis Kalou. Le Professeur et moi, on révise avec toi !",true),
  analyze:()=>analyze(),savepending:()=>savePending(),cancelpending:()=>{PENDING=null;render()},
  dellesson:async(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer ?";return}if(CAP.db){try{await CAP.db.collection("lessons").doc(p).delete()}catch(e){toast("Suppression impossible.")}}else{EXTRA=EXTRA.filter(l=>l.id!==p);try{localStorage.setItem(LS+"-extra",JSON.stringify(EXTRA))}catch(e){}rebuild();render()}},
- reset:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer l'effacement";return}const keep={name:ST.name,voice:ST.voice,rate:ST.rate,sound:ST.sound,theme:ST.theme,vname:ST.vname,pinh:ST.pinh};ST=Object.assign({stars:0,streak:0,lastDay:"",day:{d:"",stars:0},les:{},trip:[],flown:0,err:{},compos:[],updated:0},keep);save();toast("Progrès effacés.");render()}
+ reset:(p,b)=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer l'effacement";return}const keep={name:ST.name,sexe:ST.sexe,voice:ST.voice,rate:ST.rate,sound:ST.sound,theme:ST.theme,vname:ST.vname,pinh:ST.pinh};ST=Object.assign({stars:0,streak:0,lastDay:"",day:{d:"",stars:0},les:{},trip:[],flown:0,err:{},compos:[],updated:0},keep);save();toast("Progrès effacés.");render()}
 };
 Object.assign(ACT,{
  shopt:p=>{const[k,i]=String(p).split(":").map(Number);EX.ans[k]=EX.ans[k]===i?null:i;document.querySelectorAll('#shq'+k+' [data-a="shopt"]').forEach(b=>b.classList.toggle("sel",+b.dataset.p.split(":")[1]===EX.ans[k]));shMark(k);tone([[520,0,.06,"sine",.06]])},

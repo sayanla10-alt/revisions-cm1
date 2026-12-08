@@ -1911,6 +1911,12 @@ function buildExam(k,per){const C=COMPO[k];const days=(PERIODS.find(x=>x[0]===pe
     if(c&&c.kind!=="defi"&&!seen.has(c.q+"|"+c.at)){it=l?tagItem(c,l):c}}
    if(it){seen.add(it.q+"|"+it.at);it.sec=name;it.si=si+1;items.push(it)}}});
  return{k,per,items,ans:items.map(()=>null),i:0,end:Date.now()+C.min*60000,done:false,warned:false,quit:false}}
+/* temps de composition arrêté quand l'élève sort (menu « Sortir », autre page, application en arrière-plan) */
+function exLeft(){return EX?EX.end-(EX.pz||Date.now()):0}
+function exHold(){if(EX&&!EX.done&&!EX.pz)EX.pz=Date.now()}
+function exUnhold(){if(EX&&EX.pz){EX.end+=Date.now()-EX.pz;EX.pz=0}}
+function exPauseNow(){if(!EX||EX.done)return;exSave();const o={k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,exLeft()),marks:EX.marks||{},at:Date.now()};try{localStorage.setItem(EXK,JSON.stringify(o))}catch(e){return}exModalClose();exStopAll();EX.done=true;EX=null;toast("Composition mise de côté, le temps est arrêté. Reprends-la quand tu veux.")}
+document.addEventListener("visibilitychange",()=>{if(VIEW.v!=="exam"||!EX||EX.done)return;if(document.visibilityState==="hidden"){if(!EX.pz){exHold();EX.hz=1}}else if(EX.hz){EX.hz=0;if(!document.getElementById("exmodal"))exUnhold()}});
 function exSave(){if(!EX||COMPO[EX.k].school)return;const inp=$("#ain");if(inp&&inp.type!=="hidden")EX.ans[EX.i]=inp.value}
 function fmtLeft(ms){const s=Math.max(0,Math.round(ms/1000));return pad(Math.floor(s/60))+":"+pad(s%60)}
 function minTxt(m){return m===1?"une minute":m+" minutes"}
@@ -1921,7 +1927,7 @@ function timeMarks(left){const C=COMPO[EX.k];const tot=C.min*60000;EX.marks=EX.m
   const done=EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length,n=EX.items.length;
   const txt=k<=5?"Plus que "+minTxt(k)+" ! Prends le temps de te relire : vérifie tes calculs, tes accords et ta ponctuation"+(done<n?", et réponds aux questions oubliées.":". Tu peux encore corriger."):"Il te reste "+minTxt(k)+". Tu as répondu à "+done+" question"+(done>1?"s":"")+" sur "+n+". Continue, tu as le temps.";
   toast((k<=5?"⏰ ":"🕒 ")+txt,k<=5?9000:6000);const sayIt=(tries)=>{try{if(window.speechSynthesis&&speechSynthesis.speaking&&tries<25)return setTimeout(()=>sayIt(tries+1),1000)}catch(e){}speak(txt)};sayIt(0);break}}}
-function tick(){if(!EX||EX.done){clearInterval(EXT);EXT=null;return}const left=EX.end-Date.now();const t=$("#timer");if(t){t.lastChild.textContent=fmtLeft(left);t.classList.toggle("warn",left<300000)}
+function tick(){if(!EX||EX.done){clearInterval(EXT);EXT=null;return}if(EX.pz)return;const left=exLeft();const t=$("#timer");if(t){t.lastChild.textContent=fmtLeft(left);t.classList.toggle("warn",left<300000)}
  timeMarks(left);if(left<=0){exSave();submitExam(true)}}
 /* ====== FEUILLE DE COMPOSITION (comme à l'école) ====== */
 function shStrip(q){return String(q).replace(/^Pose et effectue : /,"").replace(/^Mets le signe <, > ou = : /,"")}
@@ -1940,7 +1946,7 @@ function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep
   if(it.text&&it.text.t!==txt){txt=it.text.t;h+='<div class="dtext shtxt"><b>Texte : '+esc(it.text.t)+"</b>"+it.text.b.split("\n").map(p=>"<p>"+esc(p)+"</p>").join("")+"</div>"}
   if(it.sec!==sec){sec=it.sec;n=0;const pts=EX.items.filter(x=>x.sec===sec).reduce((s,x)=>s+(x.pts||1),0);h+='<h4 class="shsec"><span>'+esc(sec.replace(/^[^·]*· /,""))+'</span><span class="shpts">'+frn(pts)+" pts</span></h4>"}
   n++;const lt=/^[a-z]\) /.test(it.q);h+='<div class="shq" id="shq'+k+'">'+(it.vis&&(EX.items[k-1]||{}).vis!==it.vis?it.vis:"")+'<div class="shqt">'+(lt?"":"<b>"+n+")</b> ")+rt(shStrip(it.q))+(it.pts?' <span class="shp">('+frn(it.pts)+" pt"+(it.pts>1?"s":"")+")</span>":"")+"</div>"+shAns(it,k)+"</div>"});
- return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(exLeft()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+"<span>"+fmtLeft(exLeft())+'</span></span><span class="pill" id="shcount">'+shCount()+" / "+EX.items.length+"</span></div>"+
  '<div class="card feuille"><div class="fh"><span class="fname">'+esc(ST.name||"Mon nom")+'</span><span class="fdate">'+shDate()+'</span></div><div class="ftitle"><span class="cur">'+esc(C.n)+'</span><span class="fnote">… / '+C.bar+"</span></div>"+h+
  '<button class="btn gh sm" data-a="shclrall" style="margin-top:18px">Tout effacer et recommencer</button><button class="btn g big" data-a="exsubmit" style="width:100%;margin-top:12px">Rendre ma copie</button></div>'}
 function shFieldsHtml(it,a,r){let v=[];try{v=JSON.parse(a)||[]}catch(e){}const bad=new Set((r&&r.bad)||[]);return'<div class="fwrap">'+it.lay.replace(/<input class="fd[^"]*" data-k="(\d+)"[^>]*>/g,(m,n)=>'<span class="fd fdv '+(bad.has(+n)?"ko":"ok")+'">'+esc(v[+n]||"")+"</span>")+"</div>"}
@@ -1964,7 +1970,7 @@ function examV(){if(COMPO[EX.k].school)return sheetV();const it=EX.items[EX.i];c
  if(it.kind==="multi"||it.kind==="match")ans=ecAnsHtml(it,a);
  else if(it.kind==="qcm")ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt'+(a===i?" sel":"")+'" data-a="exopt" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>";
  else{const ta=it.kind==="open"||it.kind==="dict"||it.kind==="redac";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp'+(it.kind!=="open"?" big":"")+'" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Ta réponse…")+'">'+esc(a||"")+'</textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">')+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
- return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(EX.end-Date.now()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(EX.end-Date.now())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
+ return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(exLeft()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(exLeft())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+C.c+';flex:1 1 auto">'+(C.school?esc(it.sec)+(it.pts?" · "+frn(it.pts)+" pt"+(it.pts>1?"s":""):""):"Exercice "+it.si+" : "+esc(it.sec))+'</span>'+(canSpeak()?'<button class="ib" data-a="exsay" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+(it.text?ecTextHtml(it,!(EX.items[EX.i-1]||{}).text||(EX.items[EX.i-1]||{}).text.t!==it.text.t):"")+(it.vis||"")+'<div class="qtext">'+rt(it.q)+'</div>'+ans+'</div>'+
  '<div class="row exnav"><button class="btn gh" data-a="exprev"'+(EX.i?"":" disabled")+'>Précédent</button>'+(last?"":'<button class="btn" data-a="exnext">Suivant</button>')+'</div>'+
  '<div class="grid-q">'+EX.items.map((x,k)=>'<button class="qn'+(EX.ans[k]!=null&&String(EX.ans[k]).trim()!==""?" done":"")+(k===EX.i?" cur":"")+'" data-a="exgo" data-p="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+"</button>").join("")+'</div>'+
@@ -2047,7 +2053,7 @@ const CITIES=[
  ["Abidjan",5.36,-4.01,"Tu as fait le tour de la Côte d'Ivoire ! Bravo, grande exploratrice !",-14,8]];
 const NCITY=CITIES.length-1;
 const proj=(lat,lon)=>[Math.round((lon+8.9)*100*Math.cos(7.5*Math.PI/180)),Math.round((11-lat)*100)];
-function lmastered(id){const s=ST.les[id];if(!s||!s.h)return false;const h=s.h.slice(-10);return h.length>=5&&h.split("").filter(c=>c==="1").length/h.length>=.8}
+function lmastered(id){const s=ST.les[id];if(!s||!s.h)return false;const h=s.h.slice(-10);return h.length>=5&&h.split("").filter(c=>c==="1").length/h.length>.8}
 function tripN(){return Math.min((ST.trip||[]).length,NCITY)}
 function updateTrip(){ST.trip=ST.trip||[];const before=tripN();for(const l of LESSONS)if(lmastered(l.id)&&!ST.trip.some(t=>t.id===l.id))ST.trip.push({id:l.id,d:today()});const after=tripN();const r=[];for(let i=before+1;i<=after;i++)r.push(i);return r}
 function closestLesson(){let b=null,bv=-1;for(const l of LESSONS){if((ST.trip||[]).some(t=>t.id===l.id))continue;const s=ST.les[l.id];if(!s||!s.h)continue;const h=s.h.slice(-10);const v=h.split("").filter(c=>c==="1").length/Math.max(5,h.length);if(v>bv){bv=v;b=l}}return b}
@@ -2150,11 +2156,11 @@ function tripLine(){const n=tripN();if(n>=NCITY)return'<span class="tline">Tu as
 function tripCard(){const n=tripN();const cur=CITIES[n];const nx=CITIES[n+1];const cl=closestLesson();
  return'<div class="card trip"><div class="tripmap" data-a="voyage">'+mapSVG({labels:false})+'</div><div class="stack" style="margin-top:0"><span class="who">Mon voyage en Côte d\'Ivoire</span><h2 class="cur" style="margin:0">'+(n?"Tu es à "+esc(cur[0])+" !":"Départ : Abidjan")+'</h2>'+
  '<div><div class="row" style="justify-content:space-between"><span class="small muted">'+n+" ville"+(n>1?"s":"")+" visitée"+(n>1?"s":"")+" sur "+NCITY+'</span>'+(ST.streak>1?'<span class="chip mid">'+ST.streak+" jours de suite</span>":"")+'</div><div class="bar" style="--c:#c92a42;margin-top:6px"><i style="width:'+Math.round(n/NCITY*100)+'%"></i></div></div>'+
- (nx?'<p style="margin:0"><b>Prochaine étape : '+esc(nx[0])+'.</b> Pour y aller, réussis une leçon : au moins 8 bonnes réponses sur 10.</p>'+(cl?'<button class="btn sm g" data-a="lesson" data-p="'+esc(cl.id)+'">Presque réussie : '+esc(cl.t)+'</button>':""):'<p style="margin:0"><b>Tu as fait tout le tour du pays !</b></p>')+
+ (nx?'<p style="margin:0"><b>Prochaine étape : '+esc(nx[0])+'.</b> Pour y aller, réussis une leçon : plus de 80 % de bonnes réponses (par exemple 9 sur 10).</p>'+(cl?'<button class="btn sm g" data-a="lesson" data-p="'+esc(cl.id)+'">Presque réussie : '+esc(cl.t)+'</button>':""):'<p style="margin:0"><b>Tu as fait tout le tour du pays !</b></p>')+
  '<button class="btn sm gh" data-a="voyage">Voir ma carte</button></div></div>'}
 function cityCards(list){if(!list||!list.length)return"";return list.slice(-3).map(i=>{const c=CITIES[i];return'<div class="card citycard burst"><div class="row" style="gap:10px"><svg width="30" height="36" viewBox="-17 -44 34 46" aria-hidden="true"><path d="M0,0C-16,-22,-16,-40,0,-42C16,-40,16,-22,0,0Z" fill="#c92a42"/><circle cy="-28" r="7" fill="#fff"/></svg><b style="font-size:19px;flex:1">'+(i===NCITY?"Retour à Abidjan : le tour est fini !":"Nouvelle ville : "+esc(c[0])+" !")+'</b></div><p style="margin:8px 0 0">'+esc(c[3])+"</p>"+kingsFor([i]).map(k=>'<p style="margin:8px 0 0"><b>Tu découvres aussi le '+esc(KINGS[k][0].replace(/^Royaume/,"royaume"))+" !</b></p>").join("")+"</div>"}).join("")+'<button class="btn gh" data-a="voyage">Voir Kalou s\'envoler sur la carte</button>'}
 function voyageV(){const n=tripN();const sel=VIEW.city!=null&&VIEW.city<=n?VIEW.city:n;const c=CITIES[sel];const kg=VIEW.king;const nk=KINGS.filter((k,i)=>kOpen(i)).length;
- return'<h1 class="cur center">Mon voyage</h1><p class="center muted" style="margin-top:0">Chaque leçon réussie te fait avancer d\'une ville. Touche une ville visitée ou un royaume pour les redécouvrir.</p>'+
+ return'<h1 class="cur center">Mon voyage</h1><p class="center muted" style="margin-top:0">Chaque leçon très bien réussie (plus de 80 % de bonnes réponses) te fait avancer d\'une ville. Touche une ville visitée ou un royaume pour les redécouvrir.</p>'+
  '<div class="card mapcard">'+mapSVG({click:true,sel:kg!=null?-1:sel,king:kg})+'<div class="legend"><span><i></i>'+(n+1)+' ville'+(n?"s":"")+' visitée'+(n?"s":"")+'</span><span><i class="k"></i>'+nk+' royaume'+(nk>1?"s":"")+' découvert'+(nk>1?"s":"")+' sur '+KINGS.length+'</span></div></div>'+(kg!=null?kingCard(kg):
  '<div class="card citycard" style="margin-top:12px"><span class="who">'+(sel===0?"Point de départ":"Ville "+sel+" sur "+NCITY)+'</span><div class="row" style="justify-content:space-between"><b style="font-size:21px">'+esc(c[0])+'</b>'+(canSpeak()?'<button class="ib" data-a="cityspeak" data-p="'+sel+'" aria-label="Écouter">'+IC.spk+"</button>":"")+'</div>'+(sel<NCITY&&CINFO[c[0]]?cityFiche(c[0]):'<p style="margin:6px 0 0">'+esc(c[3])+'</p>')+'</div>')+
  (n<NCITY?'<p class="center" style="margin-top:14px"><b>Prochaine étape : '+esc(CITIES[n+1][0])+'</b> · encore '+(NCITY-n)+" ville"+(NCITY-n>1?"s":"")+" pour faire le tour du pays.</p>":"")}
@@ -2195,7 +2201,7 @@ async function svFlush(){SV.timer=0;if(!SV.pub||!SV.q.length)return;const c=svCo
  if(SV.q.length&&!SV.timer)SV.timer=setTimeout(svFlush,svWatched()?6000:150000)}
 function svSnap(){if(!SV.pub||VIEW.v==="suivi")return;const v=VIEW.v;let o;
  if(v==="quiz"&&Q&&Q.items[Q.i]){const it=Q.items[Q.i];o={e:"q",ti:Q.title||"Quiz",i:Q.i+1,n:Q.items.length,q:svClip(it.q,170)}}
- else if(v==="exam"&&EX&&EX.items[EX.i]){const it=EX.items[EX.i];o={e:"q",ex:1,ti:"Composition · "+COMPO[EX.k].n,i:EX.i+1,n:EX.items.length,q:svClip(it.q,170),left:Math.max(0,EX.end-Date.now()),done:EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length}}
+ else if(v==="exam"&&EX&&EX.items[EX.i]){const it=EX.items[EX.i];o={e:"q",ex:1,ti:"Composition · "+COMPO[EX.k].n,i:EX.i+1,n:EX.items.length,q:svClip(it.q,170),left:Math.max(0,exLeft()),done:EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length}}
  else if(v==="end"&&Q){const n=Q.items.length,ok=Q.res.filter(Boolean).length;o={e:"end",ti:Q.title||"Quiz",ok,n,part:Q.partial?1:0}}
  else if(v==="examres"&&EX){o={e:"end",ex:1,ti:"Composition · "+COMPO[EX.k].n,ok:EX.ok,n:EX.items.length,note:EX.note,men:mention(EX.note),part:EX.partial?1:0}}
  else{const l=v==="lesson"?byId(VIEW.id):null;o={e:"view",v,ti:l?l.t:v==="subj"&&SUBJ[VIEW.s]?SUBJ[VIEW.s].n:""}}
@@ -2280,7 +2286,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=88;
+const APPV=90;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2560,7 +2566,7 @@ function scTap(x,y){const f=document.getElementById("scframe");if(!f)return;cons
 function rt(s){return esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(m,a,b)=>'<span class="fr"><span>'+a+"</span><span>"+b+"</span></span>").replace(/___/g,'<span class="blank">?</span>')}
 function ruleHtml(r){const lines=String(r||"").split("\n");let h="",inL=false;for(const ln of lines){const t=ln.trim();if(!t)continue;if(t.startsWith("•")){if(!inL){h+="<ul>";inL=true}h+="<li>"+rt(t.replace(/^•\s*/,""))+"</li>"}else{if(inL){h+="</ul>";inL=false}h+="<p>"+rt(t)+"</p>"}}return h+(inL?"</ul>":"")}
 function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,ms||3500)}
-function go(v){stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
+function go(v){if(VIEW.v==="exam"&&v&&v.v!=="exam"&&EX&&!EX.done)exPauseNow();stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
@@ -2651,7 +2657,7 @@ var MEMT={
  petits:{n:"Les petits des animaux",pairs:[["éléphant","éléphanteau"],["chat","chaton"],["lion","lionceau"],["poule","poussin"],["chèvre","chevreau"],["cheval","poulain"],["vache","veau"],["canard","caneton"],["mouton","agneau"],["chien","chiot"]]},
  tables:{n:"Les tables",pairs:null}};
 var MISP=[
- {k:"lesson",n:1,t:"Réussis une leçon (au moins 8 sur 10)",c:"1 leçon réussie",s:1},
+ {k:"lesson",n:1,t:"Réussis une leçon (plus de 80 %)",c:"1 leçon réussie",s:1},
  {k:"ok",n:10,t:"Donne 10 bonnes réponses",c:"bonnes réponses",s:1},
  {k:"ok",n:15,t:"Donne 15 bonnes réponses",c:"bonnes réponses",s:1},
  {k:"dict",n:1,t:"Fais une dictée",c:"1 dictée",s:1},
@@ -2987,7 +2993,7 @@ function finishQuiz(){qSaveClear();const lv0=level().name;const n=Q.items.length
  Q.lvlup="";Q.newCities=updateTrip();if(!Q.noHist)try{hSave(Q.title||"Quiz","quiz",Q.items.map((it,k)=>Q.res[k]===undefined?null:hItem(it,(Q.given||[])[k],(Q.rr||[])[k])).filter(Boolean))}catch(e){}try{funFinish(n,ok)}catch(e){}save();go({v:"end"})}
 function endV(){const n=Q.items.length,ok=Q.res.filter(Boolean).length,p=ok/n;const msg=p>=.9?"Magnifique ! Tu maîtrises très bien.":p>=.7?"Très bien ! Encore un petit effort.":p>=.5?"C'est bien, continue à t'entraîner.":"On va revoir ça ensemble, tu vas y arriver !";
  setTimeout(()=>{if(Q.newCities&&Q.newCities.length){SND.lvl()}else if(p>=.5)SND.end();if(p>=.7){confetti(70,innerWidth/2,innerHeight*.35);setTimeout(()=>confetti(50,innerWidth*.25,innerHeight*.3),350)}speak(ok+" sur "+n+". "+msg+(Q.newCities&&Q.newCities.length?" Bravo ! Tu avances jusqu'à "+CITIES[Q.newCities[Q.newCities.length-1]][0]+". "+CITIES[Q.newCities[Q.newCities.length-1]][3]:""))},250);
- return '<div class="card endsc stack"><div class="kal" style="max-width:220px;margin:0 auto">'+sparkles()+kalou("100%")+'</div><div class="score burst">'+ok+" / "+n+'</div><p class="muted" style="margin:-6px 0 0;font-weight:700">'+Math.round(p*100)+' % de bonnes réponses</p>'+(Q.partial?'<p class="note" style="margin:0">Tu as arrêté avant la fin : le score compte seulement les '+n+" question"+(n>1?"s":"")+" que tu as faites"+(Q.total?" (sur "+Q.total+")":"")+".</p>":"")+'<p class="row" style="justify-content:center;margin:0"><span class="pill">+'+(Q.stars+(Q.bonus||0))+" "+IC.star(20)+"</span>"+(Q.bonus?'<span class="pill">Sans faute : +3 bonus</span>':"")+'</p><p style="font-size:20px;margin:0">'+esc(msg)+'</p>'+(Q.newCities&&Q.newCities.length?cityCards(Q.newCities):(Q.back&&Q.back.v==="lesson"&&!lmastered(Q.back.id)?'<p class="note" style="margin:0">Pour réussir cette leçon et avancer sur ta carte : au moins 8 bonnes réponses sur 10.</p>':""))+
+ return '<div class="card endsc stack"><div class="kal" style="max-width:220px;margin:0 auto">'+sparkles()+kalou("100%")+'</div><div class="score burst">'+ok+" / "+n+'</div><p class="muted" style="margin:-6px 0 0;font-weight:700">'+Math.round(p*100)+' % de bonnes réponses</p>'+(Q.partial?'<p class="note" style="margin:0">Tu as arrêté avant la fin : le score compte seulement les '+n+" question"+(n>1?"s":"")+" que tu as faites"+(Q.total?" (sur "+Q.total+")":"")+".</p>":"")+'<p class="row" style="justify-content:center;margin:0"><span class="pill">+'+(Q.stars+(Q.bonus||0))+" "+IC.star(20)+"</span>"+(Q.bonus?'<span class="pill">Sans faute : +3 bonus</span>':"")+'</p><p style="font-size:20px;margin:0">'+esc(msg)+'</p>'+(Q.newCities&&Q.newCities.length?cityCards(Q.newCities):(Q.back&&Q.back.v==="lesson"&&!lmastered(Q.back.id)?'<p class="note" style="margin:0">Pour réussir cette leçon et avancer sur ta carte : plus de 80 % de bonnes réponses (par exemple 9 sur 10).</p>':""))+
  (Q.wrong.length&&!Q.retry?'<button class="btn big" data-a="retry">Corriger mes '+Q.wrong.length+" erreur"+(Q.wrong.length>1?"s":"")+"</button>":"")+
  '<button class="btn big g" data-a="again">Encore un quiz</button><button class="btn big gh" data-a="'+(Q.back&&ACT[Q.back.v]?Q.back.v:"home")+'" data-p="'+esc(Q.back&&(Q.back.id||Q.back.s)||"")+'">Retour</button></div>'}
 
@@ -3132,7 +3138,7 @@ const ACT={
  exopt:p=>{EX.ans[EX.i]=+p;document.querySelectorAll(".opt").forEach((b,i)=>b.classList.toggle("sel",i===+p));const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.add("done");tone([[520,0,.06,"sine",.06]])},
  exprev:()=>exGo(EX.i-1),exnext:()=>exGo(EX.i+1),exgo:p=>exGo(+p),exsay:()=>sayItem(EX.items[EX.i]),
  exsubmit:(p,b)=>{exSave();const miss=EX.ans.filter(a=>a==null||String(a).trim()==="").length;if(miss&&b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Il reste "+miss+" question"+(miss>1?"s":"")+" sans réponse. Rendre quand même ?";return}submitExam(false)},
- extime:()=>{const m=Math.max(0,Math.ceil((EX.end-Date.now())/60000));const t="Il te reste "+minTxt(m)+".";toast(t);speak(t,true)},hist:()=>go({v:"hist"}),...SVACT,histopen:p=>go({v:"histone",i:+p}),
+ extime:()=>{const m=Math.max(0,Math.ceil((exLeft())/60000));const t="Il te reste "+minTxt(m)+".";toast(t);speak(t,true)},hist:()=>go({v:"hist"}),...SVACT,histopen:p=>go({v:"histone",i:+p}),
  histredo:p=>{const[i,f]=String(p).split(":");const s=(ST.hist||[])[+i];if(!s)return;let its=s.items.filter(x=>(f!=="ko"||!x.ok)&&!ECNOQUIZ[x.kind]).map(x=>{const o=Object.assign({},x);delete o.given;delete o.ok;delete o.diff;delete o.msg;return o.kind==="qcm"?reshuffle(o):o});if(!its.length){toast("Cet exercice se revoit dans sa correction ci-dessous.");return}startQuiz(its,(f==="ko"?"Mes erreurs · ":"Je refais · ")+s.t,{v:"histone",i:+i});if(Q)Q.noHist=false},
  histsay:p=>{const[i,k]=String(p).split(":").map(Number);const it=((ST.hist||[])[i]||{items:[]}).items[k];if(it)kSay(corrSpeech(it,{msg:it.msg}),true)},
  corrsay:p=>{const k=+p;const it=EX&&EX.items[k];if(it)kSay(corrSpeech(it,EX.res[k]),true)},
@@ -3167,7 +3173,7 @@ function exDone(){return EX?EX.ans.filter(a=>a!=null&&!(Array.isArray(a)&&!a.len
 function exStopAll(){clearInterval(EXT);EXT=null;stopSpeak();stopMic();clearInterval(DREP);DREP=null}
 function exModal(){const old=document.getElementById("exmodal");if(old)old.remove();const n=exDone();const C=COMPO[EX.k];
  const m=document.createElement("div");m.id="exmodal";m.className="exmodal";
- m.innerHTML='<div class="card stack"><h3 style="margin:0"><b>Que veux-tu faire ?</b></h3><p class="small muted" style="margin:0">'+esc(C.n)+" · "+n+" réponse"+(n>1?"s":"")+" sur "+EX.items.length+" · il reste "+minTxt(Math.max(0,Math.ceil((EX.end-Date.now())/60000)))+'.</p>'+
+ m.innerHTML='<div class="card stack"><h3 style="margin:0"><b>Que veux-tu faire ?</b></h3><p class="small muted" style="margin:0">'+esc(C.n)+" · "+n+" réponse"+(n>1?"s":"")+" sur "+EX.items.length+" · il reste "+minTxt(Math.max(0,Math.ceil((exLeft())/60000)))+'.</p>'+
  '<button class="btn" data-a="exresume">Continuer la composition</button>'+
  '<button class="btn gh" data-a="expause">Sortir et reprendre plus tard</button>'+
  (n?'<button class="btn g" data-a="exnow">Rendre ma copie maintenant (corriger mes '+n+" réponse"+(n>1?"s":"")+")</button>":"")+
@@ -3175,9 +3181,9 @@ function exModal(){const old=document.getElementById("exmodal");if(old)old.remov
  document.body.appendChild(m)}
 function exModalClose(){const m=document.getElementById("exmodal");if(m)m.remove()}
 Object.assign(ACT,{
- exquit:()=>{exSave();exModal()},
- exresume:()=>exModalClose(),
- expause:()=>{exSave();exModalClose();const left=Math.max(60000,EX.end-Date.now());const o={k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left,marks:EX.marks||{},at:Date.now()};
+ exquit:()=>{exSave();exHold();exModal()},
+ exresume:()=>{exModalClose();exUnhold()},
+ expause:()=>{exSave();exModalClose();const left=Math.max(60000,exLeft());const o={k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left,marks:EX.marks||{},at:Date.now()};
   try{localStorage.setItem(EXK,JSON.stringify(o))}catch(e){toast("Impossible de garder la composition sur cet appareil.");return}
   exStopAll();EX.done=true;EX=null;go({v:"compo"});toast("Composition mise de côté. Tu pourras la reprendre ici.")},
  exnow:()=>{exSave();exModalClose();const idx=EX.ans.map((a,k)=>a!=null&&!(Array.isArray(a)&&!a.length)&&String(a).trim()!==""?k:-1).filter(k=>k>=0);if(!idx.length)return;
@@ -3194,7 +3200,7 @@ const QK="revisions-cm1-quiz";
 function qSaved(){try{const o=JSON.parse(localStorage.getItem(QK)||"null");if(o&&o.Q&&Date.now()-o.t<3*864e5)return o}catch(e){}return null}
 function qSaveClear(){try{localStorage.removeItem(QK)}catch(e){}}
 function qSave(){try{if(VIEW.v==="quiz"&&Q&&!Q.retry&&Q.items&&Q.items.length&&(Q.i>0||Q.res.some(x=>x!==undefined))){const c=Object.assign({},Q);delete c.autoT;localStorage.setItem(QK,JSON.stringify({Q:c,t:Date.now()}))}}catch(e){}}
-function exAuto(){try{if(VIEW.v==="exam"&&EX&&!EX.done){exSave();localStorage.setItem(EXK,JSON.stringify({k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,EX.end-Date.now()),marks:EX.marks||{},at:Date.now(),auto:1}))}}catch(e){}}
+function exAuto(){try{if(VIEW.v==="exam"&&EX&&!EX.done){exSave();localStorage.setItem(EXK,JSON.stringify({k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,exLeft()),marks:EX.marks||{},at:Date.now(),auto:1}))}}catch(e){}}
 function autoSaveAll(){qSave();exAuto()}
 setInterval(autoSaveAll,4000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSaveAll()});

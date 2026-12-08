@@ -419,6 +419,7 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 h1.cur.ptitle,.ptitle{text-align:center}
 @media(min-width:900px){.nav{display:grid!important;grid-template-columns:minmax(max-content,1fr) repeat(5,auto) minmax(0,1fr);justify-content:stretch;column-gap:6px}.nav::after{content:""}.nav .brand{margin-right:0;margin-left:28px;justify-self:start;padding-right:24px}}
 .sxseg{display:flex;gap:8px}.sxseg button{flex:1;min-height:48px;font-size:17px}
+.qtop:has(#timer){position:sticky;top:var(--navh,0px);z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin:-6px -8px 14px;padding:8px;border-radius:0 0 16px 16px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1532,9 +1533,13 @@ q:[["Que veut dire « assécher » ?",["Faire disparaître l'eau d'un endroit","
  ["L'eau du robinet est une eau…",["potable","salée","sale"]],
  ["Une personne qui a la diarrhée…",["se déshydrate rapidement","n'a jamais soif","grossit vite"]],
  ["Explique avec tes mots : qu'est-ce qu'une eau potable ?","Une eau qu'on peut boire sans danger",["boi|buv"]]]});
+/* hauteur du menu du haut (ordinateur) pour que le chronomètre de la composition reste visible juste dessous */
+function navH(){try{const n=document.querySelector(".nav");const h=n&&getComputedStyle(n).position==="sticky"?n.offsetHeight:0;document.documentElement.style.setProperty("--navh",h+"px")}catch(e){}}
+addEventListener("resize",navH);setTimeout(navH,300);
 /* ---- les grands nombres se séparent tout seuls par groupes de 3 chiffres pendant la saisie (espace fine) ---- */
 function grp3(v,yr){v=String(v).replace(/(\d)[\u202f\u00a0 ]+(?=\d)/g,"$1");
- return v.replace(/(^|[^\d,.])(\d{4,})/g,(m,p,d)=>(yr&&d.length<5)||d.length<4?m:p+d.replace(/\B(?=(\d{3})+(?!\d))/g," "))}
+ v=v.replace(/(^|[^\d,.])(\d{4,})/g,(m,p,d)=>(yr&&d.length<5)||d.length<4?m:p+d.replace(/\B(?=(\d{3})+(?!\d))/g," "));
+ return v.replace(/(\d[,.])(\d{4,})/g,(m,p,d)=>p+d.replace(/(\d{3})(?=\d)/g,"$1 "))}
 function grpItem(el){try{if(el.dataset.sk!=null&&typeof EX!=="undefined"&&EX)return EX.items[+el.dataset.sk];if(VIEW.v==="exam"&&EX)return EX.items[EX.i];if(Q)return Q.items[Q.i]}catch(e){}return null}
 document.addEventListener("input",e=>{const el=e.target;if(!el||el.tagName!=="INPUT"||el.maxLength===1)return;
  const im=el.getAttribute("inputmode");if(im!=="decimal"&&im!=="numeric")return;
@@ -2275,7 +2280,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=87;
+const APPV=88;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2562,7 +2567,7 @@ function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const v
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
 
 /* ============ JEUX ET RÉCOMPENSES ============ */
 /* ---- données ---- */

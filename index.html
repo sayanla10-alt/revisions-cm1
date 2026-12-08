@@ -1532,6 +1532,16 @@ q:[["Que veut dire « assécher » ?",["Faire disparaître l'eau d'un endroit","
  ["L'eau du robinet est une eau…",["potable","salée","sale"]],
  ["Une personne qui a la diarrhée…",["se déshydrate rapidement","n'a jamais soif","grossit vite"]],
  ["Explique avec tes mots : qu'est-ce qu'une eau potable ?","Une eau qu'on peut boire sans danger",["boi|buv"]]]});
+/* ---- les grands nombres se séparent tout seuls par groupes de 3 chiffres pendant la saisie (espace fine) ---- */
+function grp3(v,yr){v=String(v).replace(/(\d)[\u202f\u00a0 ]+(?=\d)/g,"$1");
+ return v.replace(/(^|[^\d,.])(\d{4,})/g,(m,p,d)=>(yr&&d.length<5)||d.length<4?m:p+d.replace(/\B(?=(\d{3})+(?!\d))/g," "))}
+function grpItem(el){try{if(el.dataset.sk!=null&&typeof EX!=="undefined"&&EX)return EX.items[+el.dataset.sk];if(VIEW.v==="exam"&&EX)return EX.items[EX.i];if(Q)return Q.items[Q.i]}catch(e){}return null}
+document.addEventListener("input",e=>{const el=e.target;if(!el||el.tagName!=="INPUT"||el.maxLength===1)return;
+ const im=el.getAttribute("inputmode");if(im!=="decimal"&&im!=="numeric")return;
+ const it=grpItem(el);const yr=!!(it&&/ann[ée]e|date|siècle|en quel|naissance|\bné/i.test(String(it.q||"")));
+ const old=el.value,pos=el.selectionStart==null?old.length:el.selectionStart;const nv=grp3(old,yr);if(nv===old)return;
+ const nd=old.slice(0,pos).replace(/[^\d]/g,"").length;el.value=nv;let c=0,i=0;while(i<nv.length&&c<nd){if(/\d/.test(nv[i]))c++;i++}
+ try{el.setSelectionRange(i,i)}catch(e){}},true);
 /* ---- Opérations : 3 façons de travailler (choisir, écrire le résultat, compléter l'opération posée) ---- */
 function digStr(v,d){let s=String(Math.abs(v)).padStart(d+1,"0");return d?s.slice(0,-d)+","+s.slice(-d):s}
 function fCell(ch){return'<span class="pc">'+(ch===" "?"":esc(ch))+"</span>"}
@@ -2265,7 +2275,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=82;
+const APPV=83;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';

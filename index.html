@@ -420,6 +420,8 @@ h1.cur.ptitle,.ptitle{text-align:center}
 @media(min-width:900px){.nav{display:grid!important;grid-template-columns:minmax(max-content,1fr) repeat(5,auto) minmax(0,1fr);justify-content:stretch;column-gap:6px}.nav::after{content:""}.nav .brand{margin-right:0;margin-left:28px;justify-self:start;padding-right:24px}}
 .sxseg{display:flex;gap:8px}.sxseg button{flex:1;min-height:48px;font-size:17px}
 .qtop:has(#timer){position:sticky;top:var(--navh,0px);z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin:-6px -8px 14px;padding:8px;border-radius:0 0 16px 16px}
+.scin .lvok{border-color:#2f9e44!important;background:#ebfbee!important;box-shadow:0 0 0 3px rgba(47,158,68,.35)!important;color:#14532d!important}
+.scin .lvko{border-color:#e03131!important;background:#fff5f5!important;box-shadow:0 0 0 3px rgba(224,49,49,.3)!important;color:#7f1d1d!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2286,7 +2288,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=90;
+const APPV=91;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2360,15 +2362,39 @@ async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await 
  await pc.setRemoteDescription(o.sdp);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await scWaitIce(pc);scRelease(mic);
  await scPost(SV.pub,"ctlp",{k:"answer",id:o.id,sdp:pc.localDescription,t:Date.now(),ip:SC.myIp||""})}
 function scHi(){if(!SV.pub||document.visibilityState!=="visible"||Date.now()-SC.hiAt<60000)return;SC.hiAt=Date.now();scPost(SV.pub,"ctlp",{k:"hi",t:Date.now(),ip:SC.myIp||""}).catch(()=>{})}
+/* ---- correction en direct, visible seulement sur l'écran du parent : chaque case passe au vert (juste) ou au rouge (faux), grise si vide ---- */
+const LVSKIP={dict:1,redac:1,open:1,defi:1,multi:1,match:1};
+function lvItemFor(e){try{if(e.dataset&&e.dataset.sk!=null&&EX)return{it:EX.items[+e.dataset.sk],ex:1};
+ if(VIEW.v==="exam"&&EX&&!EX.done)return{it:EX.items[EX.i],ex:1};
+ if(VIEW.v==="quiz"&&Q&&Q.res&&Q.res[Q.i]==null)return{it:Q.items[Q.i],ex:0}}catch(x){}return null}
+async function lvOne(it,raw){try{const r=await check(it,raw);return r&&r.ok?"ok":"ko"}catch(x){return""}}
+let lvBusy=false,lvAgain=false;
+async function lvUpdate(){if(!SV.pub)return;const on=(SC.cdc&&SC.cdc.readyState==="open")||SV.phUntil>Date.now();if(!on){SC.mk=null;return}
+ if(lvBusy){lvAgain=true;return}lvBusy=true;const mk={};
+ try{const ins=[...document.querySelectorAll("#app input,#app textarea")];
+  for(let i=0;i<ins.length;i++){const e=ins[i];if(e.type==="hidden"||e.type==="checkbox")continue;const v=String(e.value||"").trim();if(!v)continue;
+   const L=lvItemFor(e);if(!L||!L.it||LVSKIP[L.it.kind])continue;const it=L.it;const key=e.id||("i"+i);
+   if(it.kind==="fields"&&e.dataset.k!=null){const box=e.closest(".fwrap")||e.closest("#ans")||e.closest(".qcard")||document;const arr=[];box.querySelectorAll("[data-k]").forEach(f=>{if(f.tagName==="INPUT")arr[+f.dataset.k]=f.value});
+    const r=fieldsCheck(it,JSON.stringify(arr));mk[key]=r&&(r.bad||[]).includes(+e.dataset.k)?"ko":"ok"}
+   else if(it.kind!=="fields"&&it.kind!=="qcm")mk[key]=await lvOne(it,v)}
+  const bs=[...document.querySelectorAll("#app .opt,#app .chipb")];
+  bs.forEach((b,i)=>{if(!b.classList.contains("sel"))return;let it=null,idx=null;
+   if(b.dataset.a==="shopt"&&EX){const[k,j]=String(b.dataset.p).split(":").map(Number);it=EX.items[k];idx=j}
+   else if(b.dataset.a==="exopt"&&EX){it=EX.items[EX.i];idx=+b.dataset.p}
+   if(it&&it.kind==="qcm"&&idx!=null)mk["b"+i]=idx===it.a?"ok":"ko"})}catch(x){}
+ lvBusy=false;const js=JSON.stringify(mk);if(js!==SC.mkj){SC.mkj=js;SC.mk=mk;scQueue()}if(lvAgain){lvAgain=false;lvUpdate()}}
+function lvPaint(inn,mk){inn.querySelectorAll(".lvok,.lvko").forEach(e=>e.classList.remove("lvok","lvko"));if(!mk)return;
+ const ins=inn.querySelectorAll("input,textarea"),bs=inn.querySelectorAll(".opt,.chipb");
+ for(const[k,v]of Object.entries(mk)){let e=null;if(k[0]==="b"&&/^b\d+$/.test(k))e=bs[+k.slice(1)];else if(/^i\d+$/.test(k)&&!inn.querySelector("#"+CSS.escape(k)))e=ins[+k.slice(1)];else e=inn.querySelector("#"+CSS.escape(k));if(e)e.classList.add(v==="ok"?"lvok":"lvko")}}
 function scVals(){const v={};document.querySelectorAll("#app input,#app textarea").forEach((e,i)=>{v[e.id||("i"+i)]=e.type==="checkbox"?(e.checked?"1":""):e.value});return v}
 let scTimer=0;
 function scSend(force){const dc=SC.cdc;if(!dc||dc.readyState!=="open")return;if(dc.bufferedAmount>600000){clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(force),400);return}
- const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals:scVals()};
+ const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals:scVals(),mk:SC.mk||null};
  if(force||!SC.last){msg.html=html;msg.v=++SC.lver}
  else if(html!==SC.last){const A=SC.last,B=html;let p=0;const mx=Math.min(A.length,B.length);while(p<mx&&A.charCodeAt(p)===B.charCodeAt(p))p++;let s=0;while(s<mx-p&&A.charCodeAt(A.length-1-s)===B.charCodeAt(B.length-1-s))s++;
   const mid=B.slice(p,B.length-s);if(mid.length>B.length*.6){msg.html=html;msg.v=++SC.lver}else{msg.d={b:SC.lver,p,s,m:mid};msg.v=++SC.lver}}
  if(scTx(dc,msg))SC.last=html;else SC.last=""}
-function scQueue(){if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(false),150)}
+function scQueue(){if(SV.pub&&!lvBusy)setTimeout(lvUpdate,0);if(!SC.cdc)return;clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(false),150)}
 (function scHooks(){const mo=new MutationObserver(scQueue);const go=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{subtree:true,childList:true,attributes:true,characterData:true});else setTimeout(go,300)};go();
  document.addEventListener("input",scQueue,true);addEventListener("scroll",scQueue,{passive:true});addEventListener("resize",scQueue);
  document.addEventListener("pointerdown",e=>{if(SC.cdc&&SC.cdc.readyState==="open")scTx(SC.cdc,{k:"tap",x:e.clientX,y:e.clientY+scrollY})},{passive:true,capture:true});
@@ -2440,7 +2466,7 @@ function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()
 function scOpen(){try{localStorage.setItem(SCWK,SC.pc&&SC.pc.pj?"pj":"nt")}catch(e){}SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
 function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
   if(m.k==="s"){if(m.html!=null){SC.html=m.html;SC.ver=m.v}else if(m.d){if(m.d.b===SC.ver&&SC.html){SC.html=SC.html.slice(0,m.d.p)+m.d.m+SC.html.slice(SC.html.length-m.d.s);SC.ver=m.v}else{scTx(dc,{k:"full"});return}}
-   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.sh=m.sh||0;SC.vals=m.vals||{};SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
+   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.sh=m.sh||0;SC.vals=m.vals||{};SC.mk=m.mk||null;SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
   else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})}
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
@@ -2491,11 +2517,11 @@ let phBusy=false;
 async function phTick(){if(!SV.pub||phBusy||document.visibilityState!=="visible"||!(SV.phUntil>Date.now()))return;
  if(SC.cdc&&SC.cdc.readyState==="open")return;
  const now=Date.now();if(now-(SV.phAt||0)<PHEVERY)return;
- const a=$("#app");if(!a)return;const html=a.innerHTML,vals=scVals();const sig=html.length+"|"+JSON.stringify(vals)+"|"+html;
+ const a=$("#app");if(!a)return;const html=a.innerHTML,vals=scVals();const sig=html.length+"|"+JSON.stringify(vals)+"|"+(SC.mkj||"")+"|"+html;
  if(sig===SV.phLast&&now-(SV.phAt||0)<PHKEEP)return;
  const c=svCount();if(c.n>=PHCAP)return;
  phBusy=true;try{SV.key=SV.key||await svKey(SV.pub);
-  const body=await phPack({k:"s",html,w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals,t:now,ip:SC.myIp||""},SV.key);
+  const body=await phPack({k:"s",html,w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals,mk:SC.mk||null,t:now,ip:SC.myIp||""},SV.key);
   await fetch("https://ntfy.sh/"+scTopic(SV.pub,"ph"),{method:"POST",body,mode:"no-cors"});c.n++;svLS(SVK.cnt,JSON.stringify(c));SV.phLast=sig;SV.phAt=now}
  catch(e){SV.phAt=now}finally{phBusy=false}}
 /* côté parent : le réseau de ce téléphone laisse-t-il passer la liaison directe ? */
@@ -2522,7 +2548,7 @@ function phSub(pair){if(SC.phs&&SC.phs.readyState!==2&&SC.phPair===pair)return;p
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;key=key||await svKey(pair);
   let txt=d.message;if(d.attachment&&d.attachment.url){const r=await fetch(d.attachment.url,{cache:"no-store"});if(!r.ok)return;txt=await r.text()}
   const o=await phUnpack(txt,key);if(!o||o.k!=="s"||SC.live||SC.phs!==es)return;if(o.t<(SC.photoT||0))return;
-  SC.photoT=o.t;SC.photoRx=Date.now();if(o.ip)SC.childIp=o.ip;SC.html=o.html||"";SC.ver=-o.t;SC.w=o.w;SC.h=o.h;SC.sy=o.sy||0;SC.sh=o.sh||0;SC.vals=o.vals||{};SC.th=o.th;scPaint()}catch(e){}};
+  SC.photoT=o.t;SC.photoRx=Date.now();SC.mk=o.mk||null;if(o.ip)SC.childIp=o.ip;SC.html=o.html||"";SC.ver=-o.t;SC.w=o.w;SC.h=o.h;SC.sy=o.sy||0;SC.sh=o.sh||0;SC.vals=o.vals||{};SC.th=o.th;scPaint()}catch(e){}};
  es.onerror=()=>{}}
 function phUnsub(){try{SC.phs&&SC.phs.close()}catch(e){}SC.phs=null}
 function phOn(){return!SC.live&&!!SC.html&&SC.photoT&&SC.ver===-SC.photoT}
@@ -2554,7 +2580,7 @@ function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("s
  const mb=document.getElementById("scmodeb");if(mb)mb.textContent=scModeLbl();
  const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.away&&SC.st?SC.st:scWaitMsg()):phOn()?phNote():(!SC.live&&SC.st?SC.st:"");msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
  const hv=SC.ver+"|"+SC.html.length;if(inn.dataset.h!==hv){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=hv}
- Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});
+ Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});try{lvPaint(inn,SC.mk)}catch(e){}
  if(SC.vmode==="read"){/* vue lisible : la page de l'élève est remise en forme pour cet écran, au même endroit */
   f.classList.add("reflow");f.style.width="100%";f.style.height=aH+"px";inn.style.width="auto";inn.style.transform="none";f.dataset.s=0;
   if(Date.now()-(SC.uscroll||0)>8000){const span=Math.max(1,(SC.sh||H)-H);const r=Math.min(1,Math.max(0,SC.sy/span));f.scrollTop=Math.round(r*Math.max(0,inn.scrollHeight-aH))}}

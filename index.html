@@ -1020,7 +1020,7 @@ function vScore(v){const n=v.name+" "+v.voiceURI;let s=0;if(/natural|neural|onli
 function frVoices(){try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){return[]}}
 function pickVoice(){const vs=frVoices();const want=(typeof ST!=="undefined"&&ST&&ST.vname)||"";synthVoice=(want&&vs.find(v=>v.name===want))||vs[0]||null}
 try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="pvname"){ST.vname=e.target.value;save();pickVoice();speak("Bonjour Ketty ! Prête pour réviser ? Écoute bien : je lis la question, puis tu réponds.",true)}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pvname"){ST.vname=e.target.value;save();pickVoice();speak("Bonjour "+(ST.name||"")+" ! On révise ? Écoute bien : je lis la question, puis tu réponds.",true)}});
 const canSpeak=()=>!!(CAP.tts||("speechSynthesis" in window));
 function stopSpeak(){SPG++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function speak(text,force,onEnd){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,1900);if(!t.trim())return;
@@ -1096,12 +1096,12 @@ const KPHR=[
  ()=>"Devinette : je commence la nuit et je finis le matin. Qui suis-je ? La lettre N !",
  ()=>"Devinette : combien font 7 fois 8 ? 56 ! Facile pour toi.",
  ()=>"Devinette : quelle est la capitale politique de la Côte d'Ivoire ? Yamoussoukro !",
- ()=>{const n=tripN();return n<NCITY?"Pour aller à "+CITIES[n+1][0]+", il faut réussir une leçon. Tu es prête ?":"Tu as fait tout le tour du pays avec moi. Quelle aventure !"},
+ ()=>{const n=tripN();return n<NCITY?"Pour aller à "+CITIES[n+1][0]+", il faut réussir une leçon. "+gx("Tu es prête ?","Tu es prêt ?","On y va ?"):"Tu as fait tout le tour du pays avec moi. Quelle aventure !"},
  ()=>{const c=CITIES[tripN()];return"Tu sais quoi ? "+c[3]},
  ()=>{const c=CITIES[tripN()];return"Tu sais quoi ? "+c[3]}];
 const KQUIZ=["Prends ton temps, tu peux y arriver.","Touche le haut-parleur pour réécouter la question.","Lis bien la question jusqu'au bout.","Si tu ne sais pas, ce n'est pas grave : le Professeur t'expliquera.","Je crois en toi !","Concentre-toi, on est une super équipe."];
 let kLast=-1;
-function kTap(el){const k=el&&el.querySelector(".kalou");kState(k,"look",1300);const nm=ST.name||"championne";let txt;
+function kTap(el){const k=el&&el.querySelector(".kalou");kState(k,"look",1300);const nm=ST.name||gx("championne","champion","champion(ne)");let txt;
  if(VIEW.v==="quiz")txt=pick(KQUIZ);else{let i;do{i=Math.floor(Math.random()*KPHR.length)}while(i===kLast&&KPHR.length>1);kLast=i;txt=KPHR[i](nm)}
  const b=document.querySelector(".hero .bubble");if(b&&VIEW.v==="home"){b.classList.remove("burst");try{b.getBoundingClientRect()}catch(e){}b.innerHTML='<span class="kq">'+esc(txt)+'</span>';b.classList.add("burst")}else toast(txt,Math.max(3500,txt.length*70));
  kSay(txt,true)}
@@ -1966,7 +1966,7 @@ async function submitExam(auto){if(!EX||EX.done)return;exModalClose();exPauseCle
  ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+(COMPO[EX.k].school?"école · ":"")+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note})}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
 function gradingV(){return'<div class="card center stack" style="margin-top:30px"><div class="prof hop" style="margin:0 auto;width:90px;height:90px">'+prof("ok").replace('width="58" height="58"','width="90" height="90"')+'</div><p style="font-size:20px;margin:0"><span class="spin"></span> Le Professeur corrige ta copie…</p></div>'}
 function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.items.length;
- const msg=EX.note>=16?"Excellent travail ! Tu es prête pour la composition.":EX.note>=14?"Bien ! Encore un peu de révision et ce sera parfait.":EX.note>=12?"Assez bien. Revois les exercices où tu as fait des erreurs.":EX.note>=10?"C'est juste la moyenne. Reprends tes leçons et corrige tes erreurs.":"Il faut encore réviser. Corrige tes erreurs avec moi, tu vas progresser !";
+ const msg=EX.note>=16?"Excellent travail ! "+gx("Tu es prête","Tu es prêt","Tu es prêt(e)")+" pour la composition.":EX.note>=14?"Bien ! Encore un peu de révision et ce sera parfait.":EX.note>=12?"Assez bien. Revois les exercices où tu as fait des erreurs.":EX.note>=10?"C'est juste la moyenne. Reprends tes leçons et corrige tes erreurs.":"Il faut encore réviser. Corrige tes erreurs avec moi, tu vas progresser !";
  setTimeout(()=>{if(EX.note>=14){SND.end();confetti(80,innerWidth/2,innerHeight*.3)}else if(EX.note>=10)SND.ok();const nw=EX.items.filter((it,k)=>!EX.res[k].ok).length;speak((C.school?"Tu as obtenu "+frn(EX.got)+" sur "+EX.tp+", soit ":"Tu as obtenu ")+String(EX.note).replace(".",",")+" sur 20. Mention "+m+". "+msg+(EX.newCities&&EX.newCities.length?" Et tu avances jusqu'à "+CITIES[EX.newCities[EX.newCities.length-1]][0]+" !":"")+(nw?" Mais attention : tu t'es trompée à "+(nw>1?nw+" questions":"une question")+". Tu peux refaire tes erreurs, ou regarder la correction.":" Et tu n'as fait aucune erreur, bravo !"))},300);
  const secs=C.school?ecSecs():COMPO[EX.k].sec.map((s,i)=>{const idx=EX.items.map((it,k)=>it.si===i+1?k:-1).filter(k=>k>=0);const g=idx.filter(k=>EX.res[k].ok).length;return idx.length?'<tr><td>Exercice '+(i+1)+" : "+esc(s[0])+'</td><td class="n"><b>'+g+" / "+idx.length+"</b></td></tr>":""}).join("");
  const wrong=EX.items.filter((it,k)=>!EX.res[k].ok).length;
@@ -2264,7 +2264,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=79;
+const APPV=80;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2644,8 +2644,12 @@ function funNorm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"")
 function dcT(){const t=today();if(!ST.dc||ST.dc.d!==t)ST.dc={d:t};return ST.dc}
 function dcAdd(k,n){const c=dcT();c[k]=(c[k]||0)+(n||1)}
 function wallet(){return Math.max(0,(ST.stars||0)-(ST.spent||0))}
-function grade(){const n=tripN();let g=GRADES[0][1];for(const[a,b]of GRADES)if(n>=Math.min(a,NCITY))g=b;return g}
-function gradeNext(){const n=tripN();for(const[a,b]of GRADES)if(Math.min(a,NCITY)>n)return[Math.min(a,NCITY),b];return null}
+/* fille, garçon ou les deux : mots accordés selon l'enfant (réglage parent) */
+const GXW={"Championne de vitesse":["Champion de vitesse","Champion(ne) de vitesse"],"Collectionneuse":["Collectionneur","Collectionneur(se)"],"Lectrice de contes":["Lecteur de contes","Lecteur(rice) de contes"],"Petite exploratrice":["Petit explorateur","Petit(e) explorateur(rice)"],"Exploratrice":["Explorateur","Explorateur(rice)"],"Aventurière":["Aventurier","Aventurier(ère)"],"Grande aventurière":["Grand aventurier","Grand(e) aventurier(ère)"],"Exploratrice des royaumes":["Explorateur des royaumes","Explorateur(rice) des royaumes"],"Grande voyageuse":["Grand voyageur","Grand(e) voyageur(se)"],"Grande exploratrice de Côte d'Ivoire":["Grand explorateur de Côte d'Ivoire","Grand(e) explorateur(rice) de Côte d'Ivoire"]};
+function gw(t){const v=GXW[t];if(!v||ST.sexe==="f")return t;return ST.sexe==="m"?v[0]:v[1]}
+function gx(f,m,i){return ST.sexe==="f"?f:ST.sexe==="m"?m:i}
+function grade(){const n=tripN();let g=GRADES[0][1];for(const[a,b]of GRADES)if(n>=Math.min(a,NCITY))g=b;return gw(g)}
+function gradeNext(){const n=tripN();for(const[a,b]of GRADES)if(Math.min(a,NCITY)>n)return[Math.min(a,NCITY),gw(b)];return null}
 function albumN(){return Math.min(ALBUM.length,tripN()+(ST.xc||0)+1)}
 function kAcc(slot){try{const w=(window.__kw||ST.wear||{})[slot];if(!w)return"";const a=ACCD.find(x=>x.id===w);return a?a.s:""}catch(e){return""}}
 function funMod(title,html,btn){const d=document.createElement("div");d.className="funmod";d.innerHTML='<div class="card funbox burst"><div class="kal" style="max-width:150px;margin:0 auto">'+kalou("100%")+'</div><h2 class="cur" style="margin:6px 0">'+title+"</h2>"+html+'<button class="btn big g" style="width:100%;margin-top:12px">'+(btn||"Super !")+"</button></div>";document.body.appendChild(d);
@@ -2664,7 +2668,7 @@ var TRO=[
  ["t10","🗓️","7 jours de suite","Réviser 7 jours de suite",()=>Math.max(ST.bestStreak||0,ST.streak||0)>=7],
  ["t11","📝","Première composition","Faire une composition",()=>(ST.compos||[]).length>=1],
  ["t12","🌟","Excellente copie","Avoir au moins 16 sur 20 en composition",()=>(ST.compos||[]).some(c=>c.note>=16)],
- ["t13","🏃‍♀️","Championne de vitesse","Marquer 15 points dans une course",()=>Object.values(ST.rec||{}).some(v=>v>=15)],
+ ["t13","🏃","Championne de vitesse","Marquer 15 points dans une course",()=>Object.values(ST.rec||{}).some(v=>v>=15)],
  ["t14","📍","As de la carte","10 sur 10 au puzzle de la carte",()=>(ST.pzBest||0)>=10],
  ["t15","🎁","Premier coffre","Ouvrir un coffre des missions",()=>(ST.chests||0)>=1],
  ["t16","💎","Sept coffres","Ouvrir 7 coffres des missions",()=>(ST.chests||0)>=7],
@@ -2675,7 +2679,7 @@ var TRO=[
  ["t21","🌺","Mot mystère","Trouver 5 mots mystères",()=>(ST.pendWins||0)>=5],
  ["t22","🧠","Bonne mémoire","Finir 3 parties de memory",()=>(ST.memDone||0)>=3]];
 function troCheck(){ST.tro=ST.tro||{};const nw=TRO.filter(t=>!ST.tro[t[0]]&&(()=>{try{return t[4]()}catch(e){return false}})());if(!nw.length)return;nw.forEach(t=>ST.tro[t[0]]=today());save();
- const t=nw[0];toast("Nouveau trophée : "+t[2]+" !",4500);SND.lvl();try{confetti(50,innerWidth/2,innerHeight*.25)}catch(e){}}
+ const t=nw[0];toast("Nouveau trophée : "+gw(t[2])+" !",4500);SND.lvl();try{confetti(50,innerWidth/2,innerHeight*.25)}catch(e){}}
 /* ---- branchements sur les quiz ---- */
 function funAnswer(it,res){if(!res||!res.ok||!Q)return;dcAdd("ok");if(!Q.retry){const c=dcT();c.run=Math.max(c.run||0,Q.run||0);ST.bestRun=Math.max(ST.bestRun||0,Q.run||0)}
  if(it.kind==="fields"&&/^Conjugue/.test(it.q||""))dcAdd("conj");else if(it.kind==="fields"&&!it.ftxt)dcAdd("pose")}
@@ -2810,7 +2814,7 @@ function albumV(){const n=albumN();ST.albSeen=Math.max(ST.albSeen||0,n);save();c
 /* -- trophées -- */
 function troV(){ST.tro=ST.tro||{};const nx=gradeNext();const n=tripN();
  return backTo("home","Accueil")+'<h1 class="cur center">Mes trophées</h1><div class="card center stack trh"><span class="small muted">Ton titre</span><b style="font-size:24px;color:var(--blue)">'+esc(grade())+"</b>"+(nx?'<div class="bar" style="--c:#ffb400"><i style="width:'+Math.round(n/nx[0]*100)+'%"></i></div><span class="small muted">Encore '+(nx[0]-n)+" ville"+(nx[0]-n>1?"s":"")+" pour devenir <b>"+esc(nx[1])+"</b></span>":"<span>Tu as le plus beau titre !</span>")+"</div>"+
- '<div class="trg">'+TRO.map(t=>{const d=ST.tro[t[0]];return'<div class="card tro'+(d?" on":"")+'"><span class="tic">'+(d?t[1]:"🔒")+"</span><b>"+esc(t[2])+'</b><span class="small muted">'+esc(t[3])+"</span>"+(d?'<span class="small" style="color:var(--green)">Gagné le '+fmtDate(d)+"</span>":"")+"</div>"}).join("")+"</div>"}
+ '<div class="trg">'+TRO.map(t=>{const d=ST.tro[t[0]];return'<div class="card tro'+(d?" on":"")+'"><span class="tic">'+(d?t[1]:"🔒")+"</span><b>"+esc(gw(t[2]))+'</b><span class="small muted">'+esc(t[3])+"</span>"+(d?'<span class="small" style="color:var(--green)">Gagné le '+fmtDate(d)+"</span>":"")+"</div>"}).join("")+"</div>"}
 /* -- contes -- */
 function contesV(){const n=tripN();ST.talesSeen=Math.max(ST.talesSeen||0,TALES.filter(t=>n>=t.min).length);const rd=ST.talesRead||[];
  return backTo("home","Accueil")+'<h1 class="cur center">Les contes de Kalou</h1><p class="center muted" style="margin-top:0">Un nouveau conte se débloque quand tu avances sur ta carte.</p><div class="stack">'+TALES.map((t,i)=>n>=t.min?'<button class="card les" data-a="conte" data-p="'+i+'"><span class="t"><b>'+esc(t.t)+"</b><span>"+(rd.includes(i)?"✓ Déjà lu":"Nouveau conte")+"</span></span><span class=\"fic\">📖</span></button>":'<div class="card les lock"><span class="t"><b>🔒 Conte secret</b><span>Débloqué à la ville '+t.min+"</span></span></div>").join("")+"</div>"}
@@ -2830,8 +2834,8 @@ function nextCard(){const n=tripN();const nx=CITIES[n+1];const cl=suggestLesson(
 function coinTiles(){const nA=albumN()>(ST.albSeen||0)?'<i class="nb">nouveau</i>':"";const nT=TALES.filter(t=>tripN()>=t.min).length;const nTr=TRO.filter(t=>(ST.tro||{})[t[0]]).length;
  const tile=(a,ic,t,sub,badge)=>'<button class="card ftile" data-a="'+a+'"><span class="fic">'+ic+"</span><b>"+t+'</b><span class="small muted">'+sub+"</span>"+(badge||"")+"</button>";
  return'<div class="ftiles sm">'+tile("jeux","🎮","Jeux","5 jeux")+tile("dress","🎀","Kalou",wallet()+" ★")+tile("album","📒","Album",albumN()+" / "+ALBUM.length,nA)+tile("trophees","🏆","Trophées",nTr+" / "+TRO.length)+tile("contes","📖","Contes",nT+" à lire",nT>(ST.talesSeen||0)?'<i class="nb">nouveau</i>':"")+"</div>"}
-function homeV0(){const nm=esc(ST.name||"championne");const td=ST.day.d===today()?ST.day.stars:0;
- const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":"Prête pour réviser ? Je te pose des questions sur tes leçons !";
+function homeV0(){const nm=esc(ST.name||gx("championne","champion","champion(ne)"));const td=ST.day.d===today()?ST.day.stars:0;
+ const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":gx("Prête","Prêt","Prêt(e)")+" pour réviser ? Je te pose des questions sur tes leçons !";
  const top=(!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>');
  const hero='<section class="hero"><div><h1 class="cur">Bonjour '+nm+' !</h1><div class="bubble">'+esc(msg)+'</div><span class="pill hstars">'+IC.star(22)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+'</span> <span class="pill grade">'+esc(grade())+'</span></div><div class="kal" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div></section>';
  const subj='<h2 class="cur hsec">Mes matières</h2><div class="subjs">'+SORDER.map((s,i)=>{const m=subjMastery(s);return'<button class="card subj" style="--c:'+SUBJ[s].c+';--i:'+i+'" data-a="subj" data-p="'+s+'">'+SIC[s]+'<b>'+SUBJ[s].n+'</b><span class="small muted">'+m.done+" sur "+m.n+" leçon"+(m.n>1?"s":"")+"</span><div class=\"bar\" style=\"--c:"+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></button>'}).join("")+"</div>";
@@ -2921,7 +2925,7 @@ async function check(it,ans,mic){const raw=String(ans||"").trim();
  case"defi":{if(!raw)return{ok:false};if(CAP.sample){const r=await ai(ROLE+"\n\nConsigne d'écriture : "+it.q+"\nRègles de la leçon :\n"+it.rule+"\nTexte de l'élève : « "+raw+" »\n\nÉvalue si la consigne est respectée dans l'ensemble (ok = true si oui, même avec de petites fautes). Réponds UNIQUEMENT en JSON : {\"ok\": true ou false, \"msg\": \"2 phrases maximum : un compliment précis, puis un conseil pour améliorer ; si une faute d'orthographe importante est présente, corrige-la\"}",{modelTier:"default"});if(r&&typeof r.ok==="boolean")return{ok:r.ok,msg:r.msg}}
   const words=raw.split(/\s+/).length;return{ok:words>=8,msg:words>=8?"Merci pour ton texte ! Relis-le avec la règle de la leçon pour vérifier que tout y est.":"Ton texte est un peu court. Essaie d'écrire au moins 2 ou 3 phrases."}}
  }return{ok:false}}
-const PRAISE=["Bravo !","Excellent !","C'est juste !","Bien joué !","Parfait !","Super !","Magnifique !","Exactement !","Très bien !","Formidable !","Génial, c'est ça !","Tu as tout compris !","Bonne réponse !","Impeccable !","Chapeau !","Bien vu !","Quelle championne !","Tu progresses bien !","C'est ça, continue !","Excellent travail !","Félicitations !","Tu as bien appris ta leçon !"];
+const PRAISE=["Bravo !","Excellent !","C'est juste !","Bien joué !","Parfait !","Super !","Magnifique !","Exactement !","Très bien !","Formidable !","Génial, c'est ça !","Tu as tout compris !","Bonne réponse !","Impeccable !","Chapeau !","Bien vu !","Super travail !","Tu progresses bien !","C'est ça, continue !","Excellent travail !","Félicitations !","Tu as bien appris ta leçon !"];
 let lastPraise="";
 function praise(){let p;do{p=pick(PRAISE)}while(p===lastPraise&&PRAISE.length>1);lastPraise=p;if(ST.name&&Math.random()<.25)p=p.replace(/ !$/,", "+ST.name+" !");return p}
 const RSTOP=new Set("dans avec pour quel quelle quels quelles sont une des les qui que quoi comment combien cette celui celle elle elles leur leurs mais plus aussi entre sous sur fait faire peut".split(" "));
@@ -3035,6 +3039,7 @@ function pRegl(){
  const vsel=CAP.tts?"":(()=>{const vs=frVoices();if(!vs.length)return"";const cur=synthVoice?synthVoice.name:"";return'<label class="small muted" style="display:block">Voix<select id="pvname" class="inp" style="margin-top:4px">'+vs.map(v=>'<option value="'+esc(v.name)+'"'+(v.name===cur?" selected":"")+">"+esc(v.name.replace(/^Microsoft /,""))+(vScore(v)>=40?" ★ naturelle":"")+"</option>").join("")+"</select></label>"+(vScore(vs[0])<40?'<details class="pdet"><summary>Avoir une voix plus naturelle</summary><p class="small">Sur ordinateur Windows, ouvre l\'app dans <b>Microsoft Edge</b> (voix « Denise » ou « Henri »). Sur iPad ou iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « améliorée ». Sur Android, mets à jour l\'appli « Services de synthèse vocale Google ».</p></details>':"")})();
  return'<div class="pcols"><div class="card stack"><h3><b>L\'élève</b></h3><label class="small muted" style="display:block">Prénom<div class="inrow" style="margin-top:4px"><input id="pname" class="inp" value="'+esc(ST.name||"")+'" maxlength="30"><button class="btn" data-a="savename">Enregistrer</button></div></label>'+
   '<div><span class="small muted">Affichage</span><div class="seg" style="display:flex;margin-top:4px">'+[["auto","Auto"],["light","Jour"],["dark","Nuit"]].map(([t,n])=>'<button style="flex:1" data-a="theme" data-p="'+t+'" class="'+((ST.theme||"auto")===t?"on":"")+'">'+n+"</button>").join("")+"</div></div>"+
+  '<div><span class="small muted">L\'enfant est</span><div class="seg" style="display:flex;margin-top:4px">'+[["f","Une fille"],["m","Un garçon"],["","Ne pas préciser"]].map(([t,n])=>'<button style="flex:1" data-a="sexe" data-p="'+t+'" class="'+((ST.sexe||"")===t?"on":"")+'">'+n+"</button>").join("")+"</div></div>"+
   (PIN_ON?'<button class="btn gh sm" data-a="pinchange">Changer le code parent</button>':"")+"</div>"+
  '<details class="card pdet"><summary>Voix et sons</summary><div class="stack" style="margin-top:6px"><label class="sw"><input type="checkbox" id="pvoice" '+(ST.voice?"checked":"")+"> Lire les questions à voix haute</label>"+'<label class="sw"><input type="checkbox" id="psound" '+(ST.sound!==false?"checked":"")+"> Petits sons de jeu</label>"+
   '<div><span class="small muted">Vitesse de la voix</span><div class="row" style="margin-top:4px"><div class="seg">'+[[.85,"Lente"],[1,"Normale"],[1.15,"Rapide"]].map(([r,n])=>'<button data-a="rate" data-p="'+r+'" class="'+(ST.rate===r?"on":"")+'">'+n+"</button>").join("")+'</div><button class="btn gh sm" data-a="testvoice">Tester</button></div></div>'+vsel+
@@ -3060,6 +3065,7 @@ async function savePending(){if(!PENDING)return;const ls=PENDING;PENDING=null;le
 
 /* ============ ACTIONS ============ */
 const ACT={
+ sexe:p=>{ST.sexe=p||"";save();render()},
  home:()=>go({v:"home"}),subj:p=>go({v:"subj",s:p}),lesson:p=>go({v:"lesson",id:p}),
  mix:()=>{mixQuiz(LESSONS,"Interroge-moi",{v:VIEW.v==="revision"?"revision":"home"});if(Q)Q.again=["mix"]},
  mixs:p=>mixQuiz(LESSONS.filter(l=>l.s===p),SUBJ[p].n,{v:"subj",s:p}),

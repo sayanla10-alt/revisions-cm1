@@ -2288,7 +2288,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=91;
+const APPV=92;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2389,7 +2389,7 @@ function lvPaint(inn,mk){inn.querySelectorAll(".lvok,.lvko").forEach(e=>e.classL
 function scVals(){const v={};document.querySelectorAll("#app input,#app textarea").forEach((e,i)=>{v[e.id||("i"+i)]=e.type==="checkbox"?(e.checked?"1":""):e.value});return v}
 let scTimer=0;
 function scSend(force){const dc=SC.cdc;if(!dc||dc.readyState!=="open")return;if(dc.bufferedAmount>600000){clearTimeout(scTimer);scTimer=setTimeout(()=>scSend(force),400);return}
- const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals:scVals(),mk:SC.mk||null};
+ const a=$("#app");if(!a)return;const html=a.innerHTML;const msg={k:"s",w:innerWidth,h:innerHeight,sy:scrollY,sh:document.documentElement.scrollHeight,th:document.documentElement.dataset.theme||"",vals:scVals(),mk:SC.mk||null,av:APPV};
  if(force||!SC.last){msg.html=html;msg.v=++SC.lver}
  else if(html!==SC.last){const A=SC.last,B=html;let p=0;const mx=Math.min(A.length,B.length);while(p<mx&&A.charCodeAt(p)===B.charCodeAt(p))p++;let s=0;while(s<mx-p&&A.charCodeAt(A.length-1-s)===B.charCodeAt(B.length-1-s))s++;
   const mid=B.slice(p,B.length-s);if(mid.length>B.length*.6){msg.html=html;msg.v=++SC.lver}else{msg.d={b:SC.lver,p,s,m:mid};msg.v=++SC.lver}}
@@ -2466,7 +2466,7 @@ function scClosePc(){try{SC.dc&&SC.dc.close()}catch(e){}try{SC.pc&&SC.pc.close()
 function scOpen(){try{localStorage.setItem(SCWK,SC.pc&&SC.pc.pj?"pj":"nt")}catch(e){}SC.live=true;SC.tries=0;SC.icef=0;SC.away=false;SC.st="";SC.lastMsg=Date.now();scPaint()}
 function scData(raw,dc){SC.lastMsg=Date.now();scRx(raw,m=>{
   if(m.k==="s"){if(m.html!=null){SC.html=m.html;SC.ver=m.v}else if(m.d){if(m.d.b===SC.ver&&SC.html){SC.html=SC.html.slice(0,m.d.p)+m.d.m+SC.html.slice(SC.html.length-m.d.s);SC.ver=m.v}else{scTx(dc,{k:"full"});return}}
-   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.sh=m.sh||0;SC.vals=m.vals||{};SC.mk=m.mk||null;SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
+   SC.w=m.w;SC.h=m.h;SC.sy=m.sy;SC.sh=m.sh||0;SC.vals=m.vals||{};SC.mk=m.mk||null;SC.cav=m.av||0;SC.th=m.th;if(!SC.live){SC.live=true;SC.st=""}scPaint()}
   else if(m.k==="tap")scTap(m.x,m.y);
   else if(m.k==="bye"){SC.away=true;scLost("L'application est fermée sur la tablette. L'écran reviendra dès qu'elle l'ouvrira.")}})}
 async function scAttempt(){if(!SC.want)return;clearTimeout(SC.retryT);if(document.visibilityState==="hidden"){SC.st="Reconnexion…";return}scClosePc();SC.live=false;SC.rx={};SC.att=Date.now();SC.tries++;
@@ -2578,7 +2578,7 @@ function scPaint(){if(VIEW.v!=="ecran")return;const f=document.getElementById("s
  const sx=Math.min(aW/W,aH/H,3);
  if(!SC.vmode&&SC.html&&SC.w){let m="";try{m=localStorage.getItem("revisions-cm1-scmode")||""}catch(e){}SC.vmode=m||(sx<0.6?"read":"exact")}
  const mb=document.getElementById("scmodeb");if(mb)mb.textContent=scModeLbl();
- const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.away&&SC.st?SC.st:scWaitMsg()):phOn()?phNote():(!SC.live&&SC.st?SC.st:"");msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
+ const msg=document.getElementById("scmsg");if(msg){const t=!SC.html?(SC.away&&SC.st?SC.st:scWaitMsg()):phOn()?phNote():(!SC.live&&SC.st?SC.st:(SC.live&&!SC.cav?"Correction en direct : la tablette doit d'abord se mettre à jour. Elle le fera seule dès que "+(SV.nm||"l'enfant")+" sortira de l'exercice en cours.":""));msg.textContent=t;msg.hidden=!t;msg.classList.toggle("bar",!!SC.html)}
  const hv=SC.ver+"|"+SC.html.length;if(inn.dataset.h!==hv){inn.innerHTML=SC.html.replace(/<script[\s\S]*?<\/script>/gi,"");inn.dataset.h=hv}
  Object.entries(SC.vals||{}).forEach(([k,v])=>{const e=k.startsWith("i")&&!document.getElementById(k)?inn.querySelectorAll("input,textarea")[+k.slice(1)]:inn.querySelector("#"+CSS.escape(k));if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v}});try{lvPaint(inn,SC.mk)}catch(e){}
  if(SC.vmode==="read"){/* vue lisible : la page de l'élève est remise en forme pour cet écran, au même endroit */

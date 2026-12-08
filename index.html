@@ -418,6 +418,7 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .trh>span,.trh>b{display:block}.trh>*+*{margin-top:6px!important}
 h1.cur.ptitle,.ptitle{text-align:center}
 @media(min-width:900px){.nav{display:grid!important;grid-template-columns:minmax(max-content,1fr) repeat(5,auto) minmax(0,1fr);justify-content:stretch;column-gap:6px}.nav::after{content:""}.nav .brand{margin-right:0;margin-left:28px;justify-self:start;padding-right:24px}}
+.sxseg{display:flex;gap:8px}.sxseg button{flex:1;min-height:48px;font-size:17px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2264,7 +2265,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=80;
+const APPV=81;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2647,6 +2648,7 @@ function wallet(){return Math.max(0,(ST.stars||0)-(ST.spent||0))}
 /* fille, garçon ou les deux : mots accordés selon l'enfant (réglage parent) */
 const GXW={"Championne de vitesse":["Champion de vitesse","Champion(ne) de vitesse"],"Collectionneuse":["Collectionneur","Collectionneur(se)"],"Lectrice de contes":["Lecteur de contes","Lecteur(rice) de contes"],"Petite exploratrice":["Petit explorateur","Petit(e) explorateur(rice)"],"Exploratrice":["Explorateur","Explorateur(rice)"],"Aventurière":["Aventurier","Aventurier(ère)"],"Grande aventurière":["Grand aventurier","Grand(e) aventurier(ère)"],"Exploratrice des royaumes":["Explorateur des royaumes","Explorateur(rice) des royaumes"],"Grande voyageuse":["Grand voyageur","Grand(e) voyageur(se)"],"Grande exploratrice de Côte d'Ivoire":["Grand explorateur de Côte d'Ivoire","Grand(e) explorateur(rice) de Côte d'Ivoire"]};
 function gw(t){const v=GXW[t];if(!v||ST.sexe==="f")return t;return ST.sexe==="m"?v[0]:v[1]}
+function sxBtns(){return'<div class="seg sxseg">'+[["f","👧 Une fille"],["m","👦 Un garçon"]].map(([t,n])=>'<button data-a="sxpick" data-p="'+t+'" class="'+(ST.sexe===t?"on":"")+'">'+n+"</button>").join("")+"</div>"}
 function gx(f,m,i){return ST.sexe==="f"?f:ST.sexe==="m"?m:i}
 function grade(){const n=tripN();let g=GRADES[0][1];for(const[a,b]of GRADES)if(n>=Math.min(a,NCITY))g=b;return gw(g)}
 function gradeNext(){const n=tripN();for(const[a,b]of GRADES)if(Math.min(a,NCITY)>n)return[Math.min(a,NCITY),gw(b)];return null}
@@ -2836,7 +2838,7 @@ function coinTiles(){const nA=albumN()>(ST.albSeen||0)?'<i class="nb">nouveau</i
  return'<div class="ftiles sm">'+tile("jeux","🎮","Jeux","5 jeux")+tile("dress","🎀","Kalou",wallet()+" ★")+tile("album","📒","Album",albumN()+" / "+ALBUM.length,nA)+tile("trophees","🏆","Trophées",nTr+" / "+TRO.length)+tile("contes","📖","Contes",nT+" à lire",nT>(ST.talesSeen||0)?'<i class="nb">nouveau</i>':"")+"</div>"}
 function homeV0(){const nm=esc(ST.name||gx("championne","champion","champion(ne)"));const td=ST.day.d===today()?ST.day.stars:0;
  const msg=td?"Tu as déjà bien travaillé aujourd'hui. Bravo, continue !":ST.streak>1&&ST.lastDay!==today()?"Tu as révisé "+ST.streak+" jours de suite. On continue aujourd'hui ?":gx("Prête","Prêt","Prêt(e)")+" pour réviser ? Je te pose des questions sur tes leçons !";
- const top=(!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?'':'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><div class="inrow"><input id="fname" class="inp" maxlength="30" autocomplete="off"><button class="btn" data-a="setname">OK</button></div></div>');
+ const top=(!installEvt||standalone()||installedKnown?'':'<button class="btn g big" style="margin-bottom:14px" data-a="install">Installer l\'application</button>')+(ST.name?(ST.sexe?'':'<div class="card stack sxcard" style="margin-bottom:14px"><b>'+esc(ST.name)+', tu es…</b>'+sxBtns(true)+'</div>'):'<div class="card stack" style="margin-bottom:14px"><b>Comment t\'appelles-tu ?</b><input id="fname" class="inp" maxlength="30" autocomplete="off"><b>Tu es…</b>'+sxBtns(false)+'<button class="btn" data-a="setname">OK</button></div>');
  const hero='<section class="hero"><div><h1 class="cur">Bonjour '+nm+' !</h1><div class="bubble">'+esc(msg)+'</div><span class="pill hstars">'+IC.star(22)+" "+ST.stars+" étoile"+(ST.stars>1?"s":"")+'</span> <span class="pill grade">'+esc(grade())+'</span></div><div class="kal" data-a="kalou" role="button" aria-label="Touche Kalou">'+sparkles()+kalou("100%")+'</div></section>';
  const subj='<h2 class="cur hsec">Mes matières</h2><div class="subjs">'+SORDER.map((s,i)=>{const m=subjMastery(s);return'<button class="card subj" style="--c:'+SUBJ[s].c+';--i:'+i+'" data-a="subj" data-p="'+s+'">'+SIC[s]+'<b>'+SUBJ[s].n+'</b><span class="small muted">'+m.done+" sur "+m.n+" leçon"+(m.n>1?"s":"")+"</span><div class=\"bar\" style=\"--c:"+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></button>'}).join("")+"</div>";
  const res=resumeCard();
@@ -3039,7 +3041,7 @@ function pRegl(){
  const vsel=CAP.tts?"":(()=>{const vs=frVoices();if(!vs.length)return"";const cur=synthVoice?synthVoice.name:"";return'<label class="small muted" style="display:block">Voix<select id="pvname" class="inp" style="margin-top:4px">'+vs.map(v=>'<option value="'+esc(v.name)+'"'+(v.name===cur?" selected":"")+">"+esc(v.name.replace(/^Microsoft /,""))+(vScore(v)>=40?" ★ naturelle":"")+"</option>").join("")+"</select></label>"+(vScore(vs[0])<40?'<details class="pdet"><summary>Avoir une voix plus naturelle</summary><p class="small">Sur ordinateur Windows, ouvre l\'app dans <b>Microsoft Edge</b> (voix « Denise » ou « Henri »). Sur iPad ou iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « améliorée ». Sur Android, mets à jour l\'appli « Services de synthèse vocale Google ».</p></details>':"")})();
  return'<div class="pcols"><div class="card stack"><h3><b>L\'élève</b></h3><label class="small muted" style="display:block">Prénom<div class="inrow" style="margin-top:4px"><input id="pname" class="inp" value="'+esc(ST.name||"")+'" maxlength="30"><button class="btn" data-a="savename">Enregistrer</button></div></label>'+
   '<div><span class="small muted">Affichage</span><div class="seg" style="display:flex;margin-top:4px">'+[["auto","Auto"],["light","Jour"],["dark","Nuit"]].map(([t,n])=>'<button style="flex:1" data-a="theme" data-p="'+t+'" class="'+((ST.theme||"auto")===t?"on":"")+'">'+n+"</button>").join("")+"</div></div>"+
-  '<div><span class="small muted">L\'enfant est</span><div class="seg" style="display:flex;margin-top:4px">'+[["f","Une fille"],["m","Un garçon"],["","Ne pas préciser"]].map(([t,n])=>'<button style="flex:1" data-a="sexe" data-p="'+t+'" class="'+((ST.sexe||"")===t?"on":"")+'">'+n+"</button>").join("")+"</div></div>"+
+  '<div><span class="small muted">L\'enfant est</span><div class="seg" style="display:flex;margin-top:4px">'+[["f","Une fille"],["m","Un garçon"]].map(([t,n])=>'<button style="flex:1" data-a="sexe" data-p="'+t+'" class="'+((ST.sexe||"")===t?"on":"")+'">'+n+"</button>").join("")+"</div></div>"+
   (PIN_ON?'<button class="btn gh sm" data-a="pinchange">Changer le code parent</button>':"")+"</div>"+
  '<details class="card pdet"><summary>Voix et sons</summary><div class="stack" style="margin-top:6px"><label class="sw"><input type="checkbox" id="pvoice" '+(ST.voice?"checked":"")+"> Lire les questions à voix haute</label>"+'<label class="sw"><input type="checkbox" id="psound" '+(ST.sound!==false?"checked":"")+"> Petits sons de jeu</label>"+
   '<div><span class="small muted">Vitesse de la voix</span><div class="row" style="margin-top:4px"><div class="seg">'+[[.85,"Lente"],[1,"Normale"],[1.15,"Rapide"]].map(([r,n])=>'<button data-a="rate" data-p="'+r+'" class="'+(ST.rate===r?"on":"")+'">'+n+"</button>").join("")+'</div><button class="btn gh sm" data-a="testvoice">Tester</button></div></div>'+vsel+
@@ -3066,6 +3068,7 @@ async function savePending(){if(!PENDING)return;const ls=PENDING;PENDING=null;le
 /* ============ ACTIONS ============ */
 const ACT={
  sexe:p=>{ST.sexe=p||"";save();render()},
+ sxpick:p=>{ST.sexe=p;save();if(ST.name){render();return}document.querySelectorAll('[data-a="sxpick"]').forEach(b=>b.classList.toggle("on",b.dataset.p===p))},
  home:()=>go({v:"home"}),subj:p=>go({v:"subj",s:p}),lesson:p=>go({v:"lesson",id:p}),
  mix:()=>{mixQuiz(LESSONS,"Interroge-moi",{v:VIEW.v==="revision"?"revision":"home"});if(Q)Q.again=["mix"]},
  mixs:p=>mixQuiz(LESSONS.filter(l=>l.s===p),SUBJ[p].n,{v:"subj",s:p}),
@@ -3093,7 +3096,7 @@ const ACT={
  mic:()=>{const d=CAP.dict;if(!d)return;if(MIC_ON){d.stop().catch(()=>{});return}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   micTarget=$("#ain");if(micTarget)micTarget.dataset.mic="1";micBase=micTarget&&micTarget.type!=="hidden"?micTarget.value.trim():"";if(micTarget&&micTarget.type==="hidden")micTarget.value="";
   d.start({language:DLANGS[Math.min(CAP.dl,DLANGS.length-1)]}).catch(e=>{MIC_ON=false;document.querySelectorAll(".mic").forEach(b=>b.classList.remove("on"));if(e&&(e.code==="unavailable"||e.code==="invalid_argument")){CAP.dl++;if(CAP.dl>=DLANGS.length)disableMic("Le micro de la page ne propose pas le français ici. "+KBTIP);else toast("Touche encore le micro pour réessayer.");return}if(e&&e.code==="stopped")return;if(e&&e.code==="no_speech"){toast("Je n'ai rien entendu. Touche le micro et parle.");return}if(e&&e.code==="not_granted"){CAP.dict=null;toast("Le micro n'est pas autorisé : tu peux écrire ta réponse.");document.querySelectorAll(".mic").forEach(b=>b.remove())}else toast("Le micro ne répond pas. Réessaie.")})},
- setname:()=>{const v=($("#fname").value||"").trim().slice(0,30);if(!v)return;ST.name=v;save();render();speak("Bonjour "+v+" ! Je suis Kalou. Le Professeur et moi, on révise avec toi !",true)},
+ setname:()=>{const v=($("#fname").value||"").trim().slice(0,30);if(!v){toast("Écris ton prénom.");return}if(!ST.sexe){toast("Choisis : une fille ou un garçon.");return}ST.name=v;save();render();speak("Bonjour "+v+" ! Je suis Kalou. Le Professeur et moi, on révise avec toi !",true)},
  install:()=>{doInstall()},
  revision:()=>go({v:"revision"}),carnet:()=>go({v:"carnet"}),compo:()=>go({v:"compo"}),
  revday:()=>{let it=shuffle(errItems(false)).slice(0,6);const ls=weighted(LESSONS,6);for(const l of ls)it=it.concat(itemsFor(l,2));startQuiz(it.slice(0,12),"Révision du jour",{v:"revision"});if(Q)Q.again=["revday"]},

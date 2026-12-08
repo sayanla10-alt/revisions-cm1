@@ -420,8 +420,9 @@ h1.cur.ptitle,.ptitle{text-align:center}
 @media(min-width:900px){.nav{display:grid!important;grid-template-columns:minmax(max-content,1fr) repeat(5,auto) minmax(0,1fr);justify-content:stretch;column-gap:6px}.nav::after{content:""}.nav .brand{margin-right:0;margin-left:28px;justify-self:start;padding-right:24px}}
 .sxseg{display:flex;gap:8px}.sxseg button{flex:1;min-height:48px;font-size:17px}
 .qtop:has(#timer){position:sticky;top:var(--navh,0px);z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin:-6px -8px 14px;padding:8px;border-radius:0 0 16px 16px}
-.scin .lvok{border-color:#2f9e44!important;background:#ebfbee!important;box-shadow:0 0 0 3px rgba(47,158,68,.35)!important;color:#14532d!important}
-.scin .lvko{border-color:#e03131!important;background:#fff5f5!important;box-shadow:0 0 0 3px rgba(224,49,49,.3)!important;color:#7f1d1d!important}
+.scin .lvok{border-color:#8cc09a!important}
+.scin .lvko{border-color:#d9a0a0!important}
+textarea.inp.grow,textarea#ain.grow{min-height:0!important;resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:block}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1538,6 +1539,11 @@ q:[["Que veut dire « assécher » ?",["Faire disparaître l'eau d'un endroit","
 /* hauteur du menu du haut (ordinateur) pour que le chronomètre de la composition reste visible juste dessous */
 function navH(){try{const n=document.querySelector(".nav");const h=n&&getComputedStyle(n).position==="sticky"?n.offsetHeight:0;document.documentElement.style.setProperty("--navh",h+"px")}catch(e){}}
 addEventListener("resize",navH);setTimeout(navH,300);
+/* les réponses longues (nombres en lettres…) passent à la ligne : la case grandit pour que tout reste visible */
+function growOne(e){try{e.style.height="auto";e.style.height=(e.scrollHeight+2)+"px"}catch(x){}}
+function growAll(){document.querySelectorAll("#app textarea.grow").forEach(growOne)}
+document.addEventListener("input",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("grow"))growOne(e.target)},true);
+addEventListener("resize",()=>setTimeout(growAll,50));
 /* ---- les grands nombres se séparent tout seuls par groupes de 3 chiffres pendant la saisie (espace fine) ---- */
 function grp3(v,yr){v=String(v).replace(/(\d)[\u202f\u00a0 ]+(?=\d)/g,"$1");
  v=v.replace(/(^|[^\d,.])(\d{4,})/g,(m,p,d)=>(yr&&d.length<5)||d.length<4?m:p+d.replace(/\B(?=(\d{3})+(?!\d))/g," "));
@@ -1941,7 +1947,7 @@ function shAns(it,k){const a=EX.ans[k];
  if(it.kind==="multi"){const s=new Set(ecArr(a));return'<div class="chips">'+it.o.map((o,i)=>'<button class="chipb'+(s.has(i)?" sel":"")+'" data-a="shmulti" data-p="'+k+":"+i+'">'+rt(o)+"</button>").join("")+"</div>"}
  if(it.kind==="match"){const s=ecArr(a);return'<div class="mtab">'+it.l.map((l,i)=>'<div class="mrow"><span class="ml">'+rt(l)+'</span><span class="marr">→</span><div class="mopts">'+it.r.map((r,j)=>'<button class="mo'+(s[i]===j?" sel":"")+'" data-a="shmatch" data-p="'+k+":"+i+":"+j+'">'+rt(r)+"</button>").join("")+"</div></div>").join("")+"</div>"}
  if(it.kind==="dict"||it.kind==="redac"||it.kind==="open")return(it.kind==="dict"?'<button class="btn gh sm" data-a="shsay" data-p="'+k+'">'+IC.spk+' Écouter la dictée</button>':"")+'<textarea '+(it.kind==="dict"?'id="ain" ':"")+'class="inp shin big" data-sk="'+k+'" lang="fr" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Écris ici…")+'">'+esc(a||"")+"</textarea>";
- return'<input class="inp shin" data-sk="'+k+'" lang="fr" '+(it.kind==="num"?'inputmode="decimal" ':"")+'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">'}
+ return it.kind==="num"?'<input class="inp shin" data-sk="'+k+'" lang="fr" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">':'<textarea class="inp shin grow" rows="1" data-sk="'+k+'" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">'+esc(a||"")+'</textarea>'}
 function sheetV(){const C=COMPO[EX.k];const multi=new Set(EX.items.map(it=>it.ep)).size>1;let h="",ep=null,sec=null,txt=null,n=0;
  EX.items.forEach((it,k)=>{
   if(multi&&it.ep!==ep){ep=it.ep;sec=null;txt=null;h+='<div class="shep"><span class="cur">'+esc(ECNOM[ep]||ep)+'</span><span class="fnote small">… / '+ECBAR[ep]+"</span></div>"}
@@ -1971,7 +1977,7 @@ function shMark(k){const q=document.getElementById("shcount");if(q)q.textContent
 function examV(){if(COMPO[EX.k].school)return sheetV();const it=EX.items[EX.i];const C=COMPO[EX.k];const last=EX.i===EX.items.length-1;const a=EX.ans[EX.i];let ans;
  if(it.kind==="multi"||it.kind==="match")ans=ecAnsHtml(it,a);
  else if(it.kind==="qcm")ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt'+(a===i?" sel":"")+'" data-a="exopt" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>";
- else{const ta=it.kind==="open"||it.kind==="dict"||it.kind==="redac";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp'+(it.kind!=="open"?" big":"")+'" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Ta réponse…")+'">'+esc(a||"")+'</textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">')+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
+ else{const ta=it.kind==="open"||it.kind==="dict"||it.kind==="redac";const im=it.kind==="num"?'inputmode="decimal"':"";ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp'+(it.kind!=="open"?" big":"")+'" spellcheck="false" autocapitalize="sentences" placeholder="'+(it.kind==="dict"?"Écris ici le texte de la dictée…":"Ta réponse…")+'">'+esc(a||"")+'</textarea>':(it.kind==="num"?'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" value="'+esc(a||"")+'">':'<textarea id="ain" rows="1" lang="fr" class="inp grow" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">'+esc(a||"")+'</textarea>'))+(CAP.dict&&!it.strict&&!it.nomic?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard"></div>'}
  return'<div class="qtop"><button class="btn gh sm" data-a="exquit">Sortir</button><span class="timer'+(exLeft()<300000?" warn":"")+'" id="timer" data-a="extime" role="button" aria-label="Temps restant">'+IC.clock+'<span>'+fmtLeft(exLeft())+'</span></span><span class="pill">'+(EX.i+1)+" / "+EX.items.length+'</span></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+C.c+';flex:1 1 auto">'+(C.school?esc(it.sec)+(it.pts?" · "+frn(it.pts)+" pt"+(it.pts>1?"s":""):""):"Exercice "+it.si+" : "+esc(it.sec))+'</span>'+(canSpeak()?'<button class="ib" data-a="exsay" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+(it.text?ecTextHtml(it,!(EX.items[EX.i-1]||{}).text||(EX.items[EX.i-1]||{}).text.t!==it.text.t):"")+(it.vis||"")+'<div class="qtext">'+rt(it.q)+'</div>'+ans+'</div>'+
  '<div class="row exnav"><button class="btn gh" data-a="exprev"'+(EX.i?"":" disabled")+'>Précédent</button>'+(last?"":'<button class="btn" data-a="exnext">Suivant</button>')+'</div>'+
@@ -2288,7 +2294,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=92;
+const APPV=93;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2599,7 +2605,7 @@ function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const v
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
 
 /* ============ JEUX ET RÉCOMPENSES ============ */
 /* ---- données ---- */
@@ -2949,12 +2955,12 @@ function quizV(){const it=Q.items[Q.i];const S=SUBJ[it.s]||SUBJ.gram;
  if(it.kind==="fields"){ans='<div class="fwrap">'+it.lay+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="btn gh sm" data-a="fclr">Effacer</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
  else if(it.kind==="qcm"){ans='<div class="opts">'+it.o.map((o,i)=>'<button class="opt" data-a="choose" data-p="'+i+'"><span class="lt">'+"ABCD"[i]+"</span><span>"+rt(o)+"</span></button>").join("")+"</div>"+(CAP.dict?'<div class="row" style="margin-top:12px"><button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+'</button><span class="muted small">Tu peux aussi dire ta réponse</span></div><input id="ain" type="hidden"><div class="heard" id="heard"></div>':"")}
  else{const ta=it.kind==="open"||it.kind==="defi";const im=it.kind==="num"?'inputmode="decimal"':"";
-  ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp" placeholder="'+(it.kind==="defi"?"Écris ton texte ici…":"Ta réponse…")+'"></textarea>':'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">')+
+  ans='<div class="inrow">'+(ta?'<textarea id="ain" lang="fr" class="inp" placeholder="'+(it.kind==="defi"?"Écris ton texte ici…":"Ta réponse…")+'"></textarea>':(it.kind==="num"?'<input id="ain" lang="fr" class="inp" '+im+' autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">':'<textarea id="ain" rows="1" lang="fr" class="inp grow" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…"></textarea>'))+
   (CAP.dict?'<button class="mic" data-a="mic" aria-label="Répondre à voix haute">'+IC.mic+"</button>":"")+'</div><div class="heard" id="heard">'+(CAP.dict?"":esc(KBTIP))+'</div><div class="row" style="margin-top:12px"><button class="btn g" data-a="validate" id="vbtn">Valider</button><button class="link" data-a="dunno">Je ne sais pas</button></div>'}
  return '<div class="qtop"><button class="btn gh sm" data-a="quit">Quitter</button><div class="dots">'+dots+'</div><span class="pill">'+IC.star(20)+" "+Q.stars+'</span><button class="qk" data-a="kalou" aria-label="Kalou">'+kalou("100%")+'</button></div>'+
  '<div class="card qcard"><div class="row"><span class="tag" style="--c:'+S.c+';flex:1 1 auto">'+(Q.deep?"Pour aller plus loin · ":"")+esc(it.lt)+'</span>'+(canSpeak()?'<button class="ib" data-a="say" aria-label="Écouter la question">'+IC.spk+"</button>":"")+'</div>'+
  (it.vis||"")+'<div class="qtext">'+rt(it.q)+'</div><div id="ans">'+ans+'</div><div id="fb"></div></div>'}
-function afterQuiz(){const it=Q.items[Q.i];if(Q.res[Q.i]!==undefined){qRestore();return}Q.answered=false;setTimeout(qDraftRestore,0);if(it.kind==="fields"){const f=document.querySelector('#ans .fd[data-k="0"]');setTimeout(()=>{try{f&&f.focus({preventScroll:true})}catch(e){}},80)}const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.tagName==="INPUT"){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it);startReread(it,()=>VIEW.v+":"+Q.i)}
+function afterQuiz(){const it=Q.items[Q.i];if(Q.res[Q.i]!==undefined){qRestore();return}Q.answered=false;setTimeout(qDraftRestore,0);if(it.kind==="fields"){const f=document.querySelector('#ans .fd[data-k="0"]');setTimeout(()=>{try{f&&f.focus({preventScroll:true})}catch(e){}},80)}const inp=$("#ain");if(inp&&inp.type!=="hidden"){inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&(inp.tagName==="INPUT"||inp.classList.contains("grow"))){e.preventDefault();validate()}});setTimeout(()=>inp.focus({preventScroll:true}),60)}sayItem(it);startReread(it,()=>VIEW.v+":"+Q.i)}
 
 /* ---- correction ---- */
 async function ai(prompt,opts){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),(opts&&opts.ms)||25000);
@@ -3189,7 +3195,7 @@ Object.assign(ACT,{
  shsay:p=>{const it=EX.items[+p];sayItem(it);startReread(it,()=>VIEW.v)}});
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("fd")&&t.dataset.sk!=null&&EX){const k=+t.dataset.sk;const box=document.getElementById("shq"+k);const v=[];box.querySelectorAll(".fd").forEach(x=>v[+x.dataset.k]=x.value);EX.ans[k]=v.some(x=>String(x||"").trim())?JSON.stringify(v):null;shMark(k);if(!t.classList.contains("wide")&&t.value.length>=1){const n=box.querySelector('.fd[data-k="'+(+t.dataset.k+1)+'"]');if(n){n.focus();n.select&&n.select()}}return}
  if(t&&t.classList&&t.classList.contains("shin")&&EX){const k=+t.dataset.sk;EX.ans[k]=t.value.trim()===""?null:t.value;shMark(k)}});
-document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.classList&&t.classList.contains("shin")&&t.tagName==="INPUT"){e.preventDefault();const all=[...document.querySelectorAll(".shin")];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.classList&&t.classList.contains("shin")&&(t.tagName==="INPUT"||t.classList.contains("grow"))){e.preventDefault();const all=[...document.querySelectorAll(".shin")];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}});
 
 /* ---- sortir d'une composition : continuer, reprendre plus tard, rendre la copie, abandonner ---- */
 const EXK="revisions-cm1-exam";
@@ -3228,7 +3234,8 @@ function qSaveClear(){try{localStorage.removeItem(QK)}catch(e){}}
 function qSave(){try{if(VIEW.v==="quiz"&&Q&&!Q.retry&&Q.items&&Q.items.length&&(Q.i>0||Q.res.some(x=>x!==undefined))){const c=Object.assign({},Q);delete c.autoT;localStorage.setItem(QK,JSON.stringify({Q:c,t:Date.now()}))}}catch(e){}}
 function exAuto(){try{if(VIEW.v==="exam"&&EX&&!EX.done){exSave();localStorage.setItem(EXK,JSON.stringify({k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,exLeft()),marks:EX.marks||{},at:Date.now(),auto:1}))}}catch(e){}}
 function autoSaveAll(){qSave();exAuto()}
-setInterval(autoSaveAll,4000);
+setInterval(()=>{autoSaveAll();try{if(UPD)updApply()}catch(e){}},4000);
+setTimeout(()=>{try{if(sessionStorage.getItem("rcm1-exauto")){sessionStorage.removeItem("rcm1-exauto");if(exPaused())ACT.exback()}}catch(e){}},700);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSaveAll()});
 addEventListener("pagehide",autoSaveAll);
 addEventListener("resize",()=>{if(VIEW.v==="ecran")scPaint()});
@@ -3264,7 +3271,11 @@ async function updCheck(){try{const r=await fetch("version.json?t="+Date.now(),{
  /* ne pas recharger en boucle si la nouvelle page n'est pas encore disponible partout */
  try{const t=JSON.parse(sessionStorage.getItem("rcm1-updtry")||"null");if(t&&t.v===+j.v&&Date.now()-t.t<600000)return}catch(e){}
  UPDV=+j.v;UPD=true;try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();reg&&reg.update()}catch(e){}updApply()}}catch(e){}}
-function updApply(){if(!UPD)return;if(VIEW.v==="quiz"||VIEW.v==="exam"||VIEW.v==="grading"||VIEW.v==="ecran"||VIEW.v==="suivi"||(typeof FUNV!=="undefined"&&FUNV[VIEW.v]&&!/^(jeux|album|trophees|contes|dress)$/.test(VIEW.v))||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open")return}catch(e){}try{autoSaveAll()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
+let LASTIN=Date.now();["input","keydown","pointerdown"].forEach(t=>document.addEventListener(t,()=>{LASTIN=Date.now()},true));
+/* pendant une composition, la mise à jour se fait seulement après 15 s sans toucher l'écran : la copie est gardée et rouverte telle quelle */
+function updApply(){if(!UPD)return;const idle=Date.now()-LASTIN>15000;
+ if(VIEW.v==="exam"){if(!idle||!EX||EX.done||document.getElementById("exmodal"))return;try{sessionStorage.setItem("rcm1-exauto","1")}catch(e){}}
+ else if(VIEW.v==="quiz"||VIEW.v==="grading"||VIEW.v==="ecran"||VIEW.v==="suivi"||(typeof FUNV!=="undefined"&&FUNV[VIEW.v]&&!/^(jeux|album|trophees|contes|dress)$/.test(VIEW.v))||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open"&&!idle)return}catch(e){}try{autoSaveAll()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
 setTimeout(updCheck,8000);setInterval(updCheck,180000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updCheck()});
 try{if(sessionStorage.getItem("rcm1-upd")){sessionStorage.removeItem("rcm1-upd");setTimeout(updHello,900)}}catch(e){}
@@ -3299,7 +3310,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  else if(VIEW.v==="pendu"&&PDU&&PDU.st==="play"){const l=funNorm(e.key);if(/^[A-Z]$/.test(l)){e.preventDefault();pGuess(l)}}});
 ACT.ctab=p=>{CTAB=p;try{sessionStorage.setItem("rcm1-ctab",p)}catch(e){}const sch=!!(COMPO[CSEL.k]||{}).school;if(p==="ecole"&&!sch){const k=Object.keys(COMPO).find(k=>COMPO[k].school);if(k)CSEL.k=k}if(p==="matiere"&&sch){const k=Object.keys(COMPO).find(k=>!COMPO[k].school);if(k)CSEL.k=k}render()};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b,e)}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&e.target.tagName==="INPUT"){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&(e.target.tagName==="INPUT"||e.target.classList.contains("grow"))){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});
 
 /* ============ DÉMARRAGE ============ */

@@ -1711,6 +1711,17 @@ function ecGivenHtml(it,a){if(a==null||a==="")return"<i>pas de réponse</i>";if(
  const s=ecArr(a);return'<span class="glist">'+it.l.map((l,i)=>{const j=s[i];const ok=j===it.a[i];return(ok?'<span class="gok">✓ ':'<span class="gko">✗ ')+esc(l)+" → "+(j==null||j<0?"(rien)":esc(it.r[j]))+"</span>"}).join("<br>")+"</span>"}
 function ecArr(a){return Array.isArray(a)?a:a==null||a===""?[]:String(a).split(",").map(x=>x===""?null:+x)}
 /* ---- correction des nouveaux types ---- */
+/* mots à revoir dans un nombre écrit en lettres (les tirets et les majuscules ne comptent pas) */
+function wDiffMsg(exp,got){const tk=s=>String(s||"").replace(/[-‐–]/g," ").trim().split(/\s+/).filter(Boolean);
+ const nz=w=>w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[.'’]/g,"");
+ const A=tk(exp),B=tk(got),n=A.length,m=B.length;const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=nz(A[i])===nz(B[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ops=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&nz(A[i])===nz(B[j])){ops.push(["=",A[i]]);i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){ops.push(["+",B[j]]);j++}else{ops.push(["-",A[i]]);i++}}
+ const out=[];for(let k=0;k<ops.length;k++){const o=ops[k],nx=ops[k+1];
+  if(o[0]==="+"&&nx&&nx[0]==="-"){out.push("« "+o[1]+" » s'écrit « "+nx[1]+" »");k++}
+  else if(o[0]==="-"&&nx&&nx[0]==="+"){out.push("« "+nx[1]+" » s'écrit « "+o[1]+" »");k++}
+  else if(o[0]==="-")out.push("il manque « "+o[1]+" »");else if(o[0]==="+")out.push("« "+o[1]+" » est en trop")}
+ return out.length&&out.length<=4?" À revoir : "+out.join(" ; ")+".":""}
 function ecCheck(it,raw,ans){
  if(it.kind==="multi"){const s=new Set(ecArr(ans).filter(x=>x!=null));const good=new Set(it.a);let hit=0,bad=0;s.forEach(i=>good.has(i)?hit++:bad++);const frac=Math.max(0,(hit-bad)/good.size);const ok=hit===good.size&&bad===0;
   return{ok,frac,msg:ok?"":"Tu as trouvé "+hit+" bonne"+(hit>1?"s":"")+" réponse"+(hit>1?"s":"")+" sur "+good.size+(bad?" et entouré "+bad+" mauvaise"+(bad>1?"s":"")+" réponse"+(bad>1?"s":""):"")+"."}}
@@ -1729,7 +1740,7 @@ function ecCheck(it,raw,ans){
    if(r.endsWith(b)&&r.length>b.length){const pre=r.slice(0,-b.length);if(PF.includes(pre)||PF.some(a=>pre.startsWith(a)&&PF.includes(pre.slice(a.length))))return{ok:false,frac:.5,msg:"Ton préfixe est bien placé devant « "+it.morph.b+" », mais « "+String(raw).trim()+" » n'est pas un mot du dictionnaire. Réponses justes : "+ex+"."}}}
   else{const st=b.replace(/e$/,"");const SF=["eur","euse","ier","iere","ien","ienne","iste","ant","ante","age","ement","ment","ette","et","erie","ure","ard","on","eurs","euses"];if(r.startsWith(st)&&SF.some(x=>r===st+x||r===st+x+"s"))return{ok:false,frac:.5,msg:"Ton suffixe est bien ajouté, mais « "+String(raw).trim()+" » ne répond pas à la consigne. Réponses justes : "+ex+"."}}
   return{ok:false,msg:"Réponses justes : "+ex+"."}}
- if(it.loose){const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\s'’\-.]/g,"");const ok=[it.a,...(it.alts||[])].some(x=>n(x)===n(raw));return ok?{ok:true}:{ok:false,msg:raw?"Tu as écrit « "+raw+" ». On écrit : « "+it.a+" ».":""}}
+ if(it.loose){const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\s'’\-.]/g,"");const ok=[it.a,...(it.alts||[])].some(x=>n(x)===n(raw));return ok?{ok:true}:{ok:false,msg:raw?"Tu as écrit « "+raw+" ». On écrit : « "+it.a+" »."+wDiffMsg(it.a,raw):""}}
  if(it.intOnly){const v=raw.toLowerCase().replace(/[\s.  ]/g,"").replace(/(f|fcfa|cfa|francs?|frs?|kg|kilogrammes?|km|kilomètres?|kilometres?|jours?|j)$/,"");return{ok:/^\d+$/.test(v)&&+v===it.a}}
  return null}
 /* ---- affichage ---- */
@@ -2294,7 +2305,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=94;
+const APPV=95;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';

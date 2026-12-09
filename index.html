@@ -345,7 +345,7 @@ h3+.lrow,p+.lrow,summary+.lrow,.row+.lrow{border-top:0}
 .rtop{display:flex;align-items:center;gap:10px}.rtime{flex:1;height:14px;border-radius:999px;background:var(--l1);overflow:hidden}.rtime i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c92a42,#ffb400);transition:width .1s linear}#rsec{font-size:22px;min-width:30px;text-align:right}
 .track{position:relative;height:64px;margin:12px 0;border-radius:14px;background:repeating-linear-gradient(90deg,light-dark(#e9f5e9,#203026) 0 22px,light-dark(#dcefdc,#1b2a21) 22px 44px);border:2px solid var(--edge)}.track .tl,.track .tr{position:absolute;top:2px;font-size:11px;font-weight:700;color:var(--soft)}.track .tl{left:6px}.track .tr{right:6px}.track .rk,.track .rme{position:absolute;bottom:6px;left:0;transition:left .12s linear}.track .rme{font-size:34px;bottom:8px;transform:scaleX(-1)}
 .rcard{text-align:center}.rsc{font-size:17px;color:var(--soft)}.rq{font:700 48px/1.2 Andika,sans-serif;margin:6px 0}.rq.pop{animation:rpop .25s ease-out}@keyframes rpop{50%{transform:scale(1.12)}}.rin{min-height:50px;font:700 38px/1.3 Andika,sans-serif;color:var(--blue)}.rin.ko{color:var(--red)}
-.rkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto 0}.rkeys .btn{font-size:26px;min-height:58px}.ropts{display:grid;gap:10px;max-width:360px;margin:8px auto 0}.ropts .btn{font-size:24px}
+.rkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto 0}.rkeys .btn{font-size:26px;min-height:58px}.rkeys .rdel{flex-direction:column;gap:0;line-height:1}.rkeys .rdel small{font-size:13px;font-weight:700}.ropts{display:grid;gap:10px;max-width:360px;margin:8px auto 0}.ropts .btn{font-size:24px}
 .rcount{display:grid;place-items:center;height:60vh;font:700 140px Andika,sans-serif;color:var(--blue);animation:rpop .7s infinite}
 .pzq{font-size:20px;margin:10px 0}.pzmap{cursor:pointer}.pzk{fill:color-mix(in srgb,var(--kc) 14%,transparent);stroke:color-mix(in srgb,var(--kc) 55%,transparent);stroke-width:2;stroke-dasharray:5 4}.pzk.good{fill:color-mix(in srgb,#2f9e44 35%,transparent);stroke:#2f9e44;stroke-dasharray:none;stroke-width:4}.pzk.bad{fill:color-mix(in srgb,#c92a42 30%,transparent);stroke:#c92a42}
 .pzc{fill:#fff;stroke:#c92a42;stroke-width:3}.pzc.good{fill:#2f9e44;stroke:#fff}.pzc.bad{fill:#c92a42;stroke:#fff}.pzl{font:700 22px Andika,sans-serif;fill:#1d2a5a;paint-order:stroke;stroke:#fffbe8;stroke-width:6px}
@@ -426,7 +426,8 @@ textarea.inp.grow,textarea#ain.grow{min-height:0!important;resize:none;overflow:
 .svbtn{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0}.svbtn:active{transform:scale(.99)}.svmore{margin:8px 0 0;color:var(--blue)}.svdet .sva{margin-bottom:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<style>.lphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.lph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid var(--line,#dfe4f2);background:#fff}.lph img{width:100%;height:100%;object-fit:cover;display:block}.lph .ib{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;border:0;padding:0}
+<style>#app.zm{overflow-x:clip}#app.zm>div{zoom:var(--z,1)}html.zmv,html.zmv body{touch-action:pan-x pan-y}#app.zm .qtop{zoom:calc(1 / var(--z,1))}#app.zm .potence,#app.zm .fwrap>.pgrid{width:max-content}#app.zm .fwrap{max-width:100%;overflow-x:auto;overflow-y:hidden}#app.zm .mtab{max-width:100%;overflow-x:auto}#app.zm img,#app.zm svg{max-width:100%;height:auto}
+.lphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.lph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid var(--line,#dfe4f2);background:#fff}.lph img{width:100%;height:100%;object-fit:cover;display:block}.lph .ib{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;border:0;padding:0}
 html.bt #app,html.bt #nav{opacity:0}#app,#nav{transition:opacity .18s ease}</style>
 <script>document.documentElement.classList.add("bt")</script>
 </head>
@@ -1031,10 +1032,10 @@ function pickVoice(){const vs=frVoices();const want=(typeof ST!=="undefined"&&ST
 try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="pvname"){ST.vname=e.target.value;save();pickVoice();speak("Bonjour "+(ST.name||"")+" ! On révise ? Écoute bien : je lis la question, puis tu réponds.",true)}});
 const canSpeak=()=>!!(CAP.tts||("speechSynthesis" in window));
-function stopSpeak(){SPG++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopSpeak(){SPG++;TALET++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 /* la parole est découpée en phrases courtes : la première part tout de suite au lieu d'attendre que tout le texte soit préparé */
 function spChunks(t){const parts=String(t).match(/[^.!?;]+[.!?;]*\s*/g)||[t];const out=[];let cur="";for(const p of parts){if(cur&&(cur+p).length>180){out.push(cur);cur=p}else cur+=p}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean)}
-function speak(text,force,onEnd,opts){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,2400);if(!t.trim())return;const rate=(opts&&opts.slow?.85:1)*(ST.rate||1);const cs=spChunks(t);
+function speak(text,force,onEnd,opts){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,2400);if(!t.trim())return;const rate=(opts&&opts.tale?.78:opts&&opts.slow?.85:1)*(ST.rate||1);const cs=spChunks(t);
  if(CAP.tts){const pr=CAP.tts.speak(cs.map(c=>({text:c,language:"fr"})),{language:"fr",rate});if(onEnd&&pr&&pr.then)pr.then(()=>onEnd(),()=>onEnd());pr.catch(e=>{if(e&&e.code==="not_granted"){CAP.tts=null;speak(text,force)}});return}
  try{if(!window.speechSynthesis)return;SPG++;const g=SPG;speechSynthesis.cancel();
   const go=()=>{if(g!==SPG)return;try{speechSynthesis.resume()}catch(e){}cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=rate;if(i===cs.length-1&&onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)})};
@@ -1088,6 +1089,9 @@ let kTalkT=0;
 function kTalk(on){document.querySelectorAll(".kalou").forEach(k=>k.classList.toggle("k-talk",!!on));if(!on)clearTimeout(kTalkT)}
 function kState(k,st,ms){if(!k)return;["k-happy","k-think","k-dance","k-look"].forEach(c=>k.classList.remove(c));try{k.getBoundingClientRect()}catch(e){}k.classList.add("k-"+st);clearTimeout(k._t);k._t=setTimeout(()=>k.classList.remove("k-"+st),ms)}
 function kReact(st){kState(document.querySelector(".qk .kalou"),st,st==="dance"?2000:st==="think"?1800:1200)}
+/* conte : voix posée, et un petit silence entre chaque paragraphe */
+let TALET=0;function taleSay(parts){stopSpeak();if(!canSpeak())return;const tok=++TALET;let k=0;
+ const next=()=>{if(tok!==TALET)return;if(k>=parts.length){kTalk(false);return}const p=parts[k++];kTalk(true);speak(p,true,()=>{if(tok!==TALET)return;kTalk(false);setTimeout(next,700)},{tale:1})};next()}
 function kSay(text,force,opts){if(!text)return;kTalk(false);const t=speechText(text);const est=Math.min(30000,900+t.length*68/((ST.rate||1)*(opts&&opts.slow?.85:1)));
  if(!(ST.voice||force)||!canSpeak())return;kTalk(true);kTalkT=setTimeout(()=>kTalk(false),est);speak(text,force,()=>kTalk(false),opts)}
 const KPHR=[
@@ -1793,10 +1797,10 @@ const ECPB2=[
  ()=>{const enf=pick([3,4,5,6]),part=R(15,60)*1000,dons=R(5,30)*1000;const partage=enf*part,her=partage+dons;return{t:"Un planteur vend sa récolte d'anacarde et gagne "+fmt(her)+" F. Il donne d'abord "+fmt(dons)+" F à la mosquée et à l'église du village, puis il partage le reste en parts égales entre ses "+enf+" enfants.",
   qs:[["la somme à partager entre les enfants",partage,fmt(her)+" − "+fmt(dons)+" = "+fmt(partage)+" F","m-pb-soustraction",pose(her,dons,"−",partage),"F"],["la part de chaque enfant",part,fmt(partage)+" : "+enf+" = "+fmt(part)+" F","m-division",null,"F"],["ce que reçoivent ensemble 2 enfants",part*2,fmt(part)+" × 2 = "+fmt(part*2)+" F","m-pb-multiplication",pose(part,2,"×",part*2),"F"]]}}];
 function ecMaths(pre,pz){const S=(t)=>(pre?"Mathématiques · ":"")+t;const items=[];const E1=S("Exercice 1 : Effectue les opérations"),E2=S("Exercice 2 : Écris en chiffres ou en lettres"),E3=S("Exercice 3 : Mets le signe <, > ou ="),E4=S("Problème");
- const a=R(100,999),b=R(1000,4999);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(a)+" + "+fmt(b),a:a+b,at:fmt(a+b),x:"Unités sous unités, dizaines sous dizaines… et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(a+b)+".",pose:pose(a,b,"+",a+b),raw:{op:"+",a,b,d:0,r:a+b},lid:"m-addition",intOnly:true,nomic:true},E1,5,"maths"));
- const c=R(2,9)*1000+(Math.random()<.6?R(1,9):R(10,99)*10),d=R(300,c-50>999?999:c-50);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(c)+" − "+fmt(d),a:c-d,at:fmt(c-d),x:"Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(c)+" − "+fmt(d)+" = "+fmt(c-d)+". Vérification : "+fmt(c-d)+" + "+fmt(d)+" = "+fmt(c)+".",pose:pose(c,d,"−",c-d),raw:{op:"−",a:c,b:d,d:0,r:c-d},lid:"m-soustraction",intOnly:true,nomic:true},E1,5,"maths"));
- const e=R(1000,4999),f=R(12,98);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(e)+" × "+f,a:e*f,at:fmt(e*f),x:"Je multiplie par les unités, puis par les dizaines en décalant d'un rang (je mets un zéro), puis j'additionne : "+fmt(e)+" × "+f+" = "+fmt(e*f)+".",pose:pose(e,f,"×",e*f),raw:{op:"×",a:e,b:f,da:0,db:0,r:e*f},lid:"m-multiplication",intOnly:true,nomic:true},E1,5,"maths"));
- for(let z=0;z<1;z++){const dv=R(3,9);let n=0;for(let t=0;t<50;t++){n=Math.random()<.5?R(1000,9999):R(300,999);if(!String(Math.floor(n/dv)).includes("0"))break}const qq=Math.floor(n/dv),rr=n%dv;const ver="Vérification : "+dv+" × "+fmt(qq)+" + "+rr+" = "+fmt(n)+".";
+ const a=R(100000,599999),b=Math.random()<.5?R(10000,99999):R(100000,999999-a);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(a)+" + "+fmt(b),a:a+b,at:fmt(a+b),x:"Unités sous unités, dizaines sous dizaines… et je n'oublie pas les retenues : "+fmt(a)+" + "+fmt(b)+" = "+fmt(a+b)+".",pose:pose(a,b,"+",a+b),raw:{op:"+",a,b,d:0,r:a+b},lid:"m-addition",intOnly:true,nomic:true},E1,5,"maths"));
+ const c=Math.random()<.5?R(2,9)*100000+R(0,9)*1000+R(1,99):R(200000,999999),d=R(Math.random()<.4?10000:Math.floor(c/4),c-1000);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(c)+" − "+fmt(d),a:c-d,at:fmt(c-d),x:"Quand le chiffre du haut est plus petit, j'ajoute 10 et je retiens 1 : "+fmt(c)+" − "+fmt(d)+" = "+fmt(c-d)+". Vérification : "+fmt(c-d)+" + "+fmt(d)+" = "+fmt(c)+".",pose:pose(c,d,"−",c-d),raw:{op:"−",a:c,b:d,d:0,r:c-d},lid:"m-soustraction",intOnly:true,nomic:true},E1,5,"maths"));
+ const e=Math.random()<.5?R(10000,99999):R(100000,399999),f=R(12,98);items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(e)+" × "+f,a:e*f,at:fmt(e*f),x:"Je multiplie par les unités, puis par les dizaines en décalant d'un rang (je mets un zéro), puis j'additionne : "+fmt(e)+" × "+f+" = "+fmt(e*f)+".",pose:pose(e,f,"×",e*f),raw:{op:"×",a:e,b:f,da:0,db:0,r:e*f},lid:"m-multiplication",intOnly:true,nomic:true},E1,5,"maths"));
+ for(let z=0;z<1;z++){const dv=R(3,9);let n=0;for(let t=0;t<50;t++){n=Math.random()<.5?R(10000,99999):R(100000,999999);if(!String(Math.floor(n/dv)).includes("0"))break}const qq=Math.floor(n/dv),rr=n%dv;const ver="Vérification : "+dv+" × "+fmt(qq)+" + "+rr+" = "+fmt(n)+".";
   items.push(ecSet({kind:"num",q:"Pose et effectue : "+fmt(n)+" : "+dv+". Quel est le quotient ?",a:qq,at:fmt(qq),x:"Je pose la division avec la potence et je cherche combien de fois "+dv+" est contenu à chaque étape. "+ver,raw:{op:":",n,d:dv,q:qq,rest:rr},dq:fmt(n)+" : "+dv,lid:"m-division",intOnly:true,nomic:true},E1,4,"maths"));
   items.push(ecSet({kind:"num",q:"Dans la même division "+fmt(n)+" : "+dv+", quel est le reste ?",a:rr,at:String(rr),x:"Le reste est toujours plus petit que le diviseur. "+ver,drop:1,lid:"m-division",intOnly:true,nomic:true},E1,1,"maths"))}
  for(let z=0;z<2;z++){const n=ecNombre();items.push(ecSet({kind:"num",q:"Écris en chiffres : "+toWords(n),a:n,at:fmt(n),x:toWords(n)+" s'écrit "+fmt(n)+". Je découpe en classes de 3 chiffres : millions, mille, unités simples.",lid:"m-nombres",intOnly:true,nomic:true},E2,4,"maths"))}
@@ -2346,7 +2350,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=100;
+const APPV=101;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2653,11 +2657,32 @@ function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTim
 function go(v){if(VIEW.v==="exam"&&v&&v.v!=="exam"&&EX&&!EX.done)exPauseNow();stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
+/* ---- zoom au pincement (exercices et compositions) : tout grossit et se réorganise à la largeur de l'écran ---- */
+const ZMK="rcm1-zoom",ZMAX=1.8;let ZM=(()=>{try{return Math.min(ZMAX,Math.max(1,+localStorage.getItem(ZMK)||1))}catch(e){return 1}})(),ZP=null,ZRAF=0;
+const VPN='width=device-width, initial-scale=1, viewport-fit=cover',VPZ='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+const zmOn=()=>/^(quiz|end|exam|examres|grading)$/.test(VIEW.v);
+function zmApply(){const a=document.getElementById("app");if(!a)return;const on=zmOn();a.classList.toggle("zm",on);a.style.setProperty("--z",on?String(ZM):"1");document.documentElement.classList.toggle("zmv",on);
+ try{const m=document.querySelector('meta[name="viewport"]');const want=on?VPZ:VPN;if(m&&m.content!==want)m.content=want}catch(e){}}
+function zmAnchor(x,y){const el=document.elementFromPoint(x,y);if(!el||!el.closest("#app"))return null;const r=el.getBoundingClientRect();return{el,fy:(y-r.top)/Math.max(1,r.height)}}
+/* une opération posée trop large pour l'écran est réduite juste assez pour tenir en entier */
+function zmFit(){document.querySelectorAll("#app .fwrap>.pgrid,#app .fwrap>.potence").forEach(el=>{el.style.zoom="";if(!document.getElementById("app").classList.contains("zm"))return;const w=el.parentElement.getBoundingClientRect().width,r=el.getBoundingClientRect().width;if(r>w+1&&w>0){const lo=Math.min(1,.85/(zmOn()?ZM:1));el.style.zoom=String(Math.max(lo,Math.floor(w/r*100)/100))}})}
+function zmPaint(){ZRAF=0;const a=document.getElementById("app");if(!a)return;a.style.setProperty("--z",String(ZM));zmFit();const A=ZP&&ZP.anchor;if(A&&A.el.isConnected){const r=A.el.getBoundingClientRect();scrollBy(0,r.top-(ZP.y-A.fy*r.height))}}
+function zmTo(z){z=Math.min(ZMAX,Math.max(1,z));if(Math.abs(z-ZM)<.01)return;ZM=z;if(!ZRAF)ZRAF=requestAnimationFrame(zmPaint)}
+function zmSave(){ZM=Math.round(ZM*20)/20;if(ZM<1.05)ZM=1;const a=document.getElementById("app");if(a)a.style.setProperty("--z",String(ZM));zmFit();try{localStorage.setItem(ZMK,String(ZM))}catch(e){}}
+const zDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+document.addEventListener("touchstart",e=>{if(!zmOn()||e.touches.length!==2){return}const t=e.touches,x=(t[0].clientX+t[1].clientX)/2,y=(t[0].clientY+t[1].clientY)/2;ZP={d0:Math.max(20,zDist(t)),z0:ZM,y,anchor:zmAnchor(x,y)}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!ZP)return;if(e.touches.length<2)return;if(e.cancelable)e.preventDefault();const t=e.touches;ZP.y=(t[0].clientY+t[1].clientY)/2;zmTo(ZP.z0*zDist(t)/ZP.d0)},{passive:false});
+document.addEventListener("touchend",e=>{if(ZP&&e.touches.length<2){ZP=null;zmSave()}},{passive:true});
+document.addEventListener("touchcancel",()=>{if(ZP){ZP=null;zmSave()}},{passive:true});
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(zmOn())e.preventDefault()},{passive:false}));
+/* ordinateur : Ctrl + molette ou pincement du pavé tactile */
+addEventListener("resize",()=>{if(zmOn())zmFit()});
+addEventListener("wheel",e=>{if(!zmOn()||!e.ctrlKey)return;e.preventDefault();if(!ZP)ZP={y:e.clientY,anchor:zmAnchor(e.clientX,e.clientY)};ZP.y=e.clientY;zmTo(ZM*Math.exp(-e.deltaY/250));clearTimeout(zmTo.t);zmTo.t=setTimeout(()=>{ZP=null;zmSave()},300)},{passive:false});
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(VIEW.v==="parent"&&svIsViewer()&&pTabs().cur==="suivi"){svEnsureView();VIEW={v:"suivi"}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="svdet"?svdetV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}try{svHsAsk()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ zmApply();zmFit();if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}try{svHsAsk()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
 
 /* ============ JEUX ET RÉCOMPENSES ============ */
 /* ---- données ---- */
@@ -2849,15 +2874,15 @@ function raceV(){const rec=ST.rec||{};const M=[["tables","Tables de multiplicati
  '<div class="card rcard"><div class="rsc">Score : <b id="rsc">0</b></div><div class="rq" id="rq"></div><div class="rsub small muted" id="rsub"></div><div class="rin" id="rin"></div><div id="rpad"></div></div>'}
 function rcPaint(){if(!RC||RC.st!=="play")return;const q=RC.q;$("#rq").textContent=q.q;$("#rsub").textContent=q.sub||"";$("#rsc").textContent=RC.score;
  const inn=$("#rin");inn.className="rin";inn.textContent=q.conj?"":RC.inp||" ";
- $("#rpad").innerHTML=q.conj?'<div class="ropts">'+q.o.map((o,i)=>'<button class="btn big" data-a="rcopt" data-p="'+i+'">'+esc(o)+"</button>").join("")+"</div>":'<div class="rkeys">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>'<button class="btn" data-a="rckey" data-p="'+k+'">'+k+"</button>").join("")+"</div>"}
+ $("#rpad").innerHTML=q.conj?'<div class="ropts">'+q.o.map((o,i)=>'<button class="btn big" data-a="rcopt" data-p="'+i+'">'+esc(o)+"</button>").join("")+"</div>":'<div class="rkeys">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>'<button class="btn'+(k==="⌫"?" gh rdel":k==="OK"?" g":"")+'" data-a="rckey" data-p="'+k+'"'+(k==="⌫"?' aria-label="Effacer le dernier chiffre"':"")+">"+(k==="⌫"?"⌫<small>effacer</small>":k)+"</button>").join("")+"</div>"}
 function rcTick(){if(!RC||RC.st!=="play"||VIEW.v!=="race"){clearInterval(RCI);return}const el=Date.now()-RC.t0,left=Math.max(0,RC.dur-el);
  const b=$("#rtbar");if(b)b.style.width=(left/RC.dur*100)+"%";const s=$("#rsec");if(s)s.textContent=Math.ceil(left/1000);
  const tgt=Math.max(10,(RC.rec0||0)+4);const k=$("#rkal"),me=$("#rme");if(k)k.style.left=Math.min(92,(RC.rec0||0)*(el/RC.dur)/tgt*92)+"%";if(me)me.style.left=Math.min(92,RC.score/tgt*92)+"%";
  if(left<=0)rcEnd()}
 function rcAns(ok){if(!RC||RC.st!=="play"||RC.lock)return;const q=RC.q;if(ok){RC.score++;SND.ok();RC.q=rcQ(RC.m);RC.inp="";rcPaint();const r=$("#rq");if(r){r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop")}}
  else{SND.ko();RC.lock=true;const inn=$("#rin");if(inn){inn.className="rin ko";inn.textContent=q.conj?"→ "+q.o[q.a]:"→ "+q.a}setTimeout(()=>{if(!RC||RC.st!=="play")return;RC.lock=false;RC.q=rcQ(RC.m);RC.inp="";rcPaint()},800)}}
-function rcKey(k){if(!RC||RC.st!=="play"||RC.lock||RC.q.conj)return;if(k==="⌫"){RC.inp=RC.inp.slice(0,-1)}else if(k==="OK"){if(RC.inp)rcAns(+RC.inp===RC.q.a);return}else if(RC.inp.length<4)RC.inp+=k;
- const inn=$("#rin");if(inn)inn.textContent=RC.inp||" ";const want=String(RC.q.a);if(RC.inp===want)rcAns(true);else if(RC.inp.length>=want.length&&!want.startsWith(RC.inp))rcAns(false)}
+function rcKey(k){if(!RC||RC.st!=="play"||RC.lock||RC.q.conj)return;if(k==="⌫"){RC.inp=RC.inp.slice(0,-1)}else if(k==="OK"){if(RC.inp)rcAns(+RC.inp===RC.q.a);return}else if(RC.inp.length<5)RC.inp+=k;
+ const inn=$("#rin");if(inn)inn.textContent=RC.inp||" ";const want=String(RC.q.a);if(RC.inp===want)rcAns(true)}
 function rcEnd(){clearInterval(RCI);if(!RC||RC.st!=="play")return;RC.st="end";ST.rec=ST.rec||{};RC.newRec=RC.score>(ST.rec[RC.m]||0);if(RC.newRec)ST.rec[RC.m]=RC.score;RC.stars=Math.min(10,Math.floor(RC.score/3));if(RC.stars)creditStars(RC.stars);dcAdd("race");dcAdd("game");save();render();if(RC.newRec&&RC.score)setTimeout(()=>{try{confetti(70,innerWidth/2,innerHeight*.3)}catch(e){}SND.end()},200)}
 /* -- puzzle de la carte -- */
 var PZ=null;
@@ -3366,7 +3391,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||VIEW.v!=="parent"
 Object.assign(ACT,{
  jeux:()=>go({v:"jeux"}),dress:()=>go({v:"dress"}),album:()=>go({v:"album"}),trophees:()=>go({v:"trophees"}),contes:()=>go({v:"contes"}),
  card:p=>go({v:"album",card:+p}),cardspeak:p=>{const a=ALBUM[+p];if(a)kSay(a[2]+". "+a[3],true)},
- conte:p=>go({v:"conte",i:+p}),taleread:p=>{const t=TALES[+p];if(!t)return;kSay(t.t+". "+t.p.join(" ")+" Morale : "+t.m,true);taleMark(+p)},talestop:()=>{stopSpeak();kTalk(false)},
+ conte:p=>go({v:"conte",i:+p}),taleread:p=>{const t=TALES[+p];if(!t)return;taleSay([t.t+"."].concat(t.p,["Morale : "+t.m]));taleMark(+p)},talestop:()=>{stopSpeak();kTalk(false)},
  taledone:p=>{stopSpeak();taleMark(+p);toast("Bravo, tu as lu le conte !");go({v:"contes"})},
  race:()=>{RC={st:"menu"};go({v:"race"})},
  racego:p=>{clearInterval(RCI);RC={m:p,st:"count",score:0,dur:60000,inp:"",rec0:(ST.rec||{})[p]||0};go({v:"race"});let n=3;const tk=()=>{if(!RC||RC.st!=="count"||VIEW.v!=="race")return;const e=$("#rcount");if(n>0){if(e)e.textContent=n;tone([[520,0,.12]]);n--;setTimeout(tk,700)}else{RC.st="play";RC.t0=Date.now();RC.q=rcQ(RC.m);render()}};tk()},

@@ -423,6 +423,7 @@ h1.cur.ptitle,.ptitle{text-align:center}
 .scin .lvok{border-color:#8cc09a!important}
 .scin .lvko{border-color:#d9a0a0!important}
 textarea.inp.grow,textarea#ain.grow{min-height:0!important;resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:block}
+.svbtn{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0}.svbtn:active{transform:scale(.99)}.svmore{margin:8px 0 0;color:var(--blue)}.svdet .sva{margin-bottom:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1678,7 +1679,7 @@ function wdiff(good,given){const A=wtok(good),B=wtok(given);const eq=(x,y)=>x.to
 /* ---- Mes exercices faits : historique pour réviser ---- */
 const HKEEP=["kind","q","o","a","at","alts","x","vis","say","strict","sent","traps","full","blank","lid","hint","pose","nomic","rule","kw","min","big","lay","fa","ftxt","fstem","fnum"];
 function hItem(it,given,r){const o={};HKEEP.forEach(k=>{if(it[k]!==undefined)o[k]=it[k]});o.given=given==null?"":it.kind==="fields"?(()=>{try{return JSON.parse(given).join(" ").trim()}catch(e){return""}})():(it.kind==="multi"||it.kind==="match")?ansTxt(it,given):String(given);o.ok=!!(r&&r.ok);if(r&&r.diff)o.diff=r.diff;if(r&&r.msg)o.msg=r.msg;return o}
-function hSave(title,kind,items,extra){if(!items.length)return;ST.hist=[Object.assign({d:today(),t:title,k:kind,ok:items.filter(x=>x.ok).length,n:items.length,items},extra||{})].concat(ST.hist||[]).slice(0,30);try{save()}catch(e){}}
+function hSave(title,kind,items,extra){if(!items.length)return;ST.hist=[Object.assign({d:today(),ts:Date.now(),t:title,k:kind,ok:items.filter(x=>x.ok).length,n:items.length,items},extra||{})].concat(ST.hist||[]).slice(0,30);try{save()}catch(e){}}
 function histV(){const h=ST.hist||[];
  return'<div class="top"><button class="btn gh sm" data-a="revision">'+IC.back+' Révision</button></div><h1 class="cur center">Mes exercices faits</h1>'+
  (h.length?'<p class="center muted" style="margin-top:0">Touche un exercice pour revoir tes réponses et la correction, ou pour le refaire.</p><div class="stack">'+h.map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="card mode hist" data-a="histopen" data-p="'+i+'" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"><span class="mi">'+(s.k==="compo"?IC.clock:IC.book)+'</span><span style="flex:1"><b>'+esc(s.t)+'</b><span class="small muted">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+p+" %"+(s.note!=null?" · "+String(s.note).replace(".",",")+" / 20":"")+'</span></span><span class="chip '+(p>=70?"ok":p>=50?"mid":"lo")+'">'+p+" %</span></button>"}).join("")+"</div>":'<p class="center muted">Aucun exercice pour l\'instant. Dès que tu termines un quiz, une dictée ou une composition, tu le retrouveras ici.</p>')}
@@ -2010,7 +2011,7 @@ async function submitExam(auto){if(!EX||EX.done)return;exModalClose();exPauseCle
   res.push(r);if(r.ok)ok++;got+=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);tp+=(it.pts||1);if(!ECNOQUIZ[it.kind])errRecord(it,r.ok);if(it.lid){const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});st.n++;if(r.ok)st.ok++;st.h=(st.h+(r.ok?"1":"0")).slice(-20);st.last=today()}}
  const n=EX.items.length;const note=Math.round(got/Math.max(tp,1e-9)*40)/2;EX.res=res;EX.ok=ok;EX.note=note;EX.got=Math.round(got*4)/4;EX.tp=tp;
  const lv0=level().name;creditStars(Math.round(note/2)+(note>=16?3:0));EX.lvlup=level().name!==lv0?level().name:"";
- ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+(COMPO[EX.k].school?"école · ":"")+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note})}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
+ ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+(COMPO[EX.k].school?"école · ":"")+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note})}catch(e){}try{svDetSend(ST.hist[0],"Composition · "+COMPO[EX.k].n,"a")}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
 function gradingV(){return'<div class="card center stack" style="margin-top:30px"><div class="prof hop" style="margin:0 auto;width:90px;height:90px">'+prof("ok").replace('width="58" height="58"','width="90" height="90"')+'</div><p style="font-size:20px;margin:0"><span class="spin"></span> Le Professeur corrige ta copie…</p></div>'}
 function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.items.length;
  const msg=EX.note>=16?"Excellent travail ! "+gx("Tu es prête","Tu es prêt","Tu es prêt(e)")+" pour la composition.":EX.note>=14?"Bien ! Encore un peu de révision et ce sera parfait.":EX.note>=12?"Assez bien. Revois les exercices où tu as fait des erreurs.":EX.note>=10?"C'est juste la moyenne. Reprends tes leçons et corrige tes erreurs.":"Il faut encore réviser. Corrige tes erreurs avec moi, tu vas progresser !";
@@ -2216,21 +2217,23 @@ async function svDec(txt,key){const p=String(txt).split(".");if(p[0]!=="v1")retu
 const svClip=(s,n)=>{s=String(s==null?"":s).replace(/<[^>]+>/g," ").replace(/\[(\d+)\/(\d+)\]/g,"$1/$2").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s};
 /* ---- côté élève : envoi ---- */
 function svCount(){const d=today();let c={};try{c=JSON.parse(svLS(SVK.cnt)||"{}")}catch(e){}if(c.d!==d)c={d,n:0};return c}
-function svEv(o){if(!SV.pub)return;o.t=Date.now();SV.q.push(o);if(SV.q.length>40)SV.q.splice(0,SV.q.length-40);if(!SV.timer)SV.timer=setTimeout(svFlush,svWatched()?(o.e==="end"||o.e==="a"?2500:6000):(o.e==="end"?5000:150000))}
+function svEv(o){if(!SV.pub)return;o.t=Date.now();SV.q.push(o);if(SV.q.length>90)SV.q.splice(0,SV.q.length-90);if(!SV.timer)SV.timer=setTimeout(svFlush,svWatched()?(o.e==="end"||o.e==="a"?2500:6000):(o.e==="end"?5000:150000))}
 function svWatched(){if(Date.now()<(SV.watchUntil||0))return true;try{return!!(SC.cdc&&SC.cdc.readyState==="open")}catch(e){return false}}
 async function svFlush(){SV.timer=0;if(!SV.pub||!SV.q.length)return;const c=svCount();if(!svWatched()){const lastOf=k=>{for(let i=SV.q.length-1;i>=0;i--)if(SV.q[i].e===k)return i;return-1};const keep=new Set(["q","view","hb"].map(lastOf));SV.q=SV.q.filter((x,i)=>!(x.e==="q"||x.e==="view"||x.e==="hb")||keep.has(i))}
  if(c.n>=150){SV.q=SV.q.filter(x=>x.e==="end");if(!SV.q.length)return}
  let batch=SV.q.splice(0,SV.q.length);try{SV.key=SV.key||await svKey(SV.pub);let body=await svEnc({nm:ST.name||"",ip:(typeof SC!=="undefined"&&SC.myIp)||"",ev:batch},SV.key);while(body.length>3900&&batch.length>1){SV.q=batch.splice(Math.ceil(batch.length/2)).concat(SV.q);body=await svEnc({nm:ST.name||"",ip:(typeof SC!=="undefined"&&SC.myIp)||"",ev:batch},SV.key)}
   const r=await fetch("https://ntfy.sh/"+SV.pub.split(".")[0],{method:"POST",body,mode:"no-cors",keepalive:true});if(r.type!=="opaque"&&!r.ok)throw new Error(r.status);c.n++;svLS(SVK.cnt,JSON.stringify(c))}
- catch(e){SV.q=batch.concat(SV.q).slice(-40);SV.timer=setTimeout(svFlush,30000)}
- if(SV.q.length&&!SV.timer)SV.timer=setTimeout(svFlush,svWatched()?6000:150000)}
+ catch(e){SV.q=batch.concat(SV.q).slice(-90);SV.timer=setTimeout(svFlush,30000)}
+ if(SV.q.length&&!SV.timer)SV.timer=setTimeout(svFlush,SV.q.some(x=>x.e==="a"||x.e==="end"||x.e==="d")?1500:svWatched()?6000:150000)}
 function svSnap(){if(!SV.pub||VIEW.v==="suivi")return;const v=VIEW.v;let o;
  if(v==="quiz"&&Q&&Q.items[Q.i]){const it=Q.items[Q.i];o={e:"q",ti:Q.title||"Quiz",i:Q.i+1,n:Q.items.length,q:svClip(it.q,170)}}
  else if(v==="exam"&&EX&&EX.items[EX.i]){const it=EX.items[EX.i];o={e:"q",ex:1,ti:"Composition · "+COMPO[EX.k].n,i:EX.i+1,n:EX.items.length,q:svClip(it.q,170),left:Math.max(0,exLeft()),done:EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length}}
  else if(v==="end"&&Q){const n=Q.items.length,ok=Q.res.filter(Boolean).length;o={e:"end",ti:Q.title||"Quiz",ok,n,part:Q.partial?1:0}}
  else if(v==="examres"&&EX){o={e:"end",ex:1,ti:"Composition · "+COMPO[EX.k].n,ok:EX.ok,n:EX.items.length,note:EX.note,men:mention(EX.note),part:EX.partial?1:0}}
  else{const l=v==="lesson"?byId(VIEW.id):null;o={e:"view",v,ti:l?l.t:v==="subj"&&SUBJ[VIEW.s]?SUBJ[VIEW.s].n:""}}
- const key=JSON.stringify([o.e,o.ti,o.i,v]);if(key===SV.last)return;SV.last=key;svEv(o)}
+ const key=JSON.stringify([o.e,o.ti,o.i,v]);if(key===SV.last)return;SV.last=key;
+ /* une note n'est envoyée qu'une fois, même si l'écran de résultats est réaffiché */
+ if(o.e==="end"){const tg=v==="end"?Q:EX;if(tg){if(tg.svEnd)return;tg.svEnd=1}}svEv(o)}
 function svAnswer(it,given,res){if(!SV.pub)return;let g=given;if(it.kind==="qcm")g=(it.o||[])[+given];svEv({e:"a",ti:Q&&Q.title,i:Q?Q.i+1:0,n:Q?Q.items.length:0,q:svClip(it.q,170),g:svClip(g===""||g==null?"(je ne sais pas)":g,140),ok:!!res.ok,at:svClip(it.at,140)})}
 function svStartPub(pair){SV.pub=pair;SV.key=null;svLS(SVK.pub,pair);SV.last="";svEv({e:"open"});svSnap()}
 function svStopPub(){SV.pub=null;svLS(SVK.pub,null)}
@@ -2251,7 +2254,7 @@ function nSub(url,every){const o={onmessage:null,onopen:null,onerror:null,readyS
 async function svOpenView(pair){SV.view=pair;svLS(SVK.view,pair);SV.feed=[];SV.seen=new Set();try{SV.vkey=await svKey(pair)}catch(e){toast("Lien de suivi invalide.");return}
  try{if(SV.es)SV.es.close()}catch(e){}const es=nSub("https://ntfy.sh/"+pair.split(".")[0]+"/sse?since=12h",12000);SV.es=es;SV.conn="…";
  es.onopen=()=>{SV.conn="ok";if(VIEW.v==="suivi")svPaint()};es.onerror=()=>{SV.conn="ko";if(VIEW.v==="suivi")svPaint()};
- es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;if(p.ip)SV.cip=p.ip;(p.ev||[]).forEach(e=>SV.feed.push(e));SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>400)SV.feed=SV.feed.slice(-400);if(VIEW.v==="suivi")svPaint()}catch(e){}}}
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;if(p.ip)SV.cip=p.ip;SV.det=SV.det||{};(p.ev||[]).forEach(e=>{if(e.e==="d"){(SV.det[e.ref]=SV.det[e.ref]||[])[e.k]=e;return}SV.feed.push(e)});SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>600)SV.feed=SV.feed.slice(-600);if(VIEW.v==="suivi"||VIEW.v==="svdet")svPaint()}catch(e){}}}
 function hm(t){const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())}
 function svAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?"il y a "+m+" min":"à "+hm(t)}
 function svNow(){const f=SV.feed;if(!f.length)return null;const last=f[f.length-1];const cur=[...f].reverse().find(e=>e.e!=="hb"&&e.e!=="open");return{last,cur}}
@@ -2261,10 +2264,25 @@ const SVOPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.svk){if(d.open)SVOPEN.add(d.dataset.svk);else SVOPEN.delete(d.dataset.svk)}},true);
 function svSessions(){const S=[];let cur=null;const mk=e=>{cur={ti:e.ti||"Exercice",a:[],t0:e.t,t1:e.t,end:null};S.push(cur)};
  for(const e of SV.feed){if(e.e==="a"){if(!cur||cur.end||cur.ti!==(e.ti||"Exercice")||(cur.a.length&&e.i<=cur.a[cur.a.length-1].i))mk(e);cur.a.push(e);cur.t1=e.t}
-  else if(e.e==="end"){if(!cur||cur.end||cur.ti!==(e.ti||"Exercice"))mk(e);cur.end=e;cur.t1=e.t}}
+  else if(e.e==="end"){const pv=S[S.length-1];if(pv&&pv.end&&pv.end.ti===e.ti&&pv.end.ok===e.ok&&pv.end.n===e.n&&pv.end.note===e.note&&e.t-pv.end.t<15*60000)continue;if(!cur||cur.end||cur.ti!==(e.ti||"Exercice"))mk(e);cur.end=e;cur.t1=e.t}}
  return S.reverse()}
 function svDay(t){const d=new Date(t),td=new Date();td.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const k=Math.round((td-dd)/864e5);return k===0?"":k===1?"hier":fmtDate(dd.toISOString().slice(0,10))}
 function svAns(e){return'<div class="sva '+(e.ok?"ok":"ko")+'"><span class="ic">'+(e.ok?"✓":"✗")+'</span><div><p class="q">'+esc(e.q||"")+'</p><p class="small">'+(e.ok?"Sa réponse : <b>"+esc(e.g)+"</b>":'Sa réponse : <span class="svbad">'+esc(e.g||"(vide)")+"</span><br>Bonne réponse : <b>"+esc(e.at)+"</b>")+"</p></div></div>"}
+/* ---- détail d'un exercice pour le parent : chaque question, sa réponse, la bonne réponse ---- */
+function svGiven(x){const g=x.given;if(g==null||String(g).trim()==="")return"(pas de réponse)";if(x.kind==="qcm")return(x.o||[])[+g]!=null?String(x.o[+g]):"(pas de réponse)";if(x.kind==="fields")return x.ok?"opération juste":(String(g||"").trim()?"erreurs dans l'opération":"(pas faite)");return String(g==null||g===""?"(pas de réponse)":g)}
+function svDetSend(h,ti,e,ref){if(!SV.pub||!h||!h.items)return;const n=h.items.length;h.items.forEach((x,k)=>{const o={e,ti,i:k+1,n,q:svClip(String(x.q||"").replace(/<[^>]+>/g,""),170),g:svClip(svGiven(x),140),ok:!!x.ok,at:svClip(String(x.at==null?"":x.at),140)};if(ref){o.ref=ref;o.k=k}svEv(o)})}
+function svDetReq(t,ti){const H=ST.hist||[];let best=null,bd=1e15;H.forEach(h=>{if(h.k!=="compo"&&!/^Composition/.test(h.t))return;if(ti&&!String(h.t).replace("école · ","").includes(String(ti).replace("Composition · ","")))return;const ts=h.ts||new Date(h.d+"T12:00:00").getTime();const d=Math.abs(ts-t);if(d<bd){bd=d;best=h}});
+ if(best&&bd<36*3600000){svDetSend(best,ti,"d",t);clearTimeout(SV.timer);svFlush()}}
+function svDetFor(s){if(s.a.length)return s.a;const e=s.end;if(!e)return[];const d=(SV.det||{})[e.t];return d?d.filter(Boolean):[]}
+function svdetV(){const s=svSessions().find(x=>String(x.t0)===String(VIEW.k));const back='<div class="top"><button class="btn gh sm" data-a="suivi">'+IC.back+" Suivi</button></div>";
+ if(!s)return back+'<p class="muted center">Exercice introuvable.</p>';const e=s.end;const A=svDetFor(s);const day=svDay(s.t0);
+ const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+pFr(e.note)+" / 20</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):'<span class="chip">pas fini</span>';
+ const ko=A.filter(a=>!a.ok);
+ let body;if(A.length)body='<p class="small muted center" style="margin:0 0 10px">'+(ko.length?ko.length+" erreur"+(ko.length>1?"s":"")+" sur "+A.length+" questions":"Aucune erreur sur "+A.length+" questions")+"</p>"+A.map(svAns).join("");
+ else if(e&&e.ex){if(!SV.detAsk||!SV.detAsk[e.t]){SV.detAsk=SV.detAsk||{};SV.detAsk[e.t]=Date.now();const pr=SV.view||svLS(SVK.view);if(pr)scPost(pr,"ctl",{k:"hreq",t:e.t,ti:s.ti}).catch(()=>{})}
+  body='<div class="card center"><p style="margin:0 0 6px"><b>Détail demandé à la tablette…</b></p><p class="small muted" style="margin:0">Il arrive dès que l\'application est ouverte sur la tablette. Cette page se met à jour toute seule.</p></div>'}
+ else body='<p class="muted center">Pas de détail pour cet exercice.</p>';
+ return back+'<h1 class="cur center" style="margin-bottom:4px">'+esc(s.ti)+'</h1><p class="center muted" style="margin:0 0 12px">'+(day?day+" · ":"")+hm(s.t0)+(e&&e.men?" · "+esc(e.men):"")+" &nbsp; "+res+"</p>"+'<div class="card svdet">'+body+"</div>"}
 function suiviV(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=!!(N&&N.last.e!=="pause"&&Date.now()-N.last.t<5*60000);const c=N&&N.cur;
  const td=new Date();td.setHours(0,0,0,0);const T0=td.getTime();
  const ans=SV.feed.filter(e=>e.e==="a"&&e.t>=T0);const okc=ans.filter(e=>e.ok).length;const ends=SV.feed.filter(e=>e.e==="end"&&e.t>=T0);
@@ -2281,7 +2299,7 @@ function suiviV(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=
  else{hl=nm+" "+(SVV[c&&c.v]||"est sur l'application");det=c&&c.ti?'<p class="svti">« '+esc(c.ti)+" »</p>":""}
  const conn=SV.conn==="ok"?"":'<p class="small muted" style="margin:8px 0 0">'+(SV.conn==="ko"?"Connexion perdue, nouvel essai…":"Connexion…")+"</p>";
  const hero='<div class="card svhero"><span class="svst '+(online?"on":"off")+'"><i></i>'+(online?"Sur l'application":"Absente")+'</span><p class="svhl">'+hl+"</p>"+det+
-  '<button class="btn '+(online?"g big":"gh")+'" data-a="ecran" style="margin-top:14px">Voir son écran en direct</button>'+conn+"</div>";
+  (online?'<button class="btn g big" data-a="ecran" style="margin-top:14px">Voir son écran en direct</button>':'<p class="small muted" style="margin:12px 0 0">Son écran en direct sera disponible dès qu\'elle ouvrira l\'application.</p>')+conn+"</div>";
  /* 2. aujourd'hui */
  const pct=ans.length?Math.round(okc/ans.length*100):null;
  const kp=(col,lab,val)=>'<div class="kpi" style="--c:'+col+'"><span>'+lab+"</span><b>"+val+"</b></div>";
@@ -2292,9 +2310,9 @@ function suiviV(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=
   const live=!e&&busy&&k===0&&(c.ti||"Exercice")===s.ti;
   const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+pFr(e.note)+" / 20</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):live?'<span class="chip">en cours</span>':'<span class="chip">pas fini</span>';
   const sub=(day?day+" · ":"")+hm(s.t0)+(s.t1-s.t0>60000?" – "+hm(s.t1):"")+(e&&e.men?" · "+esc(e.men):"")+(e&&e.part?" · arrêté avant la fin":"");
-  return'<div class="card svs"><div class="svh"><span class="lt"><b>'+esc(s.ti)+"</b><small>"+sub+"</small></span>"+res+"</div>"+
-   (s.a.length?(ko.length?'<div class="sverrs"><p class="small" style="margin:6px 0 2px"><b>'+(ko.length>1?ko.length+" erreurs":"1 erreur")+"</b></p>"+ko.map(svAns).join("")+"</div>":'<p class="small" style="margin:8px 0 0;color:var(--green)"><b>Aucune erreur.</b></p>')+
-    '<details class="pdet" data-svk="'+key+'"'+(SVOPEN.has(key)?" open":"")+"><summary>Voir "+(s.a.length>1?"les "+s.a.length+" réponses":"la réponse")+"</summary>"+s.a.map(svAns).join("")+"</details>":"")+"</div>"}).join("");
+  const A=svDetFor(s),kx=A.filter(a=>!a.ok).length;
+  return'<button class="card svs svbtn" data-a="svdet" data-p="'+key+'"><div class="svh"><span class="lt"><b>'+esc(s.ti)+"</b><small>"+sub+"</small></span>"+res+"</div>"+
+   '<p class="small svmore">'+(A.length?(kx?'<b style="color:var(--red)">'+(kx>1?kx+" erreurs":"1 erreur")+"</b> · ":'<b style="color:var(--green)">Aucune erreur</b> · '):"")+"Voir le détail ›</p></button>"}).join("");
  return'<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><h1 class="cur center" style="margin-bottom:12px">Suivi de '+nm+"</h1>"+hero+today+
  '<h3 class="step">Ses exercices</h3>'+(list?'<div class="stack">'+list+"</div>":'<p class="muted center">Aucun exercice pour l\'instant.</p>')+
  '<details class="pdet svopt" data-svk="opt"'+(SVOPEN.has("opt")?" open":"")+'><summary>Options</summary><div class="row" style="justify-content:center;margin-top:6px"><button class="btn gh sm" data-a="home">Ouvrir les révisions sur cet appareil</button><button class="btn gh sm" data-a="svstopview">Arrêter de suivre</button></div></details>'}
@@ -2311,7 +2329,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=97;
+const APPV=99;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2374,7 +2392,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
  const es=nSub("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s",7000);SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
-  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb",ip:SC.myIp||""});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}if(o.ph){SV.phUntil=Date.now()+6*60000;SV.phAt=0;SV.phLast=""}else if(o.ph===0)SV.phUntil=0;return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="hreq"){svDetReq(+o.t,o.ti);return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb",ip:SC.myIp||""});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}if(o.ph){SV.phUntil=Date.now()+6*60000;SV.phAt=0;SV.phLast=""}else if(o.ph===0)SV.phUntil=0;return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
 function scUnlisten(){try{SC.ces&&SC.ces.close()}catch(e){}SC.ces=null}
 async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await scUnmask(!!o.lan);const pc=new RTCPeerConnection({iceServers:SCICE});SC.cpc=pc;
@@ -2621,7 +2639,7 @@ function go(v){if(VIEW.v==="exam"&&v&&v.v!=="exam"&&EX&&!EX.done)exPauseNow();st
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
 function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
- let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
+ let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="svdet"?svdetV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
  if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
@@ -3150,6 +3168,7 @@ async function savePending(){if(!PENDING)return;const ls=PENDING;PENDING=null;le
 const ACT={
  sexe:p=>{ST.sexe=p||"";save();render()},
  sxpick:p=>{ST.sexe=p;save();if(ST.name){render();return}document.querySelectorAll('[data-a="sxpick"]').forEach(b=>b.classList.toggle("on",b.dataset.p===p))},
+ svdet:p=>{go({v:"svdet",k:p});scrollTo(0,0)},
  home:()=>go({v:"home"}),subj:p=>go({v:"subj",s:p}),lesson:p=>go({v:"lesson",id:p}),
  mix:()=>{mixQuiz(LESSONS,"Interroge-moi",{v:VIEW.v==="revision"?"revision":"home"});if(Q)Q.again=["mix"]},
  mixs:p=>mixQuiz(LESSONS.filter(l=>l.s===p),SUBJ[p].n,{v:"subj",s:p}),

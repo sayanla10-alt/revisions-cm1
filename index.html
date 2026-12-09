@@ -1028,9 +1028,13 @@ try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="pvname"){ST.vname=e.target.value;save();pickVoice();speak("Bonjour "+(ST.name||"")+" ! On révise ? Écoute bien : je lis la question, puis tu réponds.",true)}});
 const canSpeak=()=>!!(CAP.tts||("speechSynthesis" in window));
 function stopSpeak(){SPG++;clearTimeout(SPT);try{kTalk(false)}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function speak(text,force,onEnd){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,1900);if(!t.trim())return;
- if(CAP.tts){const pr=CAP.tts.speak([{text:t,language:"fr"}],{language:"fr",rate:ST.rate});if(onEnd&&pr&&pr.then)pr.then(()=>onEnd(),()=>onEnd());pr.catch(e=>{if(e&&e.code==="not_granted"){CAP.tts=null;speak(text,force)}});return}
- try{if(!window.speechSynthesis)return;SPG++;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=ST.rate;if(onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)}catch(e){}}
+/* la parole est découpée en phrases courtes : la première part tout de suite au lieu d'attendre que tout le texte soit préparé */
+function spChunks(t){const parts=String(t).match(/[^.!?;]+[.!?;]*\s*/g)||[t];const out=[];let cur="";for(const p of parts){if(cur&&(cur+p).length>180){out.push(cur);cur=p}else cur+=p}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean)}
+function speak(text,force,onEnd,opts){if(!ST.voice&&!force)return;const t=speechText(text).slice(0,2400);if(!t.trim())return;const rate=(opts&&opts.slow?.85:1)*(ST.rate||1);const cs=spChunks(t);
+ if(CAP.tts){const pr=CAP.tts.speak(cs.map(c=>({text:c,language:"fr"})),{language:"fr",rate});if(onEnd&&pr&&pr.then)pr.then(()=>onEnd(),()=>onEnd());pr.catch(e=>{if(e&&e.code==="not_granted"){CAP.tts=null;speak(text,force)}});return}
+ try{if(!window.speechSynthesis)return;SPG++;const g=SPG;speechSynthesis.cancel();
+  const go=()=>{if(g!==SPG)return;try{speechSynthesis.resume()}catch(e){}cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="fr-FR";if(synthVoice)u.voice=synthVoice;u.rate=rate;if(i===cs.length-1&&onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)})};
+  setTimeout(go,40)}catch(e){}}
 var SPG=0,SPT=0;
 function sayItem(it){let s=it.say||it.q;if(it.kind==="qcm")s+=" . "+it.o.map((o,i)=>"Réponse "+"ABCD"[i]+" : "+o).join(" . ");kSay(s)}
 
@@ -1080,8 +1084,8 @@ let kTalkT=0;
 function kTalk(on){document.querySelectorAll(".kalou").forEach(k=>k.classList.toggle("k-talk",!!on));if(!on)clearTimeout(kTalkT)}
 function kState(k,st,ms){if(!k)return;["k-happy","k-think","k-dance","k-look"].forEach(c=>k.classList.remove(c));try{k.getBoundingClientRect()}catch(e){}k.classList.add("k-"+st);clearTimeout(k._t);k._t=setTimeout(()=>k.classList.remove("k-"+st),ms)}
 function kReact(st){kState(document.querySelector(".qk .kalou"),st,st==="dance"?2000:st==="think"?1800:1200)}
-function kSay(text,force){if(!text)return;kTalk(false);const t=speechText(text);const est=Math.min(16000,900+t.length*68/(ST.rate||1));
- if(!(ST.voice||force)||!canSpeak())return;kTalk(true);kTalkT=setTimeout(()=>kTalk(false),est);speak(text,force,()=>kTalk(false))}
+function kSay(text,force,opts){if(!text)return;kTalk(false);const t=speechText(text);const est=Math.min(30000,900+t.length*68/((ST.rate||1)*(opts&&opts.slow?.85:1)));
+ if(!(ST.voice||force)||!canSpeak())return;kTalk(true);kTalkT=setTimeout(()=>kTalk(false),est);speak(text,force,()=>kTalk(false),opts)}
 const KPHR=[
  n=>"Coucou "+n+" ! On révise une leçon ensemble ?",
  ()=>"Une leçon réussie, et hop, on avance d'une ville sur la carte !",
@@ -2305,7 +2309,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=95;
+const APPV=96;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -3185,8 +3189,8 @@ const ACT={
  exsubmit:(p,b)=>{exSave();const miss=EX.ans.filter(a=>a==null||String(a).trim()==="").length;if(miss&&b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Il reste "+miss+" question"+(miss>1?"s":"")+" sans réponse. Rendre quand même ?";return}submitExam(false)},
  extime:()=>{const m=Math.max(0,Math.ceil((exLeft())/60000));const t="Il te reste "+minTxt(m)+".";toast(t);speak(t,true)},hist:()=>go({v:"hist"}),...SVACT,histopen:p=>go({v:"histone",i:+p}),
  histredo:p=>{const[i,f]=String(p).split(":");const s=(ST.hist||[])[+i];if(!s)return;let its=s.items.filter(x=>(f!=="ko"||!x.ok)&&!ECNOQUIZ[x.kind]).map(x=>{const o=Object.assign({},x);delete o.given;delete o.ok;delete o.diff;delete o.msg;return o.kind==="qcm"?reshuffle(o):o});if(!its.length){toast("Cet exercice se revoit dans sa correction ci-dessous.");return}startQuiz(its,(f==="ko"?"Mes erreurs · ":"Je refais · ")+s.t,{v:"histone",i:+i});if(Q)Q.noHist=false},
- histsay:p=>{const[i,k]=String(p).split(":").map(Number);const it=((ST.hist||[])[i]||{items:[]}).items[k];if(it)kSay(corrSpeech(it,{msg:it.msg}),true)},
- corrsay:p=>{const k=+p;const it=EX&&EX.items[k];if(it)kSay(corrSpeech(it,EX.res[k]),true)},
+ histsay:p=>{const[i,k]=String(p).split(":").map(Number);const it=((ST.hist||[])[i]||{items:[]}).items[k];if(it)kSay(corrSpeech(it,{msg:it.msg}),true,{slow:1})},
+ corrsay:p=>{const k=+p;const it=EX&&EX.items[k];if(it)kSay(corrSpeech(it,EX.res[k]),true,{slow:1})},
  excorr:p=>{const k=p==='first'?EX.items.findIndex((it,j)=>!EX.res[j].ok):+p;const el=document.getElementById('cq'+k);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},exretry:()=>{const w=EX.items.filter((it,k)=>!EX.res[k].ok&&!ECNOQUIZ[it.kind]).map(it=>reshuffle(Object.assign({},it)));if(!w.length){toast("Ces erreurs se corrigent dans le corrigé : relis-le bien.");return}Q={items:w,i:0,res:[],stars:0,run:0,title:"Corrections",back:{v:"compo"},wrong:[],answered:false,retry:true};go({v:"quiz"})},
  voyage:()=>go({v:"voyage",king:null}),city:p=>{VIEW.city=+p;VIEW.king=null;render();kSay(CITIES[+p][0]+". "+CITIES[+p][3])},cityspeak:p=>kSay(citySay(+p),true),kalou:(p,b)=>kTap(b),kingdom:p=>{const i=+p;VIEW.king=i;render();const k=KINGS[i];kSay(kOpen(i)?k[0]+". "+k[8]:"Ce royaume est encore secret. Pour le découvrir, il faut arriver à "+k[7]+" !")},kingspeak:p=>kSay(kingSay(+p),true),
  gate:()=>go({v:PIN_ON?"gate":"parent"}),

@@ -426,6 +426,9 @@ textarea.inp.grow,textarea#ain.grow{min-height:0!important;resize:none;overflow:
 .svbtn{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0}.svbtn:active{transform:scale(.99)}.svmore{margin:8px 0 0;color:var(--blue)}.svdet .sva{margin-bottom:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>.lphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.lph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid var(--line,#dfe4f2);background:#fff}.lph img{width:100%;height:100%;object-fit:cover;display:block}.lph .ib{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;border:0;padding:0}
+html.bt #app,html.bt #nav{opacity:0}#app,#nav{transition:opacity .18s ease}</style>
+<script>document.documentElement.classList.add("bt")</script>
 </head>
 <body>
 <nav id="nav" class="nav" aria-label="Menu"></nav>
@@ -1679,12 +1682,15 @@ function wdiff(good,given){const A=wtok(good),B=wtok(given);const eq=(x,y)=>x.to
 /* ---- Mes exercices faits : historique pour réviser ---- */
 const HKEEP=["kind","q","o","a","at","alts","x","vis","say","strict","sent","traps","full","blank","lid","hint","pose","nomic","rule","kw","min","big","lay","fa","ftxt","fstem","fnum"];
 function hItem(it,given,r){const o={};HKEEP.forEach(k=>{if(it[k]!==undefined)o[k]=it[k]});o.given=given==null?"":it.kind==="fields"?(()=>{try{return JSON.parse(given).join(" ").trim()}catch(e){return""}})():(it.kind==="multi"||it.kind==="match")?ansTxt(it,given):String(given);o.ok=!!(r&&r.ok);if(r&&r.diff)o.diff=r.diff;if(r&&r.msg)o.msg=r.msg;return o}
+function noteTxt(note,got,bar){return bar?frn(got)+" / "+bar:String(note).replace(".",",")+" / 20"}
+function histBar(s){if(!s)return null;if(s.bar)return{g:s.got,b:s.bar};if(s.note==null||!/école/.test(s.t||""))return null;const c=(ST.compos||[]).find(c=>c.bar&&c.d===s.d&&c.note===s.note&&(COMPO[c.k]||{}).n&&String(s.t).endsWith(COMPO[c.k].n));return c?{g:c.got,b:c.bar}:null}
+function histNote(s){const x=histBar(s);return x?noteTxt(s.note,x.g,x.b):noteTxt(s.note)}
 function hSave(title,kind,items,extra){if(!items.length)return;ST.hist=[Object.assign({d:today(),ts:Date.now(),t:title,k:kind,ok:items.filter(x=>x.ok).length,n:items.length,items},extra||{})].concat(ST.hist||[]).slice(0,30);try{save()}catch(e){}}
 function histV(){const h=ST.hist||[];
  return'<div class="top"><button class="btn gh sm" data-a="revision">'+IC.back+' Révision</button></div><h1 class="cur center">Mes exercices faits</h1>'+
- (h.length?'<p class="center muted" style="margin-top:0">Touche un exercice pour revoir tes réponses et la correction, ou pour le refaire.</p><div class="stack">'+h.map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="card mode hist" data-a="histopen" data-p="'+i+'" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"><span class="mi">'+(s.k==="compo"?IC.clock:IC.book)+'</span><span style="flex:1"><b>'+esc(s.t)+'</b><span class="small muted">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+p+" %"+(s.note!=null?" · "+String(s.note).replace(".",",")+" / 20":"")+'</span></span><span class="chip '+(p>=70?"ok":p>=50?"mid":"lo")+'">'+p+" %</span></button>"}).join("")+"</div>":'<p class="center muted">Aucun exercice pour l\'instant. Dès que tu termines un quiz, une dictée ou une composition, tu le retrouveras ici.</p>')}
+ (h.length?'<p class="center muted" style="margin-top:0">Touche un exercice pour revoir tes réponses et la correction, ou pour le refaire.</p><div class="stack">'+h.map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="card mode hist" data-a="histopen" data-p="'+i+'" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"><span class="mi">'+(s.k==="compo"?IC.clock:IC.book)+'</span><span style="flex:1"><b>'+esc(s.t)+'</b><span class="small muted">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+p+" %"+(s.note!=null?" · "+histNote(s):"")+'</span></span><span class="chip '+(p>=70?"ok":p>=50?"mid":"lo")+'">'+p+" %</span></button>"}).join("")+"</div>":'<p class="center muted">Aucun exercice pour l\'instant. Dès que tu termines un quiz, une dictée ou une composition, tu le retrouveras ici.</p>')}
 function histOneV(i){const s=(ST.hist||[])[i];if(!s)return histV();const wrong=s.items.filter(x=>!x.ok).length;
- return'<div class="top"><button class="btn gh sm" data-a="hist">'+IC.back+' Mes exercices</button></div><h1 class="cur center" style="margin-bottom:4px">'+esc(s.t)+'</h1><p class="center muted" style="margin-top:0">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+Math.round(s.ok/s.n*100)+' %</p>'+
+ return'<div class="top"><button class="btn gh sm" data-a="hist">'+IC.back+' Mes exercices</button></div><h1 class="cur center" style="margin-bottom:4px">'+esc(s.t)+'</h1><p class="center muted" style="margin-top:0">'+fmtDate(s.d)+" · "+s.ok+" / "+s.n+" · "+Math.round(s.ok/s.n*100)+' %'+(s.note!=null?" · <b>"+histNote(s)+"</b>":"")+'</p>'+
  '<div class="row" style="justify-content:center;flex-wrap:wrap;margin-bottom:12px"><button class="btn g" data-a="histredo" data-p="'+i+'">Refaire cet exercice</button>'+(wrong?'<button class="btn" data-a="histredo" data-p="'+i+':ko">'+(wrong>1?"Refaire mes "+wrong+" erreurs":"Refaire mon erreur")+"</button>":"")+'</div><div class="stack">'+
  s.items.map((it,k)=>{const given=it.given===""?"<i>pas de réponse</i>":it.kind==="qcm"?rt((it.o||[])[+it.given]||""):esc(it.given);
   return'<div class="card corr '+(it.ok?"ok":"ko")+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+'</span><span class="row" style="gap:6px">'+(!it.ok&&canSpeak()?'<button class="ib" data-a="histsay" data-p="'+i+":"+k+'" aria-label="Écouter la correction">'+IC.spk+"</button>":"")+(it.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</span></div>'+(it.vis||"")+'<p style="margin:6px 0">'+rt(it.q)+"</p>"+'<p style="margin:0"><b>Ta réponse :</b> '+given+"</p>"+
@@ -2011,7 +2017,7 @@ async function submitExam(auto){if(!EX||EX.done)return;exModalClose();exPauseCle
   res.push(r);if(r.ok)ok++;got+=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);tp+=(it.pts||1);if(!ECNOQUIZ[it.kind])errRecord(it,r.ok);if(it.lid){const st=ST.les[it.lid]||(ST.les[it.lid]={n:0,ok:0,h:"",last:""});st.n++;if(r.ok)st.ok++;st.h=(st.h+(r.ok?"1":"0")).slice(-20);st.last=today()}}
  const n=EX.items.length;const note=Math.round(got/Math.max(tp,1e-9)*40)/2;EX.res=res;EX.ok=ok;EX.note=note;EX.got=Math.round(got*4)/4;EX.tp=tp;
  const lv0=level().name;creditStars(Math.round(note/2)+(note>=16?3:0));EX.lvlup=level().name!==lv0?level().name:"";
- ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+(COMPO[EX.k].school?"école · ":"")+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note})}catch(e){}try{svDetSend(ST.hist[0],"Composition · "+COMPO[EX.k].n,"a")}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
+ ST.compos=[{d:today(),k:EX.k,n,ok,note,part:EX.partial?1:0,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined}].concat(ST.compos||[]).slice(0,30);try{hSave("Composition · "+(COMPO[EX.k].school?"école · ":"")+COMPO[EX.k].n,"compo",EX.items.map((it,k)=>hItem(it,EX.ans[k],res[k])),{note,got:COMPO[EX.k].school?EX.got:undefined,bar:COMPO[EX.k].school?tp:undefined})}catch(e){}try{svDetSend(ST.hist[0],"Composition · "+COMPO[EX.k].n,"a")}catch(e){}EX.newCities=updateTrip();save();go({v:"examres"})}
 function gradingV(){return'<div class="card center stack" style="margin-top:30px"><div class="prof hop" style="margin:0 auto;width:90px;height:90px">'+prof("ok").replace('width="58" height="58"','width="90" height="90"')+'</div><p style="font-size:20px;margin:0"><span class="spin"></span> Le Professeur corrige ta copie…</p></div>'}
 function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.items.length;
  const msg=EX.note>=16?"Excellent travail ! "+gx("Tu es prête","Tu es prêt","Tu es prêt(e)")+" pour la composition.":EX.note>=14?"Bien ! Encore un peu de révision et ce sera parfait.":EX.note>=12?"Assez bien. Revois les exercices où tu as fait des erreurs.":EX.note>=10?"C'est juste la moyenne. Reprends tes leçons et corrige tes erreurs.":"Il faut encore réviser. Corrige tes erreurs avec moi, tu vas progresser !";
@@ -2028,7 +2034,7 @@ function examResV(){const C=COMPO[EX.k];const m=mention(EX.note);const n=EX.item
  '<h2 class="cur center" style="margin:24px 0 10px">Le corrigé</h2><div class="stack">'+EX.items.map((it,k)=>{const r=EX.res[k];const a=EX.ans[k];const given=a==null||String(a).trim()===""?"<i>pas de réponse</i>":it.kind==="fields"?shFieldsHtml(it,a,r):(it.kind==="multi"||it.kind==="match")?ecGivenHtml(it,a):it.kind==="qcm"?rt(it.o[a]||""):esc(a);const bit=!r.ok?lessonBit(it):"";const gp=(r.frac!=null?r.frac:r.ok?1:0)*(it.pts||1);
   return'<div class="card corr '+(r.ok?"ok":"ko")+'" id="cq'+k+'"><div class="row" style="justify-content:space-between"><span class="small muted">Question '+(k+1)+" · "+esc(it.sec)+(C.school&&it.pts?" · <b>"+frn(gp)+" / "+frn(it.pts)+" pt"+(it.pts>1?"s":"")+"</b>":"")+'</span><span class="row" style="gap:6px">'+(!r.ok&&canSpeak()?'<button class="ib" data-a="corrsay" data-p="'+k+'" aria-label="Écouter la correction">'+IC.spk+"</button>":"")+(r.ok?IC.ok:IC.ko).replace('width="30" height="30"','width="24" height="24"')+'</span></div>'+(it.text?'<details class="txtsup"><summary>Le texte : « '+esc(it.text.t)+' »</summary><div class="txtb"><p>'+esc(it.text.b)+'</p></div></details>':"")+(it.vis||"")+'<p style="margin:6px 0">'+rt(it.q)+'</p>'+'<p style="margin:0"><b>Ta réponse :</b> '+given+'</p>'+
   (r.ok?(r.msg&&it.morph?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":""):(r.diff||"")+'<p style="margin:4px 0 0"><b>'+(it.kind==="redac"?"Exemple de bonne réponse":"Bonne réponse")+' :</b> '+rt(it.at||"")+'</p>'+(r.msg?'<p style="margin:4px 0 0">'+esc(r.msg)+"</p>":"")+(it.x?'<p style="margin:4px 0 0"><b>Pourquoi ?</b> '+rt(it.x)+"</p>":"")+(it.pose||"")+(bit?'<div class="recall"><b>Rappelle-toi la leçon :</b> '+rt(bit)+"</div>":""))+"</div>"}).join("")+"</div>"}
-function navV(){const v=VIEW.v;if(["quiz","exam","grading"].includes(v))return"";const act={subj:"home",lesson:"home",carnet:"revision",end:Q&&Q.back&&Q.back.v==="revision"?"revision":"home",examres:"compo",parent:"gate"}[v]||(typeof FUNV!=="undefined"&&FUNV[v]?"home":v);
+function navV(){const v=VIEW.v;if(["quiz","exam","grading"].includes(v))return"";const act={subj:"home",lesson:"home",carnet:"revision",suivi:"gate",svdet:"gate",end:Q&&Q.back&&Q.back.v==="revision"?"revision":"home",examres:"compo",parent:"gate"}[v]||(typeof FUNV!=="undefined"&&FUNV[v]?"home":v);
  return'<span class="brand">Révisions CM1</span>'+[["home","Accueil",IC.home],["voyage","Voyage",IC.map],["revision","Révision",IC.rev],["compo","Composition",IC.exam],["gate","Parent",IC.user]].map(([a,t,ic])=>'<button class="'+(act===a?"on":"")+(a==="voyage"&&ST.flown!=null&&ST.flown<tripN()?" dot":"")+'" data-a="'+a+'">'+ic+"<span>"+t+"</span></button>").join("")}
 
 /* ============ LE VOYAGE À TRAVERS LA CÔTE D'IVOIRE ============ */
@@ -2186,7 +2192,7 @@ function tripCard(){const n=tripN();const cur=CITIES[n];const nx=CITIES[n+1];con
  '<button class="btn sm gh" data-a="voyage">Voir ma carte</button></div></div>'}
 function cityCards(list){if(!list||!list.length)return"";return list.slice(-3).map(i=>{const c=CITIES[i];return'<div class="card citycard burst"><div class="row" style="gap:10px"><svg width="30" height="36" viewBox="-17 -44 34 46" aria-hidden="true"><path d="M0,0C-16,-22,-16,-40,0,-42C16,-40,16,-22,0,0Z" fill="#c92a42"/><circle cy="-28" r="7" fill="#fff"/></svg><b style="font-size:19px;flex:1">'+(i===NCITY?"Retour à Abidjan : le tour est fini !":"Nouvelle ville : "+esc(c[0])+" !")+'</b></div><p style="margin:8px 0 0">'+esc(c[3])+"</p>"+kingsFor([i]).map(k=>'<p style="margin:8px 0 0"><b>Tu découvres aussi le '+esc(KINGS[k][0].replace(/^Royaume/,"royaume"))+" !</b></p>").join("")+"</div>"}).join("")+'<button class="btn gh" data-a="voyage">Voir Kalou s\'envoler sur la carte</button>'}
 function voyageV(){const n=tripN();const sel=VIEW.city!=null&&VIEW.city<=n?VIEW.city:n;const c=CITIES[sel];const kg=VIEW.king;const nk=KINGS.filter((k,i)=>kOpen(i)).length;
- return'<h1 class="cur center">Mon voyage</h1><p class="center muted" style="margin-top:0">Chaque leçon très bien réussie (plus de 80 % de bonnes réponses) te fait avancer d\'une ville. Touche une ville visitée ou un royaume pour les redécouvrir.</p>'+
+ return'<h1 class="cur center">Mon voyage</h1><p class="center muted" style="margin-top:0">Chaque progrès te fait avancer vers une nouvelle ville. Touche une ville visitée ou un royaume pour les redécouvrir.</p>'+
  '<div class="card mapcard">'+mapSVG({click:true,sel:kg!=null?-1:sel,king:kg})+'<div class="legend"><span><i></i>'+(n+1)+' ville'+(n?"s":"")+' visitée'+(n?"s":"")+'</span><span><i class="k"></i>'+nk+' royaume'+(nk>1?"s":"")+' découvert'+(nk>1?"s":"")+' sur '+KINGS.length+'</span></div></div>'+(kg!=null?kingCard(kg):
  '<div class="card citycard" style="margin-top:12px"><span class="who">'+(sel===0?"Point de départ":"Ville "+sel+" sur "+NCITY)+'</span><div class="row" style="justify-content:space-between"><b style="font-size:21px">'+esc(c[0])+'</b>'+(canSpeak()?'<button class="ib" data-a="cityspeak" data-p="'+sel+'" aria-label="Écouter">'+IC.spk+"</button>":"")+'</div>'+(sel<NCITY&&CINFO[c[0]]?cityFiche(c[0]):'<p style="margin:6px 0 0">'+esc(c[3])+'</p>')+'</div>')+
  (n<NCITY?'<p class="center" style="margin-top:14px"><b>Prochaine étape : '+esc(CITIES[n+1][0])+'</b> · encore '+(NCITY-n)+" ville"+(NCITY-n>1?"s":"")+" pour faire le tour du pays.</p>":"")}
@@ -2229,13 +2235,13 @@ function svSnap(){if(!SV.pub||VIEW.v==="suivi")return;const v=VIEW.v;let o;
  if(v==="quiz"&&Q&&Q.items[Q.i]){const it=Q.items[Q.i];o={e:"q",ti:Q.title||"Quiz",i:Q.i+1,n:Q.items.length,q:svClip(it.q,170)}}
  else if(v==="exam"&&EX&&EX.items[EX.i]){const it=EX.items[EX.i];o={e:"q",ex:1,ti:"Composition · "+COMPO[EX.k].n,i:EX.i+1,n:EX.items.length,q:svClip(it.q,170),left:Math.max(0,exLeft()),done:EX.ans.filter(a=>a!=null&&String(a).trim()!=="").length}}
  else if(v==="end"&&Q){const n=Q.items.length,ok=Q.res.filter(Boolean).length;o={e:"end",ti:Q.title||"Quiz",ok,n,part:Q.partial?1:0}}
- else if(v==="examres"&&EX){o={e:"end",ex:1,ti:"Composition · "+COMPO[EX.k].n,ok:EX.ok,n:EX.items.length,note:EX.note,men:mention(EX.note),part:EX.partial?1:0}}
+ else if(v==="examres"&&EX){o={e:"end",ex:1,ti:"Composition · "+COMPO[EX.k].n,ok:EX.ok,n:EX.items.length,note:EX.note,men:mention(EX.note),part:EX.partial?1:0,g:COMPO[EX.k].school?EX.got:undefined,b:COMPO[EX.k].school?EX.tp:undefined}}
  else{const l=v==="lesson"?byId(VIEW.id):null;o={e:"view",v,ti:l?l.t:v==="subj"&&SUBJ[VIEW.s]?SUBJ[VIEW.s].n:""}}
  const key=JSON.stringify([o.e,o.ti,o.i,v]);if(key===SV.last)return;SV.last=key;
  /* une note n'est envoyée qu'une fois, même si l'écran de résultats est réaffiché */
  if(o.e==="end"){const tg=v==="end"?Q:EX;if(tg){if(tg.svEnd)return;tg.svEnd=1}}svEv(o)}
 function svAnswer(it,given,res){if(!SV.pub)return;let g=given;if(it.kind==="qcm")g=(it.o||[])[+given];svEv({e:"a",ti:Q&&Q.title,i:Q?Q.i+1:0,n:Q?Q.items.length:0,q:svClip(it.q,170),g:svClip(g===""||g==null?"(je ne sais pas)":g,140),ok:!!res.ok,at:svClip(it.at,140)})}
-function svStartPub(pair){SV.pub=pair;SV.key=null;svLS(SVK.pub,pair);SV.last="";svEv({e:"open"});svSnap()}
+function svStartPub(pair){SV.pub=pair;SV.key=null;svLS(SVK.pub,pair);SV.last="";svEv({e:"open"});svSnap();setTimeout(()=>{try{svHsAuto()}catch(e){}},6000)}
 function svStopPub(){SV.pub=null;svLS(SVK.pub,null)}
 document.addEventListener("visibilitychange",()=>{if(!SV.pub)return;if(document.visibilityState==="hidden"){svEv({e:"pause"});if(svWatched()||SV.q.some(x=>x.e==="a"||x.e==="end")){clearTimeout(SV.timer);svFlush()}}else{SV.last="";svEv({e:"open"});svSnap()}});
 setInterval(()=>{if(SV.pub&&document.visibilityState==="visible"&&Date.now()-(SV.lastAct||0)<6*60000&&svWatched())svEv({e:"hb"})},150000);
@@ -2251,17 +2257,24 @@ function nSub(url,every){const o={onmessage:null,onopen:null,onerror:null,readyS
  const toPoll=()=>{if(o._c||o.mode==="poll")return;o.mode="poll";try{es&&es.close()}catch(e){}es=null;poll()};
  try{es=new EventSource(url);o.mode="sse";es.addEventListener("open",e=>{if(e&&e.data){got=true;opened()}});es.onmessage=m=>{try{emit(JSON.parse(m.data))}catch(e){}};es.onerror=()=>{if(got&&o.mode==="sse"){try{o.onerror&&o.onerror()}catch(e){}}};t=setTimeout(()=>{if(!got)toPoll()},7000)}catch(e){toPoll()}
  o.close=()=>{o._c=true;o.readyState=2;clearTimeout(t);try{es&&es.close()}catch(e){}};return o}
-async function svOpenView(pair){SV.view=pair;svLS(SVK.view,pair);SV.feed=[];SV.seen=new Set();try{SV.vkey=await svKey(pair)}catch(e){toast("Lien de suivi invalide.");return}
+const SVFK="revisions-cm1-svfeed";const svEk=e=>e.e+"|"+e.t+"|"+(e.i||"")+"|"+(e.ti||"");
+function svFeedSave(){clearTimeout(SV.fsT);SV.fsT=setTimeout(()=>{try{if(!SV.view)return;const lim=Date.now()-8*864e5;const f=SV.feed.filter(e=>(e.e==="a"||e.e==="end")&&e.t>lim).slice(-700);const det={};Object.keys(SV.det||{}).forEach(k=>{if(+k>lim)det[k]=SV.det[k]});localStorage.setItem(SVFK,JSON.stringify({p:SV.view.split(".")[0],f,det,hs:SV.hs||null,nm:SV.nm||""}))}catch(e){}},1500)}
+function svFeedLoad(pair){try{const o=JSON.parse(localStorage.getItem(SVFK)||"null");if(o&&o.p===pair.split(".")[0]&&Array.isArray(o.f))return o}catch(e){}return null}
+async function svOpenView(pair){SV.view=pair;svLS(SVK.view,pair);const sv0=svFeedLoad(pair);SV.feed=sv0?sv0.f:[];SV.det=sv0&&sv0.det||{};SV.hs=sv0&&sv0.hs||null;if(sv0&&sv0.nm&&!SV.nm)SV.nm=sv0.nm;SV.fk=new Set(SV.feed.map(svEk));SV.seen=new Set();try{SV.vkey=await svKey(pair)}catch(e){toast("Lien de suivi invalide.");return}
  try{if(SV.es)SV.es.close()}catch(e){}const es=nSub("https://ntfy.sh/"+pair.split(".")[0]+"/sse?since=12h",12000);SV.es=es;SV.conn="…";
  es.onopen=()=>{SV.conn="ok";if(VIEW.v==="suivi")svPaint()};es.onerror=()=>{SV.conn="ko";if(VIEW.v==="suivi")svPaint()};
- es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;if(p.ip)SV.cip=p.ip;SV.det=SV.det||{};(p.ev||[]).forEach(e=>{if(e.e==="d"){(SV.det[e.ref]=SV.det[e.ref]||[])[e.k]=e;return}SV.feed.push(e)});SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>600)SV.feed=SV.feed.slice(-600);if(VIEW.v==="suivi"||VIEW.v==="svdet")svPaint()}catch(e){}}}
+ es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;SV.seen=SV.seen||new Set();if(d.id){if(SV.seen.has(d.id))return;SV.seen.add(d.id)}const p=await svDec(d.message,SV.vkey);if(!p)return;SV.nm=p.nm||SV.nm;if(p.ip)SV.cip=p.ip;SV.det=SV.det||{};SV.fk=SV.fk||new Set();(p.ev||[]).forEach(e=>{if(e.e==="d"){(SV.det[e.ref]=SV.det[e.ref]||[])[e.k]=e;return}if(e.e==="hs"){if(!SV.hs||e.t>=SV.hs.t)SV.hs={t:e.t,L:e.L||[]};return}const k=svEk(e);if(SV.fk.has(k))return;SV.fk.add(k);SV.feed.push(e)});SV.feed.sort((a,b)=>a.t-b.t);if(SV.feed.length>1000){const K=SV.feed.filter(e=>e.e==="a"||e.e==="end");SV.feed=K.concat(SV.feed.filter(e=>!(e.e==="a"||e.e==="end")).slice(-300)).sort((a,b)=>a.t-b.t)}svFeedSave();if(VIEW.v==="suivi"||VIEW.v==="svdet")svPaint()}catch(e){}}}
 function hm(t){const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())}
-function svAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?"il y a "+m+" min":"à "+hm(t)}
+function svAgo(t){const m=Math.round((Date.now()-t)/60000);const d=svDay(t);return m<1?"à l'instant":m<60?"il y a "+m+" min":(d?d+" à ":"à ")+hm(t)}
 function svNow(){const f=SV.feed;if(!f.length)return null;const last=f[f.length-1];const cur=[...f].reverse().find(e=>e.e!=="hb"&&e.e!=="open");return{last,cur}}
 const SVV={home:"est sur l'accueil",subj:"regarde ses leçons",lesson:"lit la leçon",revision:"est dans Révision",compo:"choisit une composition",voyage:"regarde la carte du voyage",parent:"est dans l'espace parent",carnet:"revoit son carnet d'erreurs",hist:"revoit ses exercices faits",histone:"revoit un exercice fait",grading:"attend sa note"};
 /* ---- Suivi en direct (parent) : clair et rangé ---- */
 const SVOPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.svk){if(d.open)SVOPEN.add(d.dataset.svk);else SVOPEN.delete(d.dataset.svk)}},true);
+function svAllSessions(){const S=svSessions();const L=(SV.hs&&SV.hs.L)||[];
+ L.forEach(([ts,ti,ok,n,note,g,b,cx])=>{if(!ts)return;const m=S.find(s=>s.end&&Math.abs(s.end.t-ts)<4*60000);if(m){if(b&&m.end.b==null){m.end.g=g;m.end.b=b}return}
+  S.push({ti:ti||"Exercice",a:[],t0:ts,t1:ts,hs:1,end:{e:"end",t:ts,ti,ok,n,note:note==null?undefined:note,g:g==null?undefined:g,b:b==null?undefined:b,men:note!=null?mention(note):"",ex:cx?1:0}})});
+ return S.sort((a,b)=>b.t0-a.t0)}
 function svSessions(){const S=[];let cur=null;const mk=e=>{cur={ti:e.ti||"Exercice",a:[],t0:e.t,t1:e.t,end:null};S.push(cur)};
  for(const e of SV.feed){if(e.e==="a"){if(!cur||cur.end||cur.ti!==(e.ti||"Exercice")||(cur.a.length&&e.i<=cur.a[cur.a.length-1].i))mk(e);cur.a.push(e);cur.t1=e.t}
   else if(e.e==="end"){const pv=S[S.length-1];if(pv&&pv.end&&pv.end.ti===e.ti&&pv.end.ok===e.ok&&pv.end.n===e.n&&pv.end.note===e.note&&e.t-pv.end.t<15*60000)continue;if(!cur||cur.end||cur.ti!==(e.ti||"Exercice"))mk(e);cur.end=e;cur.t1=e.t}}
@@ -2271,21 +2284,28 @@ function svAns(e){return'<div class="sva '+(e.ok?"ok":"ko")+'"><span class="ic">
 /* ---- détail d'un exercice pour le parent : chaque question, sa réponse, la bonne réponse ---- */
 function svGiven(x){const g=x.given;if(g==null||String(g).trim()==="")return"(pas de réponse)";if(x.kind==="qcm")return(x.o||[])[+g]!=null?String(x.o[+g]):"(pas de réponse)";if(x.kind==="fields")return x.ok?"opération juste":(String(g||"").trim()?"erreurs dans l'opération":"(pas faite)");return String(g==null||g===""?"(pas de réponse)":g)}
 function svDetSend(h,ti,e,ref){if(!SV.pub||!h||!h.items)return;const n=h.items.length;h.items.forEach((x,k)=>{const o={e,ti,i:k+1,n,q:svClip(String(x.q||"").replace(/<[^>]+>/g,""),170),g:svClip(svGiven(x),140),ok:!!x.ok,at:svClip(String(x.at==null?"":x.at),140)};if(ref){o.ref=ref;o.k=k}svEv(o)})}
-function svDetReq(t,ti){const H=ST.hist||[];let best=null,bd=1e15;H.forEach(h=>{if(h.k!=="compo"&&!/^Composition/.test(h.t))return;if(ti&&!String(h.t).replace("école · ","").includes(String(ti).replace("Composition · ","")))return;const ts=h.ts||new Date(h.d+"T12:00:00").getTime();const d=Math.abs(ts-t);if(d<bd){bd=d;best=h}});
+function svDetReq(t,ti,x){const H=ST.hist||[];let best=null,bd=1e15;if(x){const h=H.find(h=>h.ts===t);if(h){svDetSend(h,ti,"d",t);clearTimeout(SV.timer);svFlush()}return}H.forEach(h=>{if(h.k!=="compo"&&!/^Composition/.test(h.t))return;if(ti&&!String(h.t).replace("école · ","").includes(String(ti).replace("Composition · ","")))return;const ts=h.ts||new Date(h.d+"T12:00:00").getTime();const d=Math.abs(ts-t);if(d<bd){bd=d;best=h}});
  if(best&&bd<36*3600000){svDetSend(best,ti,"d",t);clearTimeout(SV.timer);svFlush()}}
+const svHsTi=t=>String(t||"").replace("Composition · école · ","Composition · ");
+function svHsSend(){if(!SV.pub)return;const lim=Date.now()-8*864e5;const L=(ST.hist||[]).filter(h=>(h.ts||0)>lim).slice(0,30).map(h=>{const x=histBar(h);return[h.ts,svHsTi(h.t),h.ok,h.n,h.note==null?null:h.note,x?x.g:null,x?x.b:null,h.k==="compo"||/^Composition/.test(h.t)?1:0]});if(!L.length)return;svEv({e:"hs",L});try{localStorage.setItem("rcm1-hsat",String(Date.now()))}catch(e){}clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}
+function svHsAuto(){try{if(!SV.pub||document.visibilityState!=="visible")return;if(Date.now()-(+localStorage.getItem("rcm1-hsat")||0)<45*60000)return;svHsSend()}catch(e){}}
+setTimeout(svHsAuto,6000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(svHsAuto,6000)});
+function svHsAsk(){const p=SV.view||svLS(SVK.view);if(!p||Date.now()-(SV.hsAt||0)<20*60000)return;SV.hsAt=Date.now();scPost(p,"ctl",{k:"hsum"}).catch(()=>{})}
 function svDetFor(s){if(s.a.length)return s.a;const e=s.end;if(!e)return[];const d=(SV.det||{})[e.t];return d?d.filter(Boolean):[]}
-function svdetV(){const s=svSessions().find(x=>String(x.t0)===String(VIEW.k));const back='<div class="top"><button class="btn gh sm" data-a="suivi">'+IC.back+" Suivi</button></div>";
+function svdetV(){const s=svAllSessions().find(x=>String(x.t0)===String(VIEW.k));const back='<div class="top"><button class="btn gh sm" data-a="suivi">'+IC.back+" Suivi</button></div>";
  if(!s)return back+'<p class="muted center">Exercice introuvable.</p>';const e=s.end;const A=svDetFor(s);const day=svDay(s.t0);
- const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+pFr(e.note)+" / 20</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):'<span class="chip">pas fini</span>';
+ const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+noteTxt(e.note,e.g,e.b)+"</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):'<span class="chip">pas fini</span>';
  const ko=A.filter(a=>!a.ok);
  let body;if(A.length)body='<p class="small muted center" style="margin:0 0 10px">'+(ko.length?ko.length+" erreur"+(ko.length>1?"s":"")+" sur "+A.length+" questions":"Aucune erreur sur "+A.length+" questions")+"</p>"+A.map(svAns).join("");
- else if(e&&e.ex){if(!SV.detAsk||!SV.detAsk[e.t]){SV.detAsk=SV.detAsk||{};SV.detAsk[e.t]=Date.now();const pr=SV.view||svLS(SVK.view);if(pr)scPost(pr,"ctl",{k:"hreq",t:e.t,ti:s.ti}).catch(()=>{})}
+ else if(e&&(e.ex||s.hs)){if(!SV.detAsk||!SV.detAsk[e.t]){SV.detAsk=SV.detAsk||{};SV.detAsk[e.t]=Date.now();const pr=SV.view||svLS(SVK.view);if(pr)scPost(pr,"ctl",{k:"hreq",t:e.t,ti:s.ti,x:s.hs?1:0}).catch(()=>{})}
   body='<div class="card center"><p style="margin:0 0 6px"><b>Détail demandé à la tablette…</b></p><p class="small muted" style="margin:0">Il arrive dès que l\'application est ouverte sur la tablette. Cette page se met à jour toute seule.</p></div>'}
  else body='<p class="muted center">Pas de détail pour cet exercice.</p>';
  return back+'<h1 class="cur center" style="margin-bottom:4px">'+esc(s.ti)+'</h1><p class="center muted" style="margin:0 0 12px">'+(day?day+" · ":"")+hm(s.t0)+(e&&e.men?" · "+esc(e.men):"")+" &nbsp; "+res+"</p>"+'<div class="card svdet">'+body+"</div>"}
-function suiviV(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=!!(N&&N.last.e!=="pause"&&Date.now()-N.last.t<5*60000);const c=N&&N.cur;
+function suiviV(){return parentV()}
+function svViewerTab(){return'<details class="pdet svset" data-svk="set"'+(SVOPEN.has("set")?" open":"")+'><summary>Réglages du suivi</summary>'+svParentCard()+"</details>"+svFeed()}
+function svFeed(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=!!(N&&N.last.e!=="pause"&&Date.now()-N.last.t<5*60000);const c=N&&N.cur;
  const td=new Date();td.setHours(0,0,0,0);const T0=td.getTime();
- const ans=SV.feed.filter(e=>e.e==="a"&&e.t>=T0);const okc=ans.filter(e=>e.ok).length;const ends=SV.feed.filter(e=>e.e==="end"&&e.t>=T0);
+ const S=svAllSessions();const ST0=S.filter(s=>s.t1>=T0);let nA=0,nOk=0;ST0.forEach(s=>{if(s.a.length){nA+=s.a.length;nOk+=s.a.filter(a=>a.ok).length}else if(s.end){nA+=s.end.n||0;nOk+=s.end.ok||0}});const ends=ST0.filter(s=>s.end);
  const busy=online&&c&&(c.e==="q"||c.e==="a");
  /* 1. en ce moment */
  let hl,det="";
@@ -2295,28 +2315,25 @@ function suiviV(){const nm=esc(SV.nm||"l'élève");const N=svNow();const online=
   det='<p class="svti"><b>'+esc(c.ti||"Exercice")+'</b></p><div class="svprog"><div class="bar"><i style="width:'+p+'%"></i></div><span class="small muted">Question '+c.i+" sur "+c.n+"</span></div>"+
    (c.ex&&c.left!=null?'<p style="margin:6px 0 0">Temps restant : <span class="chip mid" id="svleft" data-end="'+(c.t+c.left)+'">'+fmtLeft(c.t+c.left-Date.now())+"</span></p>":"")+
    (c.q?'<p class="svq">'+esc(c.q)+"</p>":"")+(c.ex?'<p class="small muted" style="margin:0">'+(c.done||0)+" réponse"+((c.done||0)>1?"s":"")+" écrite"+((c.done||0)>1?"s":"")+". La correction arrive à la fin de la composition.</p>":"")}
- else if(c&&c.e==="end"){hl=nm+" vient de terminer";const r=c.note!=null?pFr(c.note)+" / 20":c.ok+" / "+c.n;det='<p class="svti"><b>'+esc(c.ti||"")+'</b></p><p style="margin:4px 0 0"><span class="chip '+pCls(c.note!=null?c.note*5:c.ok/Math.max(1,c.n)*100)+'" style="font-size:16px">'+r+(c.men?" · "+esc(c.men):"")+"</span></p>"}
+ else if(c&&c.e==="end"){hl=nm+" vient de terminer";const r=c.note!=null?noteTxt(c.note,c.g,c.b):c.ok+" / "+c.n;det='<p class="svti"><b>'+esc(c.ti||"")+'</b></p><p style="margin:4px 0 0"><span class="chip '+pCls(c.note!=null?c.note*5:c.ok/Math.max(1,c.n)*100)+'" style="font-size:16px">'+r+(c.men?" · "+esc(c.men):"")+"</span></p>"}
  else{hl=nm+" "+(SVV[c&&c.v]||"est sur l'application");det=c&&c.ti?'<p class="svti">« '+esc(c.ti)+" »</p>":""}
- const conn=SV.conn==="ok"?"":'<p class="small muted" style="margin:8px 0 0">'+(SV.conn==="ko"?"Connexion perdue, nouvel essai…":"Connexion…")+"</p>";
+ const conn=SV.conn==="ko"?'<p class="small muted" style="margin:8px 0 0">Connexion perdue, nouvel essai…</p>':"";
  const hero='<div class="card svhero"><span class="svst '+(online?"on":"off")+'"><i></i>'+(online?"Sur l'application":"Absente")+'</span><p class="svhl">'+hl+"</p>"+det+
   (online?'<button class="btn g big" data-a="ecran" style="margin-top:14px">Voir son écran en direct</button>':'<p class="small muted" style="margin:12px 0 0">Son écran en direct sera disponible dès qu\'elle ouvrira l\'application.</p>')+conn+"</div>";
  /* 2. aujourd'hui */
- const pct=ans.length?Math.round(okc/ans.length*100):null;
+ const pct=nA?Math.round(nOk/nA*100):null;
  const kp=(col,lab,val)=>'<div class="kpi" style="--c:'+col+'"><span>'+lab+"</span><b>"+val+"</b></div>";
- const today='<h3 class="step">Aujourd\'hui</h3><div class="kpis k3">'+kp("#11784a","Exercices finis",ends.length)+kp("#2343c4","Réponses",ans.length)+kp(pct==null?"#5b6385":pct>=70?"#11784a":pct>=50?"#c25e00":"#c92a42","Bonnes réponses",pct==null?"–":pct+" %")+"</div>";
+ const today='<h3 class="step">Aujourd\'hui</h3><div class="kpis k3">'+kp("#11784a","Exercices finis",ends.length)+kp("#2343c4","Réponses",nA)+kp(pct==null?"#5b6385":pct>=70?"#11784a":pct>=50?"#c25e00":"#c92a42","Bonnes réponses",pct==null?"–":pct+" %")+"</div>";
  /* 3. exercices, du plus récent au plus ancien */
- const S=svSessions().slice(0,25);
- const list=S.map((s,k)=>{const e=s.end,ko=s.a.filter(a=>!a.ok),key=String(s.t0);const day=svDay(s.t0);
+ const list=S.slice(0,40).map((s,k)=>{const e=s.end,ko=s.a.filter(a=>!a.ok),key=String(s.t0);const day=svDay(s.t0);
   const live=!e&&busy&&k===0&&(c.ti||"Exercice")===s.ti;
-  const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+pFr(e.note)+" / 20</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):live?'<span class="chip">en cours</span>':'<span class="chip">pas fini</span>';
+  const res=e?(e.note!=null?'<span class="chip '+pCls(e.note*5)+'">'+noteTxt(e.note,e.g,e.b)+"</span>":'<span class="chip '+pCls(e.ok/Math.max(1,e.n)*100)+'">'+e.ok+" / "+e.n+"</span>"):live?'<span class="chip">en cours</span>':'<span class="chip">pas fini</span>';
   const sub=(day?day+" · ":"")+hm(s.t0)+(s.t1-s.t0>60000?" – "+hm(s.t1):"")+(e&&e.men?" · "+esc(e.men):"")+(e&&e.part?" · arrêté avant la fin":"");
   const A=svDetFor(s),kx=A.filter(a=>!a.ok).length;
   return'<button class="card svs svbtn" data-a="svdet" data-p="'+key+'"><div class="svh"><span class="lt"><b>'+esc(s.ti)+"</b><small>"+sub+"</small></span>"+res+"</div>"+
    '<p class="small svmore">'+(A.length?(kx?'<b style="color:var(--red)">'+(kx>1?kx+" erreurs":"1 erreur")+"</b> · ":'<b style="color:var(--green)">Aucune erreur</b> · '):"")+"Voir le détail ›</p></button>"}).join("");
- return'<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><h1 class="cur center" style="margin-bottom:12px">Suivi de '+nm+"</h1>"+hero+today+
- '<h3 class="step">Ses exercices</h3>'+(list?'<div class="stack">'+list+"</div>":'<p class="muted center">Aucun exercice pour l\'instant.</p>')+
- '<details class="pdet svopt" data-svk="opt"'+(SVOPEN.has("opt")?" open":"")+'><summary>Options</summary><div class="row" style="justify-content:center;margin-top:6px"><button class="btn gh sm" data-a="home">Ouvrir les révisions sur cet appareil</button><button class="btn gh sm" data-a="svstopview">Arrêter de suivre</button></div></details>'}
-function svPaint(){const y=scrollY;render();scrollTo(0,y)}
+ return'<div style="height:6px"></div>'+hero+today+'<h3 class="step">Ses exercices et compositions</h3>'+(list?'<div class="stack">'+list+"</div>":'<p class="muted center">Aucun exercice ces derniers jours.</p>')}
+function svPaint(){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.closest("#app")){clearTimeout(SV.pT);SV.pT=setTimeout(svPaint,4000);return}const y=scrollY;render();scrollTo(0,y)}
 setInterval(()=>{const el=document.getElementById("svleft");if(el)el.textContent=fmtLeft(+el.dataset.end-Date.now())},1000);
 setInterval(()=>{if(VIEW.v==="suivi")svPaint()},30000);
 /* ---- appairage par code à 4 chiffres (valable 10 minutes) ---- */
@@ -2329,7 +2346,7 @@ function svJoinCode(code,role){code=String(code||"").replace(/\D/g,"");if(code.l
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;const k=await svCodeKey(code);const o=await svDec(d.message,k);if(!o||!o.pair||o.exp<Date.now())return;clearTimeout(to);fin();
   if(role==="pub"){svStartPub(o.pair);render();toast("Cet appareil de l'élève est relié au suivi.")}else{if(SV.pub){svStopPub();scUnlisten()}window.__unlocked=true;svLS(SVK.auto,"1");svOpenView(o.pair);go({v:"suivi"});toast("Tu suis maintenant "+(o.nm||"l'élève")+" en direct.")}}catch(e){}}}
 setInterval(()=>{const el=document.getElementById("svcleft");if(el&&SV.code){const l=SV.code.exp-Date.now();if(l<=0){SV.code=null;if(VIEW.v==="parent")render()}else el.textContent=fmtLeft(l)}},1000);
-const APPV=99;
+const APPV=100;
 function scReady(){const P=SC.pj;if(P&&P.open&&!P.disconnected&&!P.destroyed)return"prêt ✓";if(SC.ces&&SC.ces.readyState===1)return"prêt ✓";if(!navigator.onLine)return"pas d'internet";return"en préparation…"}
 function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVURL+"#suivi="+pub:"";const C=SV.code&&SV.code.exp>Date.now()?SV.code:null;const nm=esc(ST.name||"l'élève");
  const foot='<p class="small muted" style="margin:0">Le code est valable 10 minutes. Les échanges sont chiffrés et effacés au bout de 12 heures.</p>';
@@ -2339,9 +2356,7 @@ function svParentCard(){const pub=SV.pub,view=svLS(SVK.view);const link=pub?SVUR
   (C?'<div class="svcode"><span class="small muted">Code à entrer sur ton téléphone ou ton ordinateur</span><b>'+C.c.split("").join(" ")+'</b><span class="small muted">'+(C.st==="ko"?"Envoi impossible : vérifie la connexion internet.":"Valable encore <span id='svcleft'>"+fmtLeft(C.exp-Date.now())+"</span>")+"</span></div>":
    '<p style="margin:0">Pour suivre '+nm+" depuis ton téléphone ou ton ordinateur, affiche un code et entre-le là-bas, dans Espace parent › Suivi.</p>"+'<button class="btn" data-a="svcode">Afficher un code à 4 chiffres</button>')+
   '<details class="pdet"><summary>Autres options</summary><div class="stack" style="margin-top:6px"><input class="inp" readonly value="'+esc(link)+'" onclick="this.select()" style="font-size:15px"><div class="row"><button class="btn gh sm" data-a="svshare">Envoyer le lien</button><button class="btn gh sm" data-a="svcopy">Copier le lien</button><button class="btn gh sm" data-a="svoff">Désactiver le suivi</button></div></div></details>'+foot+"</div>";
- if(view)return'<div class="card stack"><h3><b>Suivre '+nm+'</b></h3><p class="svrole">Cet appareil est <b>ton appareil de parent</b> : il reçoit seulement, il n\'envoie rien.</p>'+
-  '<button class="btn g big" data-a="ecran" style="width:100%">Voir son écran en direct</button><button class="btn" data-a="suivi" style="width:100%">Voir son activité du jour</button>'+
-  '<details class="pdet"><summary>Autres options</summary><div class="stack" style="margin-top:6px"><p class="small" style="margin:0">Pour relier à nouveau : affiche un nouveau code sur l\'appareil de '+nm+" et entre-le ici.</p>"+join+'<button class="btn gh sm" data-a="svstopview">Ne plus suivre sur cet appareil</button></div></details></div>';
+ if(view)return'<div class="stack" style="margin-top:8px"><p class="svrole" style="margin:0">Cet appareil est <b>ton appareil de parent</b> : il reçoit seulement, il n\'envoie rien.</p><p class="small" style="margin:0">Pour relier à nouveau : affiche un nouveau code sur l\'appareil de '+nm+" et entre-le ici.</p>"+join+'<button class="btn gh sm" data-a="svstopview">Ne plus suivre sur cet appareil</button></div>';
  return'<div class="card stack"><h3><b>Suivi en direct</b></h3><p style="margin:0">Vois ce que fait '+nm+", et son écran, depuis ton téléphone ou ton ordinateur. Deux étapes :</p>"+
   '<div class="pchoice"><b>1. Sur la tablette de '+nm+'</b><p class="small muted" style="margin:2px 0 10px">Un code à 4 chiffres s\'affiche.</p><button class="btn" data-a="svcode">Activer le suivi et afficher le code</button></div>'+
   '<div class="pchoice"><b>2. Sur ton téléphone ou ton ordinateur</b><p class="small muted" style="margin:2px 0 10px">Entre le code affiché sur la tablette.</p>'+join+
@@ -2392,7 +2407,7 @@ function scRx(raw,cb){let m;try{m=JSON.parse(raw)}catch(e){return}if(m.k!=="c"){
 function scListen(){if(!SV.pub||document.visibilityState!=="visible")return;if(SC.ces&&SC.ces.readyState!==2)return;scUnlisten();let key=null;
  const es=nSub("https://ntfy.sh/"+scTopic(SV.pub,"ctl")+"/sse?since=60s",7000);SC.ces=es;
  es.onmessage=async m=>{try{const d=JSON.parse(m.data);if(d.event&&d.event!=="message")return;if(d.id){if(SC.seen.has(d.id))return;SC.seen.add(d.id)}key=key||await svKey(SV.pub);const o=await svDec(d.message,key);
-  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="hreq"){svDetReq(+o.t,o.ti);return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb",ip:SC.myIp||""});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}if(o.ph){SV.phUntil=Date.now()+6*60000;SV.phAt=0;SV.phLast=""}else if(o.ph===0)SV.phUntil=0;return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
+  if(o&&o.k==="defi"){ST.defi=o.defi||null;save();if(VIEW.v==="home")render();if(o.defi)toast("Nouveau défi de papa !");return}if(o&&o.k==="hreq"){svDetReq(+o.t,o.ti,o.x);return}if(o&&o.k==="hsum"){svHsSend();return}if(o&&o.k==="watch"){const was=svWatched();SV.watchUntil=Date.now()+7*60000;if(!was){SV.last="";svSnap();svEv({e:"hb",ip:SC.myIp||""});clearTimeout(SV.timer);SV.timer=setTimeout(svFlush,1500)}if(o.ph){SV.phUntil=Date.now()+6*60000;SV.phAt=0;SV.phLast=""}else if(o.ph===0)SV.phUntil=0;return}if(!o||o.k!=="offer"||SC.done===o.id||o.id===SC.id)return;SC.done=o.id;await scAnswer(o)}catch(e){}};
  es.onerror=()=>{}}
 function scUnlisten(){try{SC.ces&&SC.ces.close()}catch(e){}SC.ces=null}
 async function scAnswer(o){try{SC.cpc&&SC.cpc.close()}catch(e){}const mic=await scUnmask(!!o.lan);const pc=new RTCPeerConnection({iceServers:SCICE});SC.cpc=pc;
@@ -2638,11 +2653,11 @@ function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTim
 function go(v){if(VIEW.v==="exam"&&v&&v.v!=="exam"&&EX&&!EX.done)exPauseNow();stopSpeak();stopMic();VIEW=v;render();window.scrollTo(0,0)}
 function applyTheme(){const t=ST.theme;const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(r.dataset.theme&&r.dataset.kt)delete r.dataset.theme;if(t==="light"||t==="dark")r.dataset.kt="1";else delete r.dataset.kt;
  const dk=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#17221e":"#2343c4"}
-function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
+function render(){applyTheme();if(window.__svOpen){window.__svOpen=false;const vp=svLS(SVK.view);if(vp){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svOpenView(vp);VIEW={v:"suivi"}}}}if(VIEW.v==="parent"&&svIsViewer()&&pTabs().cur==="suivi"){svEnsureView();VIEW={v:"suivi"}}if(window.__svLinked){window.__svLinked=false;setTimeout(()=>{toast("Cet appareil est relié au suivi.");svEv({e:"open"})},800)}const a=$("#app");const v=VIEW.v;if(ST.flown==null)ST.flown=tripN();if(v==="home"||v==="voyage")updateTrip();
  let html;try{html=v==="home"?homeV():v==="subj"?subjV(VIEW.s):v==="lesson"?lessonV(VIEW.id):v==="quiz"?quizV():v==="end"?endV():v==="gate"?gateV():v==="parent"?parentV():v==="revision"?revisionV():v==="suivi"?suiviV():v==="svdet"?svdetV():v==="ecran"?ecranV():v==="carnet"?carnetV():v==="hist"?histV():v==="histone"?histOneV(VIEW.i):v==="compo"?compoV():v==="voyage"?voyageV():v==="exam"&&EX?examV():v==="grading"?gradingV():v==="examres"&&EX?examResV():(typeof FUNV!=="undefined"&&FUNV[v])?FUNV[v]():homeV()}catch(err){console.error(err);html='<div class="card stack" style="margin-top:16px"><h3><b>Oups, cette page n\'a pas pu s\'afficher.</b></h3><p class="small muted">'+esc(String(err&&err.message||err))+'</p><button class="btn" data-a="home">Retour à l\'accueil</button></div>'}
  document.body.classList.toggle("ecf",v==="ecran");a.innerHTML=v==="home"?'<div class="wide">'+html+'</div>':v==="ecran"?'<div class="ecw">'+html+'</div>':'<div class="narrow">'+html+'</div>';
  const n=$("#nav");if(n)n.innerHTML=navV();
- if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
+ if(v==="quiz")afterQuiz();if(v==="exam")afterExam();if(v==="voyage")setTimeout(kFly,450);try{funAfter(v)}catch(e){}if(v==="ecran")setTimeout(scPaint,0);setTimeout(growAll,0);setTimeout(growAll,120);navH();if(v==="suivi")setTimeout(()=>{try{scWarm()}catch(e){}try{svHsAsk()}catch(e){}},300);try{svSnap()}catch(e){}if(UPD)setTimeout(updApply,400)}
 
 /* ============ JEUX ET RÉCOMPENSES ============ */
 /* ---- données ---- */
@@ -3097,12 +3112,14 @@ function gateV(){const has=!!ST.pinh;const inp=id=>'<input id="'+id+'" class="in
 /* ---- Espace parent : rangé en onglets (Progrès, Suivi, Leçons, Réglages) ---- */
 let PTAB=(()=>{try{return sessionStorage.getItem("rcm1-ptab")||""}catch(e){return""}})();
 function pHasSv(){return typeof svParentCard==="function"}
+function svIsViewer(){try{return!!svLS(SVK.view)&&!SV.pub}catch(e){return false}}
+function svEnsureView(){const p=svLS(SVK.view);if(p&&(!SV.es||SV.view!==p))svOpenView(p)}
 function pTabs(){const sv=pHasSv();const t=[["prog","Progrès"]].concat(sv?[["suivi","Suivi"]]:[],[["defi","Défi"],["lecons","Leçons"],["regl","Réglages"]]);
- let cur=PTAB;if(!t.some(x=>x[0]===cur)){let parentDev=false;try{parentDev=sv&&!!svLS(SVK.view)&&!SV.pub}catch(e){}cur=parentDev?"suivi":"prog"}return{t,cur}}
+ let cur=VIEW.v==="suivi"?"suivi":PTAB;if(!t.some(x=>x[0]===cur)){let parentDev=false;try{parentDev=sv&&!!svLS(SVK.view)&&!SV.pub}catch(e){}cur=parentDev?"suivi":"prog"}return{t,cur}}
 const pFr=x=>String(Math.round(x*10)/10).replace(".",",");
 const pCls=p=>p>=70?"ok":p>=50?"mid":"lo";
 function parentV(){const{t,cur}=pTabs();let body="";
- try{body=cur==="suivi"?svParentCard():cur==="defi"?defiParent():cur==="lecons"?pLecons():cur==="regl"?pRegl():pProg()}catch(e){console.error(e);body='<p class="muted">Cette partie ne peut pas s\'afficher pour le moment.</p>'}
+ try{body=cur==="suivi"?(svIsViewer()?svViewerTab():svParentCard()):cur==="defi"?defiParent():cur==="lecons"?pLecons():cur==="regl"?pRegl():pProg()}catch(e){console.error(e);body='<p class="muted">Cette partie ne peut pas s\'afficher pour le moment.</p>'}
  return '<div class="top"><button class="btn gh sm" data-a="home">'+IC.back+' Accueil</button></div><h1 class="cur center" style="margin-bottom:10px">Espace parent</h1>'+
  '<nav class="ptabs" role="tablist">'+t.map(([k,n])=>'<button role="tab" aria-selected="'+(k===cur)+'" class="'+(k===cur?"on":"")+'" data-a="ptab" data-p="'+k+'">'+n+"</button>").join("")+"</nav>"+
  '<div class="pbody">'+body+"</div>"}
@@ -3127,11 +3144,33 @@ function pProg(){const nm=esc(ST.name||"l'élève");
  '<div class="pcols"><div class="card"><h3><b>À retravailler en priorité</b></h3>'+(weak.length?'<p class="small muted" style="margin:2px 0 4px">Touche une leçon pour l\'ouvrir.</p>'+weak.map(lrow).join(""):'<p class="muted" style="margin:8px 0 0">'+(rows.length?"Rien d'urgent : toutes les leçons travaillées dépassent 75 % de réussite.":"Pas encore de leçon travaillée.")+"</p>")+"</div>"+
  '<div class="card stack"><h3><b>Par matière</b></h3>'+(done.length?done.map(([s,m])=>'<div><div class="row"><span style="flex:1">'+SUBJ[s].n+'</span><span class="small muted">'+Math.round(m.avg*100)+' %</span></div><div class="bar" style="--c:'+SUBJ[s].c+'"><i style="width:'+Math.round(m.avg*100)+'%"></i></div></div>').join(""):"")+
   (todo.length?'<p class="small muted" style="margin-top:12px">Pas encore commencé : '+todo.map(x=>SUBJ[x[0]].n).join(", ")+".</p>":"")+"</div></div>"+
- (H.length?'<div class="card"><div class="row" style="justify-content:space-between"><h3><b>Derniers exercices</b></h3><button class="btn gh sm" data-a="hist">Tout voir</button></div>'+H.slice(0,5).map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="lrow" data-a="histopen" data-p="'+i+'"><i class="dot" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"></i><span class="lt">'+esc(s.t)+"<small>"+fmtDate(s.d)+" · "+s.ok+" / "+s.n+(s.note!=null?" · "+pFr(s.note)+" / 20":"")+'</small></span><span class="chip '+pCls(p)+'">'+p+" %</span></button>"}).join("")+"</div>":"")+
+ (H.length?'<div class="card"><div class="row" style="justify-content:space-between"><h3><b>Derniers exercices</b></h3><button class="btn gh sm" data-a="hist">Tout voir</button></div>'+H.slice(0,5).map((s,i)=>{const p=Math.round(s.ok/s.n*100);return'<button class="lrow" data-a="histopen" data-p="'+i+'"><i class="dot" style="--c:'+(s.k==="compo"?"#d6336c":"#2343c4")+'"></i><span class="lt">'+esc(s.t)+"<small>"+fmtDate(s.d)+" · "+s.ok+" / "+s.n+(s.note!=null?" · "+histNote(s):"")+'</small></span><span class="chip '+pCls(p)+'">'+p+" %</span></button>"}).join("")+"</div>":"")+
  (rows.length?'<details class="card pdet"><summary>Toutes les leçons travaillées ('+rows.length+")</summary>"+rows.map(lrow).join("")+"</details>":"")}
+/* ---- photos du cahier : envoyées par mail, ajoutées à la demande ---- */
+let LPH=[];const LPHK="rcm1-photos-sent";
+const lphSent=()=>{try{return JSON.parse(localStorage.getItem(LPHK)||"[]")}catch(e){return[]}};
+function lphV(){const S=lphSent().slice(-3).reverse();const n=LPH.length;
+ return'<p style="margin:0">Prends en photo les nouvelles pages du cahier : une photo par page, bien à plat et avec une bonne lumière.</p>'+
+ '<label class="btn'+(n?" gh":"")+'" for="lphin" style="text-align:center">'+(n?"Ajouter d\'autres photos":"Prendre ou choisir des photos")+'</label><input id="lphin" type="file" accept="image/*" multiple style="display:none">'+
+ (n?'<div class="lphs">'+LPH.map((p,i)=>'<div class="lph"><img src="'+p.u+'" alt="Page '+(i+1)+'"><button class="ib" data-a="lphdel" data-p="'+i+'" aria-label="Retirer cette photo">×</button></div>').join("")+"</div>"+
+  '<button class="btn g" data-a="lphsend">Envoyer '+(n>1?"les "+n+" photos":"la photo")+"</button>"+
+  '<p class="small muted" style="margin:0">Dans la liste qui s\'ouvre, choisis <b>Gmail</b> et envoie-les à ta propre adresse. Ensuite, demande la mise à jour des leçons : elles arrivent dans l\'application avec leurs exercices.</p>':"")+
+ (S.length?'<div class="small muted">'+S.map(x=>{const got=LESSONS.length>x.l;return"Envoi du "+fmtDate(new Date(x.t).toISOString().slice(0,10))+" à "+pad(new Date(x.t).getHours())+":"+pad(new Date(x.t).getMinutes())+" · "+x.n+" photo"+(x.n>1?"s":"")+" · "+(got?'<b style="color:var(--green)">leçons ajoutées ✓</b>':"en attente")}).join("<br>")+"</div>":"")}
+async function lphShrink(f){const url=URL.createObjectURL(f);try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});const M=2000,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b||f}catch(e){return f}finally{URL.revokeObjectURL(url)}}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lphin"){const fs=[...(e.target.files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));fs.forEach(f=>{if(LPH.length<20)LPH.push({f,u:URL.createObjectURL(f)})});if(fs.length&&LPH.length>=20)toast("20 photos au plus par envoi.");render()}});
+const LPHACT={
+ lphdel:p=>{const x=LPH.splice(+p,1)[0];try{x&&URL.revokeObjectURL(x.u)}catch(e){}render()},
+ lphsend:async(p,b)=>{if(!LPH.length)return;if(b)b.disabled=true;const d=new Date();const ds=d.toISOString().slice(0,10);const who=ST.name||"l'élève";
+  let files=[];try{files=await Promise.all(LPH.map(async(x,i)=>{const bl=await lphShrink(x.f);return new File([bl],"lecons-cm1-"+ds+"-"+(i+1)+".jpg",{type:"image/jpeg"})}))}catch(e){files=LPH.map(x=>x.f)}
+  const title="Leçons CM1 · "+fmtDate(ds);const text="Leçons CM1 : nouvelles pages du cahier de "+who+" ("+files.length+" photo"+(files.length>1?"s":"")+").";
+  const done=()=>{const S=lphSent();S.push({t:Date.now(),n:files.length,l:LESSONS.length});try{localStorage.setItem(LPHK,JSON.stringify(S.slice(-10)))}catch(e){}LPH.forEach(x=>{try{URL.revokeObjectURL(x.u)}catch(e){}});LPH=[];render();toast("Photos envoyées.")};
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title,text});done();return}}catch(e){if(e&&e.name==="AbortError"){if(b)b.disabled=false;return}}
+  /* appareil sans partage de fichiers : les photos sont téléchargées et un mail prêt à remplir s'ouvre */
+  try{files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},i*350));
+   setTimeout(()=>{location.href="mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(text+"\n\nJoins les photos téléchargées à ce mail.")},files.length*350+300);toast("Les photos sont téléchargées : joins-les au mail qui s'ouvre.",6000);done()}catch(e){if(b)b.disabled=false;toast("Envoi impossible sur cet appareil.")}}};
 function pLecons(){return'<div class="card stack"><h3><b>Ajouter de nouvelles leçons</b></h3>'+
- (CAP.sample?'<p>Prends en photo les nouvelles pages du cahier (ou colle le texte). Claude lit les leçons, corrige les fautes recopiées et prépare les questions.</p><input id="pfile" type="file" accept="image/*" multiple class="inp" style="font-size:16px"><textarea id="ptext" class="inp" placeholder="Ou tape / colle le texte de la leçon ici (facultatif)"></textarea><button class="btn" data-a="analyze" id="abtn">Analyser les leçons</button><div id="pstat"></div>':
-  '<p>Envoie les photos des nouvelles pages du cahier à Claude dans la conversation : il prépare les leçons et les questions, puis l\'application se met à jour toute seule.</p>')+
+ (CAP.sample?'<p>Prends en photo les nouvelles pages du cahier (ou colle le texte). L\'application lit les leçons, corrige les fautes recopiées et prépare les questions.</p><input id="pfile" type="file" accept="image/*" multiple class="inp" style="font-size:16px"><textarea id="ptext" class="inp" placeholder="Ou tape / colle le texte de la leçon ici (facultatif)"></textarea><button class="btn" data-a="analyze" id="abtn">Analyser les leçons</button><div id="pstat"></div>':
+  lphV())+
  (PENDING?pendingV():"")+"</div>"+
  (EXTRA.length?'<div class="card"><h3><b>Leçons ajoutées</b></h3>'+EXTRA.slice().sort((a,b)=>(b.d||"").localeCompare(a.d||"")).map(l=>'<div class="lrow" style="cursor:default"><i class="dot" style="--c:'+((SUBJ[l.s]||SUBJ.gram).c)+'"></i><span class="lt"><b>'+esc(l.t)+"</b><small>"+esc((SUBJ[l.s]||{}).n||"")+" · "+fmtDate(l.d)+'</small></span><button class="btn gh sm" data-a="dellesson" data-p="'+esc(l.id)+'">Supprimer</button></div>').join("")+"</div>":"")+
  '<p class="small muted" style="margin:10px 2px 0">'+LESSONS.length+" leçons dans l'application.</p>"}
@@ -3152,8 +3191,8 @@ async function shrink(file){try{const bmp=await createImageBitmap(file);const k=
 function cleanLesson(o,i){if(!o||!o.t||!o.r)return null;const s=mapSubj(o.s,o.dom);const q=(Array.isArray(o.q)?o.q:[]).map(x=>{const t=x.type||x.t;if(t==="qcm"&&Array.isArray(x.o)&&x.o.length>=2)return{type:"qcm",q:String(x.q),o:x.o.map(String).slice(0,4),x:x.x?String(x.x):""};if(t==="num"&&isFinite(+x.a))return{type:"num",q:String(x.q),a:+x.a,x:x.x?String(x.x):""};if(x.q&&x.a)return{type:"open",q:String(x.q),a:String(x.a),k:(x.k||[]).map(String),x:x.x?String(x.x):""};return null}).filter(Boolean);
  return{id:"x-"+Date.now().toString(36)+"-"+i,s,dom:String(o.dom||"Leçon").slice(0,40),d:/^\d{4}-\d{2}-\d{2}$/.test(o.d||"")?o.d:today(),t:String(o.t).slice(0,90),g:GEN[o.g]?o.g:"",r:String(o.r).slice(0,3000),q,defi:o.defi?String(o.defi).slice(0,300):"",added:Date.now()}}
 async function analyze(){const files=[...($("#pfile").files||[])].slice(0,6);const text=($("#ptext").value||"").trim();if(!files.length&&!text){toast("Ajoute une photo ou du texte.");return}
- const st=$("#pstat"),btn=$("#abtn");btn.disabled=true;st.innerHTML='<p><span class="spin"></span> Claude lit les leçons… (environ une minute)</p>';
- let images=[];if(files.length){let lim={};try{lim=await CAP.sample.limits()}catch(e){}if(lim&&lim.images)images=await Promise.all(files.map(shrink));else if(!text){st.innerHTML='<p class="note">Les photos ne peuvent pas être lues ici. Colle le texte de la leçon, ou envoie les photos à Claude dans la conversation.</p>';btn.disabled=false;return}}
+ const st=$("#pstat"),btn=$("#abtn");btn.disabled=true;st.innerHTML='<p><span class="spin"></span> Lecture des leçons… (environ une minute)</p>';
+ let images=[];if(files.length){let lim={};try{lim=await CAP.sample.limits()}catch(e){}if(lim&&lim.images)images=await Promise.all(files.map(shrink));else if(!text){st.innerHTML='<p class="note">Les photos ne peuvent pas être lues ici. Colle le texte de la leçon.</p>';btn.disabled=false;return}}
  const prompt=ROLE+"\n\nTu reçois "+(images.length?images.length+" photo(s) de pages":"le texte")+" du cahier de leçons de l'élève (CM1, Côte d'Ivoire). Extrais chaque leçon distincte : une page peut en contenir plusieurs, chacune avec un titre de matière (Mathématiques, Grammaire, Conjugaison, Orthographe, Vocabulaire, Expression écrite, Expression orale, Sciences et technologie, Histoire, Géographie, EDHC…) et souvent une date.\nPour chaque leçon :\n- réécris le contenu en le CORRIGEANT : l'élève fait des fautes en recopiant (orthographe, conjugaison, erreurs de contenu) ; garde ce que le maître a enseigné ;\n- \"r\" : le résumé clair de la leçon, lignes séparées par \\n, puces avec « • » si besoin ;\n- \"q\" : 8 questions variées de révision et d'application, niveau CM1, exemples ivoiriens si possible ; pour l'orthographe, uniquement des qcm ;\n- \"defi\" : une consigne d'écriture courte seulement pour l'expression écrite, sinon \"\".\n"+GEN_DESC+"\nRéponds UNIQUEMENT en JSON :\n{\"lessons\":[{\"s\":\"maths|ortho|conj|gram|voc|expe|expo|sciences|histoire|geo|edhc\",\"dom\":\"Nombres, Opérations, Fractions, Orthographe, Grammaire, Conjugaison, Vocabulaire, Expression écrite, Milieux de vie, Histoire, Géographie, Citoyenneté…\",\"d\":\"AAAA-MM-JJ\",\"t\":\"titre court\",\"g\":\"\",\"r\":\"…\",\"defi\":\"\",\"q\":[{\"type\":\"qcm\",\"q\":\"…\",\"o\":[\"bonne réponse\",\"fausse 1\",\"fausse 2\"],\"x\":\"courte explication\"},{\"type\":\"num\",\"q\":\"…\",\"a\":123},{\"type\":\"open\",\"q\":\"…\",\"a\":\"réponse modèle\",\"k\":[\"mot clé\",\"autre|synonyme\"]}]}]}\nDans un qcm, la bonne réponse est toujours la première. Les nombres décimaux JSON utilisent un point. Si la date est illisible, mets "+today()+"."+(text?"\n\nTexte fourni par le parent :\n"+text:"");
  const r=await ai(prompt,{modelTier:"default",images:images.length?images:undefined,ms:150000});btn.disabled=false;
  const ls=r&&Array.isArray(r.lessons)?r.lessons.map(cleanLesson).filter(Boolean):[];
@@ -3275,7 +3314,6 @@ function qSave(){try{if(VIEW.v==="quiz"&&Q&&!Q.retry&&Q.items&&Q.items.length&&(
 function exAuto(){try{if(VIEW.v==="exam"&&EX&&!EX.done){exSave();localStorage.setItem(EXK,JSON.stringify({k:EX.k,per:EX.per,items:EX.items,ans:EX.ans,i:EX.i,left:Math.max(60000,exLeft()),marks:EX.marks||{},at:Date.now(),auto:1}))}}catch(e){}}
 function autoSaveAll(){qSave();exAuto()}
 setInterval(()=>{autoSaveAll();try{if(UPD)updApply()}catch(e){}},4000);
-setTimeout(()=>{try{if(sessionStorage.getItem("rcm1-exauto")){sessionStorage.removeItem("rcm1-exauto");if(exPaused())ACT.exback()}}catch(e){}},700);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSaveAll()});
 addEventListener("pagehide",autoSaveAll);
 addEventListener("resize",()=>{if(VIEW.v==="ecran")scPaint()});
@@ -3315,11 +3353,12 @@ let LASTIN=Date.now();["input","keydown","pointerdown"].forEach(t=>document.addE
 /* pendant une composition, la mise à jour se fait seulement après 15 s sans toucher l'écran : la copie est gardée et rouverte telle quelle */
 function updApply(){if(!UPD)return;const idle=Date.now()-LASTIN>15000;
  if(VIEW.v==="exam"){if(!idle||!EX||EX.done||document.getElementById("exmodal"))return;try{sessionStorage.setItem("rcm1-exauto","1")}catch(e){}}
- else if(VIEW.v==="quiz"||VIEW.v==="grading"||VIEW.v==="ecran"||VIEW.v==="suivi"||(typeof FUNV!=="undefined"&&FUNV[VIEW.v]&&!/^(jeux|album|trophees|contes|dress)$/.test(VIEW.v))||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open"&&!idle)return}catch(e){}try{autoSaveAll()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
+ else if(VIEW.v==="quiz"||VIEW.v==="grading"||VIEW.v==="ecran"||(VIEW.v==="suivi"&&!idle)||(typeof FUNV!=="undefined"&&FUNV[VIEW.v]&&!/^(jeux|album|trophees|contes|dress)$/.test(VIEW.v))||document.getElementById("exmodal"))return;try{if(SC.cdc&&SC.cdc.readyState==="open"&&!idle)return}catch(e){}try{autoSaveAll()}catch(e){}try{posSave()}catch(e){}try{sessionStorage.setItem("rcm1-upd","1");sessionStorage.setItem("rcm1-updtry",JSON.stringify({v:UPDV,t:Date.now()}))}catch(e){}location.replace(location.pathname+"?v="+UPDV+location.hash)}
 setTimeout(updCheck,8000);setInterval(updCheck,180000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updCheck()});
 try{if(sessionStorage.getItem("rcm1-upd")){sessionStorage.removeItem("rcm1-upd");setTimeout(updHello,900)}}catch(e){}
-ACT.ptab=p=>{PTAB=p;try{sessionStorage.setItem("rcm1-ptab",p)}catch(e){}render();try{const n=document.querySelector(".ptabs");if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView()}catch(e){}};
+Object.assign(ACT,LPHACT);
+ACT.ptab=p=>{PTAB=p;try{sessionStorage.setItem("rcm1-ptab",p)}catch(e){}if(VIEW.v==="suivi"&&p!=="suivi")VIEW={v:"parent"};render();try{const n=document.querySelector(".ptabs");if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView()}catch(e){}};
 ACT.savename=()=>{const n=$("#pname");if(n)ST.name=(n.value||"").trim().slice(0,30);save();toast("Prénom enregistré.")};
 document.addEventListener("change",e=>{const t=e.target;if(!t||VIEW.v!=="parent")return;
  if(t.id==="pvoice"){ST.voice=t.checked;save();toast(t.checked?"Lecture à voix haute activée.":"Lecture à voix haute désactivée.")}
@@ -3353,12 +3392,39 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gin")ACT.gatego();if(e.key==="Enter"&&VIEW.v==="exam"&&e.target.id==="ain"&&(e.target.tagName==="INPUT"||e.target.classList.contains("grow"))){e.preventDefault();if(EX.i<EX.items.length-1)exGo(EX.i+1)}});
 document.addEventListener("input",e=>{if(VIEW.v==="exam"&&EX&&e.target.id==="ain"&&!COMPO[EX.k].school){EX.ans[EX.i]=e.target.value;const q=document.querySelectorAll(".qn")[EX.i];q&&q.classList.toggle("done",e.target.value.trim()!=="")}});
 
+/* ---- position gardée au rechargement (mise à jour, actualisation) ---- */
+const POSK="rcm1-pos";try{history.scrollRestoration="manual"}catch(e){}
+function posSnap(){const v=VIEW||{};const ok={home:1,subj:1,lesson:1,revision:1,compo:1,voyage:1,carnet:1,hist:1,histone:1,parent:1,suivi:1,svdet:1,ecran:1,jeux:1,album:1,trophees:1,contes:1,dress:1};
+ if(ok[v.v])return{v:v.v,s:v.s,id:v.id,i:v.i,k:v.k};
+ if((v.v==="quiz"||v.v==="end")&&typeof Q!=="undefined"&&Q&&Q.back&&ok[Q.back.v])return{v:Q.back.v,s:Q.back.s,id:Q.back.id};
+ if(v.v==="exam"||v.v==="examres"||v.v==="grading")return{v:"compo"};
+ if(typeof FUNV!=="undefined"&&FUNV[v.v]&&FUNV.jeux)return{v:"jeux"};return null}
+function posSave(){try{const p=posSnap();if(!p)return;const o=JSON.stringify({p,y:Math.round(scrollY),t:Date.now()});sessionStorage.setItem(POSK,o);localStorage.setItem(POSK,o);if(window.__unlocked)sessionStorage.setItem("rcm1-unl",String(Date.now()))}catch(e){}}
+function posLoad(){let o=null;try{o=JSON.parse(sessionStorage.getItem(POSK)||"null")}catch(e){}if(!o){try{o=JSON.parse(localStorage.getItem(POSK)||"null")}catch(e){}}return o&&o.p&&Date.now()-o.t<20*60000?o:null}
+function posApply(o){const p=o&&o.p;if(!p||p.v==="home")return false;const sv=typeof svLS==="function";
+ if(p.v==="lesson"&&!byId(p.id))return false;if(p.v==="subj"&&!SUBJ[p.s])return false;if(p.v==="histone"&&!(ST.hist||[])[p.i])return false;
+ if(/^(jeux|album|trophees|contes|dress)$/.test(p.v)&&(typeof FUNV==="undefined"||!FUNV[p.v]))return false;
+ if(/^(suivi|svdet|ecran)$/.test(p.v)){if(!sv||!svIsViewer())return false;if(PIN_ON&&ST.pinh&&!window.__unlocked){VIEW={v:"gate",next:"suivi"};return true}svEnsureView();
+  if(p.v==="svdet"&&!svAllSessions().some(x=>String(x.t0)===String(p.k))){VIEW={v:"suivi"};return true}}
+ if(p.v==="parent"&&PIN_ON&&ST.pinh&&!window.__unlocked){VIEW={v:"gate"};return true}
+ VIEW={v:p.v};["s","id","i","k"].forEach(k=>{if(p[k]!=null)VIEW[k]=p[k]});return true}
+addEventListener("pagehide",posSave);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")posSave()});setInterval(()=>{if(document.visibilityState==="visible")posSave()},5000);
+/* le contenu n'apparaît qu'une fois les polices prêtes : pas de saut de mise en page */
+function bootShow(y){let done=false;const r=()=>{if(done)return;done=true;document.documentElement.classList.remove("bt");if(y)scrollTo(0,y)};
+ try{const F=document.fonts;if(F&&F.load)Promise.race([Promise.all(['400 20px Andika','700 20px Andika','400 40px "Playwrite FR Moderne"'].map(f=>F.load(f).catch(()=>0))),new Promise(z=>setTimeout(z,700))]).then(()=>requestAnimationFrame(()=>{if(y)scrollTo(0,y);r()}));else r()}catch(e){r()}setTimeout(r,1600)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* ============ DÉMARRAGE ============ */
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&typeof s==="object")ST=Object.assign(ST,s)}catch(e){}
 try{const x=JSON.parse(localStorage.getItem(LS+"-extra")||"null");if(Array.isArray(x)){EXTRA=x;rebuild()}}catch(e){}
 try{pickVoice();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-render();
-try{if(PV0&&Date.now()-PV0.t<6*3600e3&&svLS(SVK.view)&&!SV.pub)setTimeout(()=>{if(VIEW.v!=="home")return;if(PV0.v==="ecran")ACT.ecran();else ACT.suivi()},400)}catch(e){}
+try{const u=+sessionStorage.getItem("rcm1-unl");if(u&&Date.now()-u<30*60000)window.__unlocked=true}catch(e){}
+let POS0=null,EXA=false,PVE=false;try{if(sessionStorage.getItem("rcm1-exauto")){sessionStorage.removeItem("rcm1-exauto");EXA=!!exPaused()}}catch(e){}
+if(!EXA){try{POS0=posLoad();if(!posApply(POS0))POS0=null}catch(e){POS0=null}
+ if(!POS0){try{if(PV0&&Date.now()-PV0.t<6*3600e3&&svIsViewer()){if(PIN_ON&&ST.pinh&&!window.__unlocked)VIEW={v:"gate",next:"suivi"};else{svEnsureView();VIEW={v:PV0.v==="ecran"?"ecran":"suivi"};PVE=PV0.v==="ecran"}}}catch(e){}}
+ else if(VIEW.v==="ecran")PVE=true}
+if(EXA){try{ACT.exback()}catch(e){render()}}else render();
+if(PVE)try{scWatch()}catch(e){}
+bootShow(POS0&&POS0.y);
 function nativeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,hp=()=>{},hf=()=>{},hs=()=>{};
  return{start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onstart=()=>{hs({state:"listening"});res()};
